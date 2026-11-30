@@ -829,3 +829,9 @@ table.meanings td.meaning { color: var(--muted); font-size: 0.9375rem; min-width
 .first-visit .btn { min-height: 44px; }
 .signed-in .first-visit { bottom: 88px; }
 @media (min-width: 761px) { .signed-in .first-visit { bottom: 16px; } }
+
+/* ---------- Profile: photo button, income with its currency ---------- */
+.avatar-edit { position: relative; flex: none; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.avatar-edit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.avatar-badge { position: absolute; right: -2px; bottom: -2px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line); color: var(--accent-text); }
+.income-field { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 12px; align-items: end; }

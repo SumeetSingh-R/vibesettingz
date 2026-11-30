@@ -7,16 +7,40 @@ export const GENDERS = [['woman', msg('Woman')], ['man', msg('Man')], ['other', 
 export const INTERESTED_IN = [['men', msg('Men')], ['women', msg('Women')], ['everyone', msg('Everyone')]];
 export const LOOKING_FOR = [['marriage', msg('Marriage')], ['long_term', msg('Something long-term')], ['figuring_out', msg('Still figuring it out')]];
 export const MARITAL = [['never_married', msg('Never married')], ['divorced', msg('Divorced')], ['widowed', msg('Widowed')], ['separated', msg('Separated')]];
-export const DIETS = [['vegetarian', msg('Vegetarian')], ['eggetarian', msg('Eggetarian')], ['non_vegetarian', msg('Non-vegetarian')], ['vegan', msg('Vegan')], ['jain', msg('Jain food')]];
+export const DIETS = [['vegetarian', msg('Vegetarian')], ['eggetarian', msg('Eggetarian')], ['non_vegetarian', msg('Non-vegetarian')], ['vegan', msg('Vegan')], ['jain', msg('Jain food')], ['halal', msg('Halal')]];
 export const DRINKING = [['never', msg('Does not drink')], ['socially', msg('Drinks socially')], ['regularly', msg('Drinks regularly')]];
 export const SMOKING = [['never', msg('Non-smoker')], ['sometimes', msg('Smokes sometimes')], ['regularly', msg('Smokes regularly')]];
 export const FAMILY_TYPES = [['joint', msg('Joint family')], ['nuclear', msg('Nuclear family')]];
 export const INCOMES = [['under_5', msg('Under 5 lakh a year')], ['5_10', msg('5 to 10 lakh a year')], ['10_15', msg('10 to 15 lakh a year')], ['15_20', msg('15 to 20 lakh a year')],
   ['20_30', msg('20 to 30 lakh a year')], ['30_50', msg('30 to 50 lakh a year')], ['over_50', msg('Over 50 lakh a year')]];
 export const MANGLIK = [['any', msg('No preference')], ['no', msg('Not Manglik')], ['yes', msg('Manglik')]];
-// Suggestions only: people can type anything.
-export const RELIGIONS = ['Hindu', 'Muslim', 'Sikh', 'Christian', 'Jain', 'Buddhist', 'Parsi', 'Jewish', 'No religion'];
-export const TONGUES = ['Hindi', 'Gujarati', 'Marathi', 'Bengali', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Punjabi', 'Odia', 'Bhojpuri', 'Marwari', 'Urdu', 'English'];
+// The lists a profile and its filters choose from. The stored value is the English name.
+export const RELIGIONS = [msg('Hindu'), msg('Muslim'), msg('Sikh'), msg('Christian'), msg('Jain'), msg('Buddhist'), msg('Parsi'), msg('Jewish'), msg('No religion')];
+export const TONGUES = [msg('Hindi'), msg('Gujarati'), msg('Marathi'), msg('Bengali'), msg('Tamil'), msg('Telugu'), msg('Kannada'), msg('Malayalam'), msg('Punjabi'), msg('Odia'), msg('Bhojpuri'), msg('Marwari'), msg('Urdu'), msg('English')];
+export const CUISINES = [['indian', msg('Indian')], ['italian', msg('Italian')], ['japanese', msg('Japanese')], ['chinese', msg('Chinese')], ['thai', msg('Thai')], ['korean', msg('Korean')],
+  ['mexican', msg('Mexican')], ['middle_eastern', msg('Middle Eastern')], ['mediterranean', msg('Mediterranean')], ['french', msg('French')], ['spanish', msg('Spanish')], ['american', msg('American')], ['other', msg('Something else')]];
+
+// Income is kept as one of seven levels plus the currency the person thinks in. A filter compares
+// levels, so "at least the fourth level" means the same step up the ladder in any currency; it is
+// not a currency conversion. Each list holds the six amounts that separate the seven levels.
+export const INCOME_LEVELS = ['under_5', '5_10', '10_15', '15_20', '20_30', '30_50', 'over_50'];
+export const CURRENCIES = [['EUR', 'EUR (€)'], ['GBP', 'GBP (£)'], ['USD', 'USD ($)'], ['INR', 'INR (₹)']];
+const INCOME_STEPS = { EUR: [20000, 35000, 50000, 75000, 100000, 150000], GBP: [20000, 30000, 45000, 65000, 90000, 130000], USD: [25000, 50000, 75000, 100000, 150000, 250000] };
+/** The currency most people use where this device is: rupees for a Vedic-first reader, else by time zone. */
+export function regionCurrency(system) {
+  if (system === 'vedic') return 'INR';
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''; } catch { /* default below */ }
+  return zone === 'Europe/London' ? 'GBP' : zone.startsWith('America/') ? 'USD' : 'EUR';
+}
+/** The seven income levels as [key, label] in one currency, in the reader's language. */
+export function incomeOptions(currency, t, locale) {
+  if (!INCOME_STEPS[currency]) return INCOMES.map(([key, name]) => [key, t(name)]);
+  const money = (n) => { try { return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(n); } catch { return `${currency} ${n}`; } };
+  const steps = INCOME_STEPS[currency];
+  return INCOME_LEVELS.map((key, i) => [key, i === 0 ? t('Under {0} a year', [money(steps[0])]) : i === 6 ? t('Over {0} a year', [money(steps[5])]) : t('{0} to {1} a year', [money(steps[i - 1]), money(steps[i])])]);
+}
+export const incomeLabel = (range, currency, t, locale) => incomeOptions(currency ?? 'INR', t, locale).find(([key]) => key === range)?.[1] ?? null;
 
 export const MAX_PHOTOS = 6;
 export const labelOf = (options, value) => options.find(([v]) => v === value)?.[1] ?? null;
@@ -72,7 +96,8 @@ export function blankProfile(self) {
     display_name: String(self?.name ?? '').trim().split(/\s+/)[0] ?? '', birth_year: Number(String(self?.birth_date ?? '').slice(0, 4)) || null,
     gender: '', interested_in: '', looking_for: 'marriage', about: '', height_cm: null, education: '', work: '', city: '',
     marital_status: null, diet: null, drinking: null, smoking: null, interests: [],
-    religion: '', community: '', mother_tongue: '', gotra: '', income_range: null, family_type: null, parents: '', siblings: '',
+    religion: '', community: '', mother_tongue: '', gotra: '', income_range: null, income_currency: 'INR', family_type: null, parents: '', siblings: '',
+    favourite_food: null, other_info: '',
     show_religion: true, show_community: true, show_income: true, show_online: true, discoverable: true, only_liked: false,
   };
 }
@@ -82,7 +107,7 @@ export const blankPreferences = () => ({ age_min: 21, age_max: 40, height_min_cm
  * How complete a profile is, 0 to 100, and the most useful thing to add next.
  * Photos and the things people filter on count the most.
  */
-export function completeness(profile, photoCount) {
+export function completeness(profile, photoCount, western = false) {
   const said = (key) => String(profile[key] ?? '').trim();
   const parts = [
     [photoCount >= 1, 20, msg('Add a clear photo of your face')],
@@ -93,8 +118,9 @@ export function completeness(profile, photoCount) {
     [Boolean(said('education') && said('work')), 10, msg('Add your education and work')],
     [Boolean(said('city')), 5, msg('Add where you live')],
     [Boolean(profile.marital_status), 5, msg('Add your marital status')],
-    [Boolean(said('religion') && said('mother_tongue')), 10, msg('Add your religion and mother tongue')],
-    [Boolean(profile.family_type), 5, msg('Add a little about your family')],
+    // Background and family are asked of Vedic-first members; others are asked about food and themselves instead.
+    western ? [Boolean(profile.favourite_food), 10, msg('Add your favourite food')] : [Boolean(said('religion') && said('mother_tongue')), 10, msg('Add your religion and mother tongue')],
+    western ? [said('other_info').length >= 10, 5, msg('Add anything else you would like people to know')] : [Boolean(profile.family_type), 5, msg('Add a little about your family')],
     [Boolean(profile.diet && profile.drinking && profile.smoking), 5, msg('Add your food, drinking and smoking habits')],
     [(profile.interests ?? []).length >= 3, 5, msg('Add at least 3 interests')],
   ];

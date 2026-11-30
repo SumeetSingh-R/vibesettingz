@@ -5,7 +5,10 @@ import { useRemembered, store } from '../lib/cache.js';
 import { useAuth } from '../App.jsx';
 import { useAccount } from '../lib/account.jsx';
 import { useT } from '../lib/language.jsx';
-import { GENDERS, INTERESTED_IN, LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, INCOMES, RELIGIONS, TONGUES, HEIGHTS, ageOn, blankProfile, completeness, toList } from '../lib/meet.js';
+import { useSystem } from '../lib/system.jsx';
+import { SIGNS, currentLocale } from '../lib/format.js';
+import CityField from '../components/CityField.jsx';
+import { GENDERS, INTERESTED_IN, LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, RELIGIONS, TONGUES, CUISINES, CURRENCIES, HEIGHTS, ageOn, blankProfile, completeness, toList, incomeOptions, regionCurrency } from '../lib/meet.js';
 import { photoLinks } from '../lib/photos.js';
 import { saveOwnKeys, forgetDiscover } from '../lib/meetData.js';
 import PhotoGrid from '../components/PhotoGrid.jsx';
@@ -50,8 +53,11 @@ function Pick({ label, options, value, onChange, t, empty }) {
 
 function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
   const t = useT();
+  const [system] = useSystem();
+  const western = system === 'western';
   // Start from an empty profile and lay the saved values over it, so a value the database left empty never breaks the form.
-  const [p, setP] = useState(() => { const blank = blankProfile(self); return saved ? Object.fromEntries(FIELDS.map((k) => [k, saved[k] ?? blank[k]])) : blank; });
+  // A new profile starts in the currency of the place it is made in.
+  const [p, setP] = useState(() => { const blank = { ...blankProfile(self), income_currency: regionCurrency(system) }; return saved ? Object.fromEntries(FIELDS.map((k) => [k, saved[k] ?? blank[k]])) : blank; });
   const [interestText, setInterestText] = useState(() => (saved?.interests ?? []).join(', '));
   const [photos, setPhotos] = useState(firstPhotos);
   const [exists, setExists] = useState(Boolean(saved));
@@ -69,7 +75,34 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
 
   const suspension = useRemembered(`suspension:${userId}`, async () => (await supabase.from('meet_suspensions').select('reason').eq('user_id', userId).maybeSingle()).data ?? false, { maxAge: 60 * 1000 });
   const interests = toList(interestText);
-  const state = completeness({ ...p, interests }, photos.length);
+  const state = completeness({ ...p, interests }, photos.length, western);
+  // Background and family are part of how matches are made in India. They are shown to Vedic-first
+  // members, and to anyone who has already filled some of them in, so nothing saved is ever out of reach.
+  const [hadBackground] = useState(() => ['religion', 'community', 'mother_tongue', 'gotra', 'parents', 'siblings'].some((k) => String(saved?.[k] ?? '').trim()) || Boolean(saved?.family_type));
+  const background = !western || hadBackground;
+  const signs = useRemembered(western && self ? `ownSigns:${userId}` : null, () => saveOwnKeys(userId, self.id).catch(() => ({})), { maxAge: 10 * 60 * 1000 });
+  // The round picture at the top: with no photo yet it opens the picker; with one it goes to the photos, where the main one is chosen.
+  const profilePhoto = () => {
+    const grid = document.getElementById('me-photos');
+    grid?.scrollIntoView({ block: 'start' });
+    if (!photos.length) grid?.parentElement?.querySelector('input[type=file]')?.click();
+  };
+  const withOwn = (list, own) => (own && !list.includes(own) ? [...list, own] : list);
+  const income = (
+    <div className="income-field">
+      <label>{t('Income')}
+        <select value={p.income_range ?? ''} onChange={(e) => set({ income_range: e.target.value || null })}>
+          <option value="">{t('Choose…')}</option>
+          {incomeOptions(p.income_currency, t, currentLocale()).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
+      </label>
+      <label>{t('Currency')}
+        <select value={p.income_currency} onChange={(e) => set({ income_currency: e.target.value, income_range: null })}>
+          {CURRENCIES.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
+      </label>
+    </div>
+  );
   const age = ageOn(self.birth_date);
 
   function changePhotos(next) {
@@ -99,10 +132,14 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
   return (
     <form className="sheet meet" onSubmit={save} noValidate>
       <div className="profile-head">
-        {main.data ? <img className="avatar large photo-avatar" src={main.data} alt="" /> : <span className="avatar large" aria-hidden="true">{(p.display_name || self.name).trim().charAt(0).toUpperCase()}</span>}
+        <button type="button" className="avatar-edit" onClick={profilePhoto} aria-label={photos.length ? t('Change profile photo') : t('Add a profile photo')}>
+          {main.data ? <img className="avatar large photo-avatar" src={main.data} alt="" /> : <span className="avatar large" aria-hidden="true">{(p.display_name || self.name).trim().charAt(0).toUpperCase()}</span>}
+          <span className="avatar-badge" aria-hidden="true"><Icon name="camera" size={16} /></span>
+        </button>
         <div>
           <h1>{p.display_name.trim() || self.name}, {age}</h1>
           <p className="muted">{exists ? t('This is how others will see you.') : t('Set up the profile other people will see.')}</p>
+          <button type="button" className="link" onClick={profilePhoto}>{photos.length ? t('Change profile photo') : t('Add a profile photo')}</button>
         </div>
       </div>
       {suspension.data ? <p className="notice" role="status">{t('An admin has hidden your profile from Vibe match for now.')}{suspension.data.reason ? ` ${t('Reason given: {0}', [suspension.data.reason])}` : ''}</p> : null}
@@ -132,48 +169,66 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
         <h2 id="me-basics">{t('The basics')}</h2>
         <div className="fields">
           <Pick t={t} label={t('Height')} options={HEIGHTS} value={p.height_cm} onChange={(v) => set({ height_cm: v ? Number(v) : null })} />
-          <label>{t('Lives in')}<input {...text('city', 80)} placeholder={t('City')} /></label>
+          <CityField label={t('Lives in')} value={p.city} onChange={(v) => set({ city: v })} />
           <label>{t('Education')}<input {...text('education', 80)} placeholder={t('Highest degree')} /></label>
           <label>{t('Work')}<input {...text('work', 80)} placeholder={t('What you do')} /></label>
           <Pick t={t} label={t('Marital status')} options={MARITAL} value={p.marital_status} onChange={(v) => set({ marital_status: v })} />
           <Pick t={t} label={t('Food')} options={DIETS} value={p.diet} onChange={(v) => set({ diet: v })} />
           <Pick t={t} label={t('Drinking')} options={DRINKING} value={p.drinking} onChange={(v) => set({ drinking: v })} />
           <Pick t={t} label={t('Smoking')} options={SMOKING} value={p.smoking} onChange={(v) => set({ smoking: v })} />
+          <Pick t={t} label={t('Favourite food')} options={CUISINES} value={p.favourite_food} onChange={(v) => set({ favourite_food: v })} />
+          {background ? null : income}
         </div>
+        {background ? null : (
+          <div className="toggles">
+            <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />
+          </div>
+        )}
         <label>{t('Interests')}<input value={interestText} onChange={(e) => { setInterestText(e.target.value); setDone(false); }} placeholder={t('Trekking, indie music, cricket')} />
           <span className="hint">{t('Separate them with commas. Up to 10.')}</span></label>
         {interests.length ? <ul className="chip-list" aria-label={t('Interests')}>{interests.map((x) => <li key={x}>{x}</li>)}</ul> : null}
+        <label>{t('Anything else you would like people to know')}
+          <textarea rows={3} {...text('other_info', 300)} placeholder={t('Pets, travel plans, what a good weekend looks like.')} />
+          <span className="hint">{t('{0} of 300 characters', [p.other_info.length])}</span>
+        </label>
       </section>
 
-      <section aria-labelledby="me-family">
-        <h2 id="me-family">{t('Background and family')}</h2>
-        <p className="hint">{t('People filter on these, so filling them in gets you seen by the right matches. Switch off any you would rather keep to yourself.')}</p>
-        <div className="fields">
-          <label>{t('Religion')}<input {...text('religion', 40)} list="meet-religions" /></label>
-          <label>{t('Community')}<input {...text('community', 60)} placeholder={t('For example Rajput, Patel, Iyer')} /></label>
-          <label>{t('Mother tongue')}<input {...text('mother_tongue', 40)} list="meet-tongues" /></label>
-          <label>{t('Gotra (optional)')}<input {...text('gotra', 40)} /></label>
-          <Pick t={t} label={t('Income')} options={INCOMES} value={p.income_range} onChange={(v) => set({ income_range: v })} />
-          <Pick t={t} label={t('Family')} options={FAMILY_TYPES} value={p.family_type} onChange={(v) => set({ family_type: v })} />
-          <label>{t('Parents')}<input {...text('parents', 120)} placeholder={t('For example: father runs a shop, mother teaches')} /></label>
-          <label>{t('Siblings')}<input {...text('siblings', 120)} placeholder={t('For example: one elder sister')} /></label>
-        </div>
-        <datalist id="meet-religions">{RELIGIONS.map((x) => <option key={x} value={x} />)}</datalist>
-        <datalist id="meet-tongues">{TONGUES.map((x) => <option key={x} value={x} />)}</datalist>
-        <div className="toggles">
-          <Toggle label={t('Show my religion')} checked={p.show_religion} onChange={(v) => set({ show_religion: v })} />
-          <Toggle label={t('Show my community')} checked={p.show_community} onChange={(v) => set({ show_community: v })} />
-          <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />
-        </div>
-        <p className="hint">{t('None of these change your vibe score.')}</p>
-        <div className="toggles">
-          <Toggle label={t('Show when I am online')} hint={t('Only your matches see it. If you turn it off, you also stop seeing when they are online.')} checked={p.show_online ?? true} onChange={(v) => set({ show_online: v })} />
-        </div>
-      </section>
+      {background ? (
+        <section aria-labelledby="me-family">
+          <h2 id="me-family">{t('Background and family')}</h2>
+          <p className="hint">{t('People filter on these, so filling them in gets you seen by the right matches. Switch off any you would rather keep to yourself.')}</p>
+          <div className="fields">
+            <Pick t={t} label={t('Religion')} options={withOwn(RELIGIONS, p.religion).map((x) => [x, x])} value={p.religion} onChange={(v) => set({ religion: v ?? '' })} />
+            <label>{t('Community')}<input {...text('community', 60)} placeholder={t('For example Rajput, Patel, Iyer')} /></label>
+            <Pick t={t} label={t('Mother tongue')} options={withOwn(TONGUES, p.mother_tongue).map((x) => [x, x])} value={p.mother_tongue} onChange={(v) => set({ mother_tongue: v ?? '' })} />
+            <label>{t('Gotra (optional)')}<input {...text('gotra', 40)} /></label>
+            <Pick t={t} label={t('Family')} options={FAMILY_TYPES} value={p.family_type} onChange={(v) => set({ family_type: v })} />
+            {income}
+            <label>{t('Parents')}<input {...text('parents', 120)} placeholder={t('For example: father runs a shop, mother teaches')} /></label>
+            <label>{t('Siblings')}<input {...text('siblings', 120)} placeholder={t('For example: one elder sister')} /></label>
+          </div>
+          <div className="toggles">
+            <Toggle label={t('Show my religion')} checked={p.show_religion} onChange={(v) => set({ show_religion: v })} />
+            <Toggle label={t('Show my community')} checked={p.show_community} onChange={(v) => set({ show_community: v })} />
+            <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />
+          </div>
+          <p className="hint">{t('None of these change your vibe score.')}</p>
+        </section>
+      ) : null}
+
+      <div className="toggles">
+        <Toggle label={t('Show when I am online')} hint={t('Only your matches see it. If you turn it off, you also stop seeing when they are online.')} checked={p.show_online ?? true} onChange={(v) => set({ show_online: v })} />
+      </div>
 
       <section aria-labelledby="me-kundli">
-        <h2 id="me-kundli">{t('From your kundli')}</h2>
-        {facts.data?.moon ? (
+        <h2 id="me-kundli">{western ? t('From your chart') : t('From your kundli')}</h2>
+        {western && signs.data?.sun_sign ? (
+          <ul className="chip-list">
+            {signs.data.rising_sign ? <li>{t('{0} rising', [t(SIGNS[signs.data.rising_sign - 1])])}</li> : null}
+            <li>{t('Sun in {0}', [t(SIGNS[signs.data.sun_sign - 1])])}</li>
+            <li>{t('Moon in {0}', [t(SIGNS[signs.data.moon_sign - 1])])}</li>
+          </ul>
+        ) : facts.data?.moon ? (
           <ul className="chip-list">
             {facts.data.lagna ? <li>{t('{0} rising', [t(facts.data.lagna)])}</li> : null}
             <li>{t('Moon in {0}', [t(facts.data.moon)])}</li>

@@ -115,3 +115,26 @@ test('Western first: a score out of 100 from signs alone, with the Vedic score k
   const keys = keysFromChart(chart);
   assert.deepEqual([keys.sun_sign, keys.moon_sign, keys.venus_sign, keys.mars_sign, keys.rising_sign], [5, 3, 6, 4, null], 'no rising sign without a birth time');
 });
+
+test('profiles for members anywhere: income by level and currency, halal, and what a Western-first profile is asked for', async () => {
+  const { incomeOptions, incomeLabel, INCOME_LEVELS, CURRENCIES, DIETS, CUISINES, completeness, blankProfile, fitsPreferences, blankPreferences } = await import('../src/lib/meet.js');
+  const t = (text, vars = []) => text.replace(/\{(\d+)\}/g, (_, i) => vars[i]);
+  assert.ok(DIETS.some(([key]) => key === 'halal'));
+  assert.deepEqual(CURRENCIES.map(([key]) => key), ['EUR', 'GBP', 'USD', 'INR']);
+  for (const [currency] of CURRENCIES) assert.deepEqual(incomeOptions(currency, t, 'en-GB').map(([key]) => key), INCOME_LEVELS, `${currency}: the same seven levels`);
+  assert.equal(incomeLabel('15_20', 'EUR', t, 'en-GB'), '€50,000 to €75,000 a year');
+  assert.equal(incomeLabel('under_5', 'GBP', t, 'en-GB'), 'Under £20,000 a year');
+  assert.equal(incomeLabel('over_50', 'USD', t, 'en-US'), 'Over $250,000 a year');
+  assert.equal(incomeLabel('10_15', 'INR', t, 'en-IN'), '10 to 15 lakh a year');
+  assert.equal(incomeLabel('10_15', undefined, t, 'en-IN'), '10 to 15 lakh a year', 'a profile saved before currencies reads as rupees');
+  // A filter compares levels, whatever the two currencies are.
+  const prefs = { ...blankPreferences(), income_min: '15_20' };
+  const match = { system: 'western', total: 70 };
+  assert.equal(fitsPreferences({ age: 30, income_range: '20_30', income_currency: 'EUR' }, prefs, match).fits, true);
+  assert.equal(fitsPreferences({ age: 30, income_range: '10_15', income_currency: 'INR' }, prefs, match).fits, false);
+  // A full Western-first profile reaches 100% without religion, mother tongue or family.
+  const full = { ...blankProfile(null), gender: 'woman', interested_in: 'men', about: 'x'.repeat(20), height_cm: 170, education: 'a', work: 'b', city: 'Lisbon, Portugal', marital_status: 'never_married',
+    diet: 'halal', drinking: 'never', smoking: 'never', interests: ['a', 'b', 'c'], favourite_food: CUISINES[0][0], other_info: 'Two cats and a bike.' };
+  assert.equal(completeness(full, 3, true).percent, 100);
+  assert.ok(completeness(full, 3, false).percent < 100, 'a Vedic-first profile is still asked for background and family');
+});

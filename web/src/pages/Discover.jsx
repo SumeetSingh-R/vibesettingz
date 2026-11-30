@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAccount } from '../lib/account.jsx';
 import { useRemembered } from '../lib/cache.js';
 import { useT } from '../lib/language.jsx';
-import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, INCOMES, labelOf, feetInches, whyLines, PAIRING_ABOUT } from '../lib/meet.js';
+import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, CUISINES, labelOf, feetInches, whyLines, PAIRING_ABOUT, incomeLabel } from '../lib/meet.js';
+import { currentLocale } from '../lib/format.js';
 import { SystemSwitch } from '../lib/system.jsx';
 import { useDiscover, decide, setSuggestion } from '../lib/meetData.js';
 import { useActor } from '../lib/acting.jsx';
@@ -44,7 +45,9 @@ export function Why({ person, link = false, base = '', forName = null }) {
   const careText = careSentence(care, t);
   const facts = [
     [t('Looking for'), t(labelOf(LOOKING_FOR, person.looking_for) ?? '')], [t('Education'), person.education], [t('Marital status'), t(labelOf(MARITAL, person.marital_status) ?? '')],
-    [t('Income'), t(labelOf(INCOMES, person.income_range) ?? '')], [t('Family'), t(labelOf(FAMILY_TYPES, person.family_type) ?? '')], [t('Parents'), person.parents], [t('Siblings'), person.siblings],
+    [t('Favourite food'), t(labelOf(CUISINES, person.favourite_food) ?? '')],
+    [t('Income'), person.income_range ? incomeLabel(person.income_range, person.income_currency, t, currentLocale()) : ''], [t('Family'), t(labelOf(FAMILY_TYPES, person.family_type) ?? '')], [t('Parents'), person.parents], [t('Siblings'), person.siblings],
+    [t('More about me'), person.other_info],
   ].filter(([, v]) => v);
   const habits = [labelOf(DIETS, person.diet), labelOf(DRINKING, person.drinking), labelOf(SMOKING, person.smoking)].filter(Boolean).map((x) => t(x));
   return (

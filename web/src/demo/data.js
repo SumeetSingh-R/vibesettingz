@@ -17,6 +17,7 @@ const man = (id, display_name, birth_year, city, work, education, height_cm, rel
   user_id: id, display_name, birth_year, gender: 'man', interested_in: 'women', looking_for: 'marriage', about, height_cm, education, work, city,
   marital_status: 'never_married', diet: 'vegetarian', drinking: 'socially', smoking: 'never', interests, religion, community, mother_tongue, gotra: '',
   income_range, family_type: 'joint', parents: '', siblings: '', show_religion: true, show_community: true, show_income: true, show_online: true,
+  favourite_food: null, other_info: '', income_currency: 'INR',
   discoverable: true, only_liked: false, created_at: ago(6), ...more,
 });
 
@@ -25,7 +26,7 @@ export function seed() {
   return {
     users: [
       ...PERSONAS.map((p) => ({ id: p.id, email: p.email, created_at: ago(20) })),
-      ...['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].map((id) => ({ id, email: `${id}@example.com`, created_at: ago(6) })),
+      ...['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11'].map((id) => ({ id, email: `${id}@example.com`, created_at: ago(6) })),
     ],
     profiles: [...PERSONAS.map((p) => ({ id: p.id, language: 'en' }))],
     birth_profiles: [
@@ -42,8 +43,9 @@ export function seed() {
       { user_id: 'u', display_name: 'Asha', birth_year: year - 32, gender: 'woman', interested_in: 'men', looking_for: 'marriage', about: 'I plan the trip and you get the window seat.', height_cm: 163,
         education: 'M.Des', work: 'UX researcher', city: 'Jaipur', marital_status: 'never_married', diet: 'vegetarian', drinking: 'never', smoking: 'never', interests: ['Trekking', 'Old Hindi songs', 'Chai'],
         religion: 'Hindu', community: 'Rajput', mother_tongue: 'Hindi', gotra: '', income_range: '10_15', family_type: 'nuclear', parents: 'Father is a teacher', siblings: 'One elder brother',
+        favourite_food: 'indian', other_info: 'Weekend potter. I will make you a slightly wonky mug.', income_currency: 'INR',
         show_religion: true, show_community: true, show_income: true, show_online: true, discoverable: true, only_liked: false, created_at: ago(15) },
-      man('p1', 'Dev', year - 31, 'Surat', 'Product designer', 'MBA', 180, 'Hindu', 'Patel', 'Gujarati', '15_20', 'I make a serious undhiyu, and I always carry a spare charger.', ['Indie music', 'Trekking', 'Cricket'], { parents: 'Father runs a textile business', siblings: 'One younger sister' }),
+      man('p1', 'Dev', year - 31, 'Surat', 'Product designer', 'MBA', 180, 'Hindu', 'Patel', 'Gujarati', '15_20', 'I make a serious undhiyu, and I always carry a spare charger.', ['Indie music', 'Trekking', 'Cricket'], { parents: 'Father runs a textile business', siblings: 'One younger sister', favourite_food: 'italian' }),
       man('p2', 'Arjun', year - 34, 'Ahmedabad', 'Chartered accountant', 'CA', 175, 'Hindu', 'Rajput', 'Hindi', '20_30', 'Spreadsheets on weekdays, long drives on weekends.', ['Road trips', 'Ghazals']),
       man('p3', 'Ishaan', year - 32, 'Indore', 'Data analyst', 'B.Tech', 173, 'Hindu', '', 'Hindi', null, 'Will lose to you at chess and still ask for a rematch.', ['Chess', 'Street food', 'Podcasts'], { show_community: false, show_income: false }),
       man('p4', 'Kunal', year - 29, 'Pune', 'Software engineer', 'B.E.', 178, 'Hindu', 'Maratha', 'Marathi', '15_20', 'Morning runs, filter coffee, and too many browser tabs.', ['Running', 'Stand-up comedy', 'Board games'], { family_type: 'nuclear' }),
@@ -51,6 +53,13 @@ export function seed() {
       man('p6', 'Harman', year - 29, 'Chandigarh', 'Architect', 'B.Arch', 183, 'Sikh', 'Jat', 'Punjabi', '10_15', 'I sketch buildings and overfeed guests.', ['Photography', 'Bhangra', 'Hiking'], { diet: 'non_vegetarian' }),
       man('p7', 'Kabir', year - 33, 'Mumbai', 'Lawyer', 'LL.B', 174, 'Hindu', 'Kayastha', 'Hindi', '30_50', 'Court by day, old movies by night.', ['Films', 'Swimming']),
       man('p8', 'Mehul', year - 30, 'Jaipur', 'Runs a family jewellery business', 'B.Com', 172, 'Jain', 'Oswal', 'Hindi', '20_30', 'Same city as you, so the first chai is easy.', ['Badminton', 'Travel', 'Kishore Kumar'], { diet: 'jain' }),
+      // Three members in Europe: no background fields, income in their own currency.
+      man('p9', 'Lukas', year - 31, 'Berlin, Germany', 'Software engineer', 'M.Sc.', 185, '', '', '', '15_20', 'I bake better bread than I should admit, and I will plan the hike.', ['Bouldering', 'Techno', 'Sourdough'],
+        { looking_for: 'long_term', diet: 'non_vegetarian', family_type: null, favourite_food: 'italian', other_info: 'Two bikes, one cat, and no houseplant that has survived me.', income_currency: 'EUR' }),
+      man('p10', 'Mateo', year - 33, 'Madrid, Spain', 'Architect', 'M.Arch', 178, '', '', '', '10_15', 'Sunday paella is not up for discussion. Everything else is.', ['Football', 'Film photography', 'Cooking'],
+        { looking_for: 'long_term', diet: 'non_vegetarian', family_type: null, favourite_food: 'spanish', other_info: 'I draw every city I visit, badly.', income_currency: 'EUR' }),
+      man('p11', 'Tom', year - 30, 'Dublin, Ireland', 'Secondary school teacher', 'B.A.', 180, '', '', '', '10_15', 'I know every pub quiz answer from 1990 to 2005.', ['Trail running', 'Live music', 'Board games'],
+        { looking_for: 'figuring_out', diet: 'vegetarian', family_type: null, favourite_food: 'thai', show_income: false, income_currency: 'EUR' }),
     ],
     meet_preferences: [],
     meet_keys: Object.entries(generated.keys).map(([user_id, k]) => ({ user_id, ...k })), // Asha's own are worked out from her chart when first needed
@@ -95,6 +104,14 @@ export const PLACES = [
   ['Kochi', 'Kerala', 9.9312, 76.2673], ['Bhopal', 'Madhya Pradesh', 23.2599, 77.4126], ['Nagpur', 'Maharashtra', 21.1458, 79.0882], ['Varanasi', 'Uttar Pradesh', 25.3176, 82.9739],
 ];
 
+// What the three sample members in Europe say back.
+export const REPLIES_EN = [
+  'Ha, good question. Give me a minute to think.',
+  'Okay, honest answer: coffee, but I will not judge tea.',
+  'What does a good Sunday look like for you?',
+  'That sounds great. I am free on Saturday afternoon if you are.',
+  'Deal. You pick the place, I will find the table.',
+];
 export const REPLIES = [
   'Haha, achha sawaal hai! Ek minute, sochne do.',
   'Sunday ko ghar par chill, obviously. Tum?',

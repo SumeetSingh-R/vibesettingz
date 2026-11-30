@@ -7,9 +7,9 @@ import fixtures from './fixtures.json';
 import generated from './generated.json';
 import { keysFromChart } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
-import { seed, SELF_ID, REPLIES } from './data.js';
+import { seed, SELF_ID, REPLIES, REPLIES_EN } from './data.js';
 
-const STORE = 'astrobook.prototype.v5';
+const STORE = 'astrobook.prototype.v6';
 const SEEDS = import.meta.glob('../../../i18n/seed/*.mjs');
 const ASK_LIMIT = 10;
 const now = () => new Date().toISOString();
@@ -152,7 +152,7 @@ function answerLater(message) {
     if (!canChat(me, them)) return;
     for (const m of db.meet_messages) if (m.sender === me && m.recipient === them && !m.read_at) { m.read_at = now(); emit({ kind: 'pg', table: 'meet_messages', type: 'UPDATE', new: m }); }
     const said = db.meet_messages.filter((m) => m.sender === them && m.recipient === me).length;
-    const reply = { id: id(), sender: them, recipient: me, body: REPLIES[said % REPLIES.length], created_at: now(), read_at: null, sent_by: null };
+    const reply = { id: id(), sender: them, recipient: me, body: (Number(them.slice(1)) >= 9 ? REPLIES_EN : REPLIES)[said % (Number(them.slice(1)) >= 9 ? REPLIES_EN : REPLIES).length], created_at: now(), read_at: null, sent_by: null };
     db.meet_messages.push(reply);
     save();
     emit({ kind: 'pg', table: 'meet_messages', type: 'INSERT', new: reply });
@@ -272,6 +272,7 @@ const RPC = {
           education: p.education, work: p.work, city: p.city, marital_status: p.marital_status, diet: p.diet, drinking: p.drinking, smoking: p.smoking, interests: p.interests ?? [],
           religion: p.show_religion ? p.religion : '', community: p.show_community ? p.community : '', mother_tongue: p.mother_tongue, income_range: p.show_income ? p.income_range : null,
           family_type: p.family_type, parents: p.parents, siblings: p.siblings, keys,
+          favourite_food: p.favourite_food ?? null, other_info: p.other_info ?? '', income_currency: p.show_income ? p.income_currency ?? 'INR' : null,
           photos: db.meet_photos.filter((ph) => ph.user_id === p.user_id && ph.status === 'approved').sort((a, b) => a.position - b.position).map((ph) => ph.path),
           liked_me: likes(p.user_id, meId), my_kind: db.meet_likes.find((l) => l.liker === meId && l.liked === p.user_id)?.kind ?? null,
           family_helps: db.family_links.some((g) => g.person === p.user_id && !g.paused && (g.can_like || g.can_chat)),

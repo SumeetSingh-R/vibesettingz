@@ -10,6 +10,15 @@ A free web app that draws a person's birth chart, explains it in plain words, an
 
 **Western first, Vedic first.** The app is made for Europe and the wider world first, with India in the same matching pool. It shows Western astrology first everywhere except India, where it shows Vedic first. The other system is always one switch away, and a switch made anywhere applies everywhere.
 
+**Profiles that fit where a member lives.** The Vibe match profile and its filters follow the same Western-first or Vedic-first choice.
+
+- *Lives in* searches every town and city in the dataset (`web/src/components/CityField.jsx`, the same `/api/places` search as the birth form) and keeps "Town, Country" as text. No coordinates are stored for it.
+- *Food* includes Halal. *Favourite food* is one of a short list of cuisines, and *Anything else you would like people to know* is 300 characters of free text.
+- *Background and family* (religion, community, mother tongue, gotra, family, parents, siblings) is shown to Vedic-first members, and to anyone who already saved something there. A Western-first member is not asked for it, and their profile can reach 100% without it. The same rule hides the Background filters. Religion and mother tongue are chosen from a list; community stays free text.
+- *Income* is one of seven levels plus the currency the person thinks in (EUR, GBP, USD or INR, set from the device's region for a new profile). "Income, at least" compares levels, so the fourth level in euros and the fourth level in rupees count the same. This is a ladder, not a currency conversion; the amounts per level are in `INCOME_STEPS` in `web/src/lib/meet.js`. Changing currency clears the chosen range so it is picked again on purpose.
+- *Profile photo.* The round picture at the top of the profile opens the photo picker (or goes to the photos when there are some); the first photo is the profile photo.
+- Migration: `20261130030000_profile_world.sql`.
+
 - *How the place is known.* From the device's time zone (`Asia/Kolkata` means India). Nothing is asked and no location is looked up. Code: `web/src/lib/system.jsx`.
 - *A person's own choice wins.* It is kept on the device and, when signed in, in `profiles.system`. Null means "follow where I am". The switch is on the landing page, on every score, on the horoscope, chart and chart-match pages, and in the account page.
 - *What follows the choice today.* The landing page (headline, hero chart, wording), the horoscope by sign, the chart view, the chart-match page and its name in the menu, and the vibe score everywhere it appears.
