@@ -89,7 +89,7 @@ The rule throughout: **the engine calculates, the model only explains.** The mod
 - **Clickable kundli:** tap a house to read what it stands for, how its lord is placed, and whether the person's current dasha period brings it into focus (`readHouse` in `web/src/lib/kundli.js`).
 - **Time picker:** hour, minute and AM/PM in place of the browser's time field.
 - **Phones:** a bottom tab bar (Today, My charts, Ask, Matching).
-- **About page:** credits, privacy and the link to this source code live at `/about`, linked from every footer.
+- **About page:** what the app is and how it works, at `/about`, linked from every footer. Credits are in the Terms.
 
 ## Fourth version: ten languages and remembered data
 
@@ -303,7 +303,12 @@ useful, but WITHOUT ANY WARRANTY. See [LICENSE](LICENSE) for the full text.
 
 The AGPL applies because the app is built on Swiss Ephemeris, which Astrodienst offers under the AGPL
 (or a paid professional licence). Anyone who runs a modified copy as a public service must offer its
-source code to their users. The live app links to this repository from its footer for that reason.
+source code to their users.
+
+**Open point before launch.** At the owner's request the site no longer links to this repository (the
+link used to sit in the Terms). The AGPL's network clause expects a public service built on AGPL code to
+offer its users the source. Before the site goes live, either put a source offer back or buy the Swiss
+Ephemeris professional licence from Astrodienst, which removes the AGPL condition.
 
 Third-party components:
 

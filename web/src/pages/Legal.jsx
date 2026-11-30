@@ -85,8 +85,8 @@ export function Terms() {
       <h2>11. Our responsibility</h2>
       <p>We provide the service with reasonable care, but it is offered as it is: we cannot promise it will always be available or free of errors. As far as the law allows, we are not responsible for what members say or do, or for decisions you take because of a reading or a score. Nothing in these terms takes away rights that the law of your country gives you as a consumer.</p>
 
-      <h2>12. Open-source software and credits</h2>
-      <p>vibesettinz is open-source software under the AGPL-3.0 licence. <a href={LEGAL.sourceUrl}>The source code is here.</a> Planet positions are calculated with <a href="https://www.astro.com/swisseph/">Swiss Ephemeris</a>. Place names and coordinates come from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+      <h2>12. Credits</h2>
+      <p>Planet positions are calculated with <a href="https://www.astro.com/swisseph/">Swiss Ephemeris</a>. Place names and coordinates come from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
 
       <h2>13. The law that applies</h2>
       <p>These terms are governed by <Fact value={LEGAL.governingLaw} what="governing law" />. If you live in the European Union or the United Kingdom, you also keep the protection of the consumer laws of your own country, and you may bring a claim in its courts.</p>

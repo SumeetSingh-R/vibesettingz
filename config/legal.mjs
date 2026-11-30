@@ -12,5 +12,4 @@ export const LEGAL = {
   email: null,             // where privacy and support requests go
   governingLaw: null,      // for example "the laws of India"
   euRepresentative: null,  // an EU representative is usually needed when a service outside the EU is offered to people in the EU
-  sourceUrl: 'https://github.com/SumeetSingh-R/astro-book-app',
 };
