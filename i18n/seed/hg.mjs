@@ -181,7 +181,6 @@ export default {
  "Yes. vibesettinz is free to use, and its code is open source.": "Haan. vibesettinz bilkul free hai, aur iska code open source hai.",
  "You": "Tum",
  "You and {0}": "Tum aur {0}",
- "You and {0} liked each other. Your vibe score is {1}/36.": "Tumne aur {0} ne ek-doosre ko like kiya. Tumhara vibe score {1}/36 hai.",
  "You and {0} matched": "Tum aur {0} match ho gaye",
  "You are among the first. People appear here as they set up their profiles.": "Tum sabse pehle aane walon mein ho. Jaise-jaise log profile banayenge, yahan dikhenge.",
  "You are helping {0}. They can see what you do here.": "Tum {0} ki help kar rahe ho. Yahan jo karoge, unhe dikhega.",
@@ -202,5 +201,6 @@ export default {
  "Your kundli explained area by area: work, money, marriage, family. In your own language.": "Tumhari kundli, ek-ek area samjhayi hui: kaam, paisa, shaadi, family. Tumhari apni language mein.",
  "Your link": "Tumhara link",
  "Your Moon is in {0}; {1}'s is in {2}.": "Tumhara Moon {0} mein hai; {1} ka {2} mein.",
- "Your photo was approved": "Tumhari photo approve ho gayi"
+ "Your photo was approved": "Tumhari photo approve ho gayi",
+ "You and {0} liked each other. Your vibe score is {1}/{2}.": "Tumne aur {0} ne ek-doosre ko like kiya. Tumhara vibe score {1}/{2} hai.",
 };

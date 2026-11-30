@@ -6,6 +6,7 @@ import { dms } from '../lib/format.js';
 import { useProfiles } from './Profiles.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg, useLanguage } from '../lib/language.jsx';
+import { useSystem } from '../lib/system.jsx';
 
 export const KOOTA_ABOUT = {
   Varna: msg('Outlook and values: whether the two see work and duty in a similar way.'),
@@ -140,7 +141,7 @@ export default function Match() {
   const t = useT();
   const [language] = useLanguage();
   const { profiles, error: loadError } = useProfiles();
-  const [system, setSystem] = useState('vedic');
+  const [system, setSystem] = useSystem();
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
   const [busy, setBusy] = useState(false);
@@ -172,7 +173,7 @@ export default function Match() {
   return (
     <>
       <div>
-        <h1>{t('Kundli match')}</h1>
+        <h1>{system === 'vedic' ? t('Kundli match') : t('Chart match')}</h1>
         <p className="muted">{t('Pick two people from your charts and see how they fit.')}</p>
       </div>
       {loadError ? <p className="error" role="alert">{t(loadError)}</p> : null}
@@ -185,7 +186,7 @@ export default function Match() {
       {profiles && profiles.length >= 2 ? (
         <form className="match-form" onSubmit={run}>
           <div className="switch" role="group" aria-label={t('Astrology system')}>
-            {[['vedic', t('Vedic, 36 points')], ['western', t('Western synastry')]].map(([key, name]) => (
+            {(system === 'vedic' ? [['vedic', t('Vedic, 36 points')], ['western', t('Western synastry')]] : [['western', t('Western synastry')], ['vedic', t('Vedic, 36 points')]]).map(([key, name]) => (
               <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'on' : undefined} onClick={() => { setSystem(key); setOutcome(null); }}>{name}</button>
             ))}
           </div>

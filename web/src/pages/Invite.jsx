@@ -6,7 +6,8 @@ import { useAuth } from '../App.jsx';
 import { useAccount } from '../lib/account.jsx';
 import { useT } from '../lib/language.jsx';
 import { formatDate } from '../lib/format.js';
-import { scoreBetween, whyLines } from '../lib/meet.js';
+import { scoreBetween, whyLines, PAIRING_ABOUT } from '../lib/meet.js';
+import { useSystem, SystemSwitch } from '../lib/system.jsx';
 import { saveOwnKeys } from '../lib/meetData.js';
 import { sendPush } from '../lib/push.js';
 import { useMeetProfile } from './Me.jsx';
@@ -26,11 +27,11 @@ function MatchResult({ match, name }) {
   const careText = careSentence(care, t);
   return (
     <div className="why-fit">
-      <div className="banner deck-score"><Ring total={match.total} max={36} /><div><p><strong>{t('You and {0}: vibe score {1}/36', [name, match.total])} · {t(match.band)}</strong></p><p className="hint">{t('Out of 36 kundli points.')} {t('18 is the traditional pass mark.')} {t(match.manglik.summary)}</p></div></div>
-      {good.map((k) => <p key={k.name} className="why-line"><span className="why-mark good"><Icon name="check" size={18} /></span><span><strong>{t(k.name)} {k.score} / {k.max}.</strong> <span className="muted">{t(KOOTA_ABOUT[k.name])}</span></span></p>)}
+      <div className="banner deck-score"><Ring total={match.total} max={match.max} /><div><p><strong>{t('You and {0}: vibe score {1}/{2}', [name, match.total, match.max])} · {t(match.band)}</strong></p><p className="hint">{match.system === 'western' ? <>{t('Out of 100, from the signs of the Sun, Moon, Venus, Mars and rising sign in both charts.')} {match.notes.map((n) => t(n)).join(' ')}</> : <>{t('Out of 36 kundli points.')} {t('18 is the traditional pass mark.')} {t(match.manglik.summary)}</>}</p>{match.other ? <SystemSwitch className="pills score-switch" /> : null}</div></div>
+      {good.map((k) => <p key={k.name} className="why-line"><span className="why-mark good"><Icon name="check" size={18} /></span><span><strong>{t(k.name)} {k.score} / {k.max}.</strong> <span className="muted">{t(KOOTA_ABOUT[k.name] ?? PAIRING_ABOUT[k.name])}</span></span></p>)}
       {careText ? <p className="why-line care"><span className="why-mark"><Icon name="chat" size={18} /></span><span><strong>{t('Talk about this.')}</strong> {careText}</span></p> : null}
       <dl className="facts-list tests">
-        {match.kootas.map((k) => <div key={k.name}><dt><strong>{t(k.name)}</strong><span className="hint">{t(KOOTA_ABOUT[k.name])}</span></dt><dd>{k.score} / {k.max}</dd></div>)}
+        {match.kootas.map((k) => <div key={k.name}><dt><strong>{t(k.name)}</strong><span className="hint">{t(KOOTA_ABOUT[k.name] ?? PAIRING_ABOUT[k.name])}</span></dt><dd>{k.score} / {k.max}</dd></div>)}
       </dl>
       <p className="private"><Icon name="lock" size={18} />{t('Neither of you can see the other\'s date, time or place of birth. Only the result is shared.')}</p>
     </div>
@@ -49,6 +50,7 @@ function useMe() {
 
 /** Your own invite link, and everyone who has accepted it. */
 export default function Invite() {
+  const [system] = useSystem();
   const t = useT();
   const { userId, self, me, keysError } = useMe();
   const invites = useRemembered(`invites:${userId}`, async () => {
@@ -116,12 +118,12 @@ export default function Invite() {
           <h2 id="accepted-title">{t('Accepted')}</h2>
           <ul className="meet-list">
             {accepted.map((p) => {
-              const match = me ? scoreBetween(me, p) : null;
+              const match = me ? scoreBetween(me, p, system) : null;
               return (
                 <li key={p.user_id} className="card">
                   <button type="button" className="person-open" aria-expanded={open === p.user_id} onClick={() => setOpen(open === p.user_id ? null : p.user_id)}>
                     <span className="face initial" aria-hidden="true">{p.name.charAt(0).toUpperCase()}</span>
-                    <span><strong>{p.name}</strong><span className="hint">{t('Accepted on {0}', [formatDate(p.accepted_at)])}</span>{match ? <span className="tag">{t('Vibe score {0}/36', [match.total])} · {t(match.band)}</span> : null}</span>
+                    <span><strong>{p.name}</strong><span className="hint">{t('Accepted on {0}', [formatDate(p.accepted_at)])}</span>{match ? <span className="tag">{t('Vibe score {0}/{1}', [match.total, match.max])} · {t(match.band)}</span> : null}</span>
                   </button>
                   {open === p.user_id && match ? <MatchResult match={match} name={p.name} /> : null}
                 </li>
@@ -137,6 +139,7 @@ export default function Invite() {
 
 /** Someone opened an invite link. */
 export function InviteLink() {
+  const [system] = useSystem();
   const t = useT();
   const { code } = useParams();
   const location = useLocation();
@@ -177,7 +180,7 @@ export function InviteLink() {
     } catch { setError(t('That did not work. Try again in a moment.')); } finally { setBusy(false); }
   }
 
-  const match = accepted && me && inviter.keys ? scoreBetween(me, inviter) : null;
+  const match = accepted && me && inviter.keys ? scoreBetween(me, inviter, system) : null;
   return (
     <div className="sheet meet">
       {match ? (
@@ -189,7 +192,7 @@ export function InviteLink() {
       ) : (
         <>
           <h1>{t('{0} sent you a vibe check', [inviter.name])}</h1>
-          <p className="muted">{t('If you accept, you both see your vibe score out of 36 kundli points. They see the result and your first name, nothing else.')}</p>
+          <p className="muted">{t('If you accept, you both see your vibe score. They see the result and your first name, nothing else.')}</p>
           {error ? <p className="error" role="alert">{error}</p> : null}
           <button type="button" className="btn" disabled={busy} onClick={accept}>{busy ? t('Please wait…') : t('See our vibe score')}<Icon name="go" size={20} /></button>
           <Link className="link" to="/today">{t('Not now')}</Link>

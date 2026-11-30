@@ -2,6 +2,7 @@
 // so they are part of the translation catalogue even though no t('…') call spells them out.
 import { SIGNS, RASHIS, NAKSHATRAS, DASHA_ORDER, ASPECTS } from '../engine/src/constants.mjs';
 import { VARNA_NAMES, VASHYA, YONI_ANIMALS, GANA, NADI } from '../engine/src/matchTables.mjs';
+import { SIGN_PAIRINGS } from '../engine/src/match.mjs';
 import { TARAS, saturnNote } from '../engine/src/personal.mjs';
 
 export default [
@@ -27,5 +28,6 @@ export default [
   'Type a question about your chart.',
   'Keep the question under 500 characters.',
   'Neither is Manglik.', 'One partner is Manglik and the other is not.', 'Both are Manglik, which is traditionally considered balanced.',
+  ...SIGN_PAIRINGS.map((p) => p.name), 'More contrast than ease', 'A birth time is unknown, so rising signs are left out.',
   'Lahiri', 'Excellent', 'Very good', 'Acceptable', 'Below the traditional minimum of 18',
 ];

@@ -202,3 +202,42 @@ export function matchWestern(chartA, chartB) {
     aspects, notes,
   };
 }
+
+// ---------- Western match between two people, from their signs alone ----------
+// Vibe match compares people who never see each other's birth details, so it works from signs only
+// (30 degrees wide), not exact positions. Two signs are read by how far apart they sit: the same
+// distance rule Western astrology uses for aspects, applied to whole signs.
+// This scoring is the app's own: there is no single traditional Western score to follow.
+const SIGN_FIT = [0.9, 0.5, 0.8, 0.3, 1, 0.4, 0.5];                                        // by distance in signs, 0 to 6
+const SIGN_ASPECT = ['Conjunction', null, 'Sextile', 'Square', 'Trine', null, 'Opposition'];
+export const SIGN_PAIRINGS = [
+  { name: 'Sun with Moon', points: 30, pairs: [['sun', 'moon'], ['moon', 'sun']] },
+  { name: 'Venus with Mars', points: 24, pairs: [['venus', 'mars'], ['mars', 'venus']] },
+  { name: 'Moon with Moon', points: 14, pairs: [['moon', 'moon']] },
+  { name: 'Sun with Sun', points: 10, pairs: [['sun', 'sun']] },
+  { name: 'Venus with Venus', points: 8, pairs: [['venus', 'venus']] },
+  { name: 'Rising with Rising', points: 8, pairs: [['rising', 'rising']] },
+  { name: 'Mars with Mars', points: 6, pairs: [['mars', 'mars']] },
+];
+const signGap = (x, y) => { const d = Math.abs(x - y) % 12; return d > 6 ? 12 - d : d; };
+
+/**
+ * a, b: { sun, moon, venus, mars, rising } as sign numbers 1 to 12; rising may be null (birth time unknown).
+ * Returns a score out of 100 with one row per pairing, in the same shape the Vedic match uses
+ * (total, max, band, kootas), so the same screens can show either.
+ */
+export function matchSigns(a, b) {
+  const rows = [];
+  for (const { name, points, pairs } of SIGN_PAIRINGS) {
+    if (pairs.some(([x, y]) => !a[x] || !b[y])) continue;
+    const gaps = pairs.map(([x, y]) => signGap(a[x], b[y]));
+    const fit = gaps.reduce((sum, g) => sum + SIGN_FIT[g], 0) / gaps.length;
+    rows.push({ name, score: Math.round(points * fit), max: points, aspects: gaps.map((g) => SIGN_ASPECT[g]).filter(Boolean) });
+  }
+  const got = rows.reduce((sum, r) => sum + r.score, 0);
+  const of = rows.reduce((sum, r) => sum + r.max, 0);
+  const total = of ? Math.round((got / of) * 100) : 0;
+  const band = total >= 78 ? 'Excellent' : total >= 66 ? 'Very good' : total >= 52 ? 'Acceptable' : 'More contrast than ease';
+  const notes = a.rising && b.rising ? [] : ['A birth time is unknown, so rising signs are left out.'];
+  return { system: 'western', method: 'Sign compatibility', engineVersion: ENGINE_VERSION, total, max: 100, band, kootas: rows, doshas: [], manglik: null, notes };
+}

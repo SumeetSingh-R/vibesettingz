@@ -5,6 +5,7 @@ import { forget } from '../lib/cache.js';
 import { useAuth } from '../App.jsx';
 import { useAccount, toFormValues, toRow } from '../lib/account.jsx';
 import { LanguageSwitch, useT } from '../lib/language.jsx';
+import { SystemSwitch } from '../lib/system.jsx';
 import BirthForm from '../components/BirthForm.jsx';
 import Icon from '../components/Icon.jsx';
 import { useAdminRole } from './Admin.jsx';
@@ -104,6 +105,11 @@ export default function Profile() {
         <fieldset className="plain-fieldset">
           <legend>{t('Language for readings and answers')}</legend>
           <LanguageSwitch />
+        </fieldset>
+        <fieldset className="plain-fieldset">
+          <legend>{t('Astrology system')}</legend>
+          <SystemSwitch />
+          <p className="hint">{t('Western or Vedic first: switch at any time. Your charts, horoscope and vibe score follow.')}</p>
         </fieldset>
         <p className="private"><Icon name="lock" size={18} />{t('Your birth details are private to your account and are used only to draw your chart.')}</p>
       </BirthForm>

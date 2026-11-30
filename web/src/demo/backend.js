@@ -9,7 +9,7 @@ import { keysFromChart } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, PLACES, REPLIES } from './data.js';
 
-const STORE = 'astrobook.prototype.v4';
+const STORE = 'astrobook.prototype.v5';
 const SEEDS = import.meta.glob('../../../i18n/seed/*.mjs');
 const ASK_LIMIT = 10;
 const now = () => new Date().toISOString();

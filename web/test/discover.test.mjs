@@ -21,7 +21,9 @@ test('match keys: the score from keys equals the score from the full charts', as
 
 test('match keys carry no birth date, time or place', async () => {
   const keys = keysFromChart(await at('1995-05-03', '11:30', 21.17, 72.83));
-  assert.deepEqual(Object.keys(keys).sort(), ['lagna_rashi', 'mars_house', 'mars_rashi', 'moon_pada', 'time_known']);
+  assert.deepEqual(Object.keys(keys).sort(), ['lagna_rashi', 'mars_house', 'mars_rashi', 'mars_sign', 'moon_pada', 'moon_sign', 'rising_sign', 'sun_sign', 'time_known', 'venus_sign']);
+  // The Western keys are whole signs (1 to 12), never positions inside a sign.
+  for (const k of ['sun_sign', 'moon_sign', 'venus_sign', 'mars_sign', 'rising_sign']) assert.ok(Number.isInteger(keys[k]) && keys[k] >= 1 && keys[k] <= 12, k);
   assert.ok(Number.isInteger(keys.moon_pada) && keys.moon_pada >= 0 && keys.moon_pada <= 107);
 });
 

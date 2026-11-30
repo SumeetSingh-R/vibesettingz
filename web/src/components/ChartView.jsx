@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Kundli from './Kundli.jsx';
 import WesternWheel from './WesternWheel.jsx';
+import { useSystem } from '../lib/system.jsx';
 import Icon from './Icon.jsx';
 import { dms, formatDate, PLANET_GLYPHS } from '../lib/format.js';
 import { useT } from '../lib/language.jsx';
@@ -146,13 +147,13 @@ function WesternPanel({ chart }) {
  * One calculated chart in both systems.
  * `compact` folds the tables away; `whose` ('your' or 'their') lets the house reading speak about the person's current period.
  */
-export default function ChartView({ chart, initial = 'vedic', compact = false, whose = null }) {
+export default function ChartView({ chart, compact = false, whose = null }) {
   const t = useT();
-  const [system, setSystem] = useState(initial);
+  const [system, setSystem] = useSystem();
   return (
     <div>
       <div className="pills" role="group" aria-label={t('Astrology system')}>
-        {[['vedic', t('Vedic')], ['western', t('Western')]].map(([key, name]) => (
+        {(system === 'vedic' ? [['vedic', t('Vedic')], ['western', t('Western')]] : [['western', t('Western')], ['vedic', t('Vedic')]]).map(([key, name]) => (
           <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'} onClick={() => setSystem(key)}>{name}</button>
         ))}
       </div>

@@ -9,6 +9,7 @@ import { removePhotos } from '../lib/photos.js';
 import { useMeetProfile } from './Me.jsx';
 import Toggle from '../components/Toggle.jsx';
 import Icon from '../components/Icon.jsx';
+import { useSystem } from '../lib/system.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
@@ -38,7 +39,10 @@ function PreferencesForm({ userId, profile, photos, saved }) {
   const [done, setDone] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const set = (patch) => { setF((old) => ({ ...old, ...patch })); setDone(false); };
-  const score = Number(f.min_score);
+  const [system] = useSystem();
+  const western = system === 'western';
+  const scoreKey = western ? 'min_score_western' : 'min_score';
+  const score = Number(f[scoreKey] ?? 0);
 
   async function flip(key, value) {
     const before = vis;
@@ -110,13 +114,14 @@ function PreferencesForm({ userId, profile, photos, saved }) {
       </section>
 
       <section aria-labelledby="pref-kundli">
-        <h2 id="pref-kundli">{t('Kundli')}</h2>
+        <h2 id="pref-kundli">{western ? t('Vibe score') : t('Kundli')}</h2>
         <div className="card">
-          <div className="title-row"><label htmlFor="pref-score"><strong>{t('Lowest vibe score to show me')}</strong></label><span className="tag">{t('Vibe score {0}/36', [score])}</span></div>
-          <input id="pref-score" className="range" type="range" min="0" max="30" step="1" value={score} onChange={(e) => set({ min_score: Number(e.target.value) })} />
-          <p className="hint">{score === 0 ? t('Showing everyone, whatever the score.') : score < 18 ? t('Includes matches below the traditional pass mark of 18.') : score === 18 ? t('18 is the traditional pass mark.') : t('Stricter than the traditional pass mark, so you will see fewer people.')}</p>
+          <div className="title-row"><label htmlFor="pref-score"><strong>{t('Lowest vibe score to show me')}</strong></label><span className="tag">{t('Vibe score {0}/{1}', [score, western ? 100 : 36])}</span></div>
+          <input id="pref-score" className="range" type="range" min="0" max={western ? 90 : 30} step={western ? 5 : 1} value={score} onChange={(e) => set({ [scoreKey]: Number(e.target.value) })} />
+          <p className="hint">{score === 0 ? t('Showing everyone, whatever the score.') : western ? t('You will see only people at or above this score.') : score < 18 ? t('Includes matches below the traditional pass mark of 18.') : score === 18 ? t('18 is the traditional pass mark.') : t('Stricter than the traditional pass mark, so you will see fewer people.')}</p>
         </div>
-        <fieldset className="plain-fieldset">
+        {/* A Vedic filter: shown to people reading in Vedic, and to anyone who has already set it. */}
+        <fieldset className="plain-fieldset" hidden={western && f.manglik === 'any'}>
           <legend>{t('Manglik')}</legend>
           <div className="switch three" role="group" aria-label={t('Manglik')}>
             {MANGLIK.map(([key, name]) => <button key={key} type="button" aria-pressed={f.manglik === key} className={f.manglik === key ? 'on' : undefined} onClick={() => set({ manglik: key })}>{t(name)}</button>)}

@@ -4,6 +4,7 @@ import { useRemembered } from '../lib/cache.js';
 import { SIGNS, RASHIS, SIGN_GLYPHS, todayISO } from '../lib/format.js';
 import { ReadingCardSkeleton } from './Skeleton.jsx';
 import { useT, useLanguage, msg } from '../lib/language.jsx';
+import { useSystem } from '../lib/system.jsx';
 import { isEnglishBased } from '../../../config/languages.mjs';
 
 const TONE_LABELS = { supportive: msg('A supportive day'), demanding: msg('A demanding day'), steady: msg('A steady day') };
@@ -19,7 +20,7 @@ function remember(key, value) {
 export default function HoroscopeReader() {
   const t = useT();
   const [language] = useLanguage();
-  const [system, setSystem] = useState(() => remembered('horoscope.system', 'vedic'));
+  const [system, setSystem] = useSystem();
   const [sign, setSign] = useState(() => remembered('horoscope.sign', 1));
   const date = todayISO();
   const { data: readings, error } = useRemembered(
@@ -34,9 +35,9 @@ export default function HoroscopeReader() {
   return (
     <>
       <div className="pills" role="group" aria-label={t('Astrology system')}>
-        {[['vedic', t('Vedic, by Moon sign')], ['western', t('Western, by Sun sign')]].map(([key, name]) => (
+        {(system === 'vedic' ? [['vedic', t('Vedic, by Moon sign')], ['western', t('Western, by Sun sign')]] : [['western', t('Western, by Sun sign')], ['vedic', t('Vedic, by Moon sign')]]).map(([key, name]) => (
           <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'}
-            onClick={() => { setSystem(key); remember('horoscope.system', key); }}>{name}</button>
+            onClick={() => setSystem(key)}>{name}</button>
         ))}
       </div>
 

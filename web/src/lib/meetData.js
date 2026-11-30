@@ -4,6 +4,7 @@ import { api } from './api.js';
 import { remember, useRemembered, forget } from './cache.js';
 import { sendPush } from './push.js';
 import { keysFromChart, scoreBetween, fitsPreferences, blankPreferences } from './meet.js';
+import { useSystem } from './system.jsx';
 
 /** Work out the signed-in person's match keys from their own chart and save them, once per visit.
  * It remembers its answer under `meetKeys:<id>`, so a component must not wrap it in useRemembered with that same key:
@@ -20,7 +21,7 @@ export function saveOwnKeys(userId, selfId) {
 
 /** The saved match keys of the person a helper is acting for. A helper cannot work them out: they never see birth details. */
 async function theirKeys(userId) {
-  const { data, error } = await supabase.from('meet_keys').select('moon_pada, mars_rashi, mars_house, lagna_rashi, time_known').eq('user_id', userId).maybeSingle();
+  const { data, error } = await supabase.from('meet_keys').select('moon_pada, mars_rashi, mars_house, lagna_rashi, time_known, sun_sign, moon_sign, venus_sign, mars_sign, rising_sign').eq('user_id', userId).maybeSingle();
   if (error || !data) throw new Error('Their chart is not ready yet. Ask them to open vibesettinz once.');
   return data;
 }
@@ -31,7 +32,8 @@ async function theirKeys(userId) {
  * looking on the person's behalf.
  */
 export function useDiscover(userId, me, selfId, acting = false) {
-  return useRemembered(me ? `discover:${userId}` : null, async () => {
+  const [system] = useSystem();
+  return useRemembered(me ? `discover:${userId}:${system}` : null, async () => {
     const [keys, people, prefs] = await Promise.all([
       acting ? theirKeys(userId) : saveOwnKeys(userId, selfId),
       supabase.rpc('discover_people', acting ? { p_as: userId } : {}),
@@ -42,7 +44,7 @@ export function useDiscover(userId, me, selfId, acting = false) {
     const mine = { user_id: userId, gender: me.gender, keys };
     const wants = { ...blankPreferences(), ...(prefs.data ?? {}) };
     return (people.data ?? []).map((person) => {
-      const match = scoreBetween(mine, person);
+      const match = scoreBetween(mine, person, system);
       return { ...person, match, fit: fitsPreferences(person, wants, match) };
     }).sort((a, b) => Number(b.fit.fits) - Number(a.fit.fits) || b.match.total - a.match.total);
   }, { maxAge: 30 * 1000 });

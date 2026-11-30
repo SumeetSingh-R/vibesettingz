@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase.js';
 import { setCacheScope, clearCache, pruneCache } from './lib/cache.js';
 import { AccountProvider, useAccount } from './lib/account.jsx';
 import { LanguageProvider, LanguageSwitch, useT, msg } from './lib/language.jsx';
+import { SystemProvider, useSystem } from './lib/system.jsx';
 import { InboxProvider, useInbox, Badge } from './lib/inbox.jsx';
 import Icon from './components/Icon.jsx';
 import { asset } from './lib/site.js';
@@ -97,6 +98,7 @@ function NoProfile() {
 const TABS = [['/today', msg('Today\'s vibe'), 'sun'], ['/discover', msg('Vibe match'), 'heart'], ['/chats', msg('Chats'), 'chat'], ['/charts', msg('My charts'), 'chart'], ['/ask', msg('Ask'), 'planet']];
 
 function Shell({ children, overlay = null }) {
+  const [system] = useSystem();
   const t = useT();
   const { session, authError } = useAuth();
   const { self } = useAccount();
@@ -118,7 +120,7 @@ function Shell({ children, overlay = null }) {
             <NavLink to="/discover">{t('Vibe match')}</NavLink>
             <NavLink to="/chats" aria-label={unread ? t('Chats, {0} new messages', [unread]) : undefined}>{t('Chats')}<Badge count={unread} /></NavLink>
             <NavLink to="/charts">{t('My charts')}</NavLink>
-            <NavLink to="/match">{t('Kundli match')}</NavLink>
+            <NavLink to="/match">{system === 'vedic' ? t('Kundli match') : t('Chart match')}</NavLink>
           </nav>
         ) : null}
         <div className="top-actions">
@@ -168,7 +170,7 @@ function Providers({ children }) {
   const userId = session?.user?.id ?? null;
   return (
     <AccountProvider userId={userId}>
-      <LanguageProvider userId={userId}><InboxProvider userId={userId}>{children}</InboxProvider></LanguageProvider>
+      <LanguageProvider userId={userId}><SystemProvider userId={userId}><InboxProvider userId={userId}>{children}</InboxProvider></SystemProvider></LanguageProvider>
     </AccountProvider>
   );
 }

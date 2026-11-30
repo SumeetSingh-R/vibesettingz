@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAccount } from '../lib/account.jsx';
 import { useRemembered } from '../lib/cache.js';
 import { useT } from '../lib/language.jsx';
-import { RASHIS } from '../lib/format.js';
-import { chartFromKeys } from '../lib/meet.js';
+import { RASHIS, SIGNS } from '../lib/format.js';
+import { chartFromKeys, PAIRING_ABOUT } from '../lib/meet.js';
 import { useDiscover, decide, forgetDiscover, setSuggestion } from '../lib/meetData.js';
 import { useActor } from '../lib/acting.jsx';
 import { photoLinks } from '../lib/photos.js';
@@ -45,7 +45,12 @@ export default function Person() {
   const matched = person.liked_me && person.my_kind === 'like';
   const url = links.data?.[paths[shown]] ?? null;
   const keys = person.keys;
-  const signs = [
+  const western = person.match.system === 'western';
+  const signs = western ? [
+    keys.rising_sign ? t('{0} rising', [t(SIGNS[keys.rising_sign - 1])]) : null,
+    t('Sun in {0}', [t(SIGNS[keys.sun_sign - 1])]),
+    t('Moon in {0}', [t(SIGNS[keys.moon_sign - 1])]),
+  ].filter(Boolean) : [
     keys.lagna_rashi ? t('{0} rising', [t(RASHIS[keys.lagna_rashi - 1])]) : null,
     t('Moon in {0}', [t(RASHIS[Math.floor(keys.moon_pada / 9)])]),
     t('{0} star', [t(NAKSHATRAS[Math.floor(keys.moon_pada / 4)])]),
@@ -106,7 +111,7 @@ export default function Person() {
           )}
           {person.my_kind === 'like' && !matched && !acting ? <p className="hint">{t('You liked {0}. If they like you back, you can chat.', [person.display_name])}</p> : null}
           <section aria-labelledby="signs-title" className="why-fit">
-            <h2 id="signs-title">{t('From their kundli')}</h2>
+            <h2 id="signs-title">{western ? t('From their chart') : t('From their kundli')}</h2>
             <ul className="chip-list">{signs.map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
           {acting ? null : <p><button type="button" className="link quiet" onClick={() => setReporting(true)}>{t('Report or block {0}', [person.display_name])}</button></p>}
@@ -114,9 +119,9 @@ export default function Person() {
         <div className="why-fit">
           <Why person={person} forName={acting?.name ?? null} />
           <section aria-labelledby="tests-title" className="why-fit">
-            <div className="deck-score"><Ring total={person.match.total} max={36} /><div><h2 id="tests-title">{t('The eight tests')}</h2><p className="hint">{t(person.match.manglik.summary)}</p></div></div>
+            <div className="deck-score"><Ring total={person.match.total} max={person.match.max} /><div><h2 id="tests-title">{western ? t('How your charts meet') : t('The eight tests')}</h2><p className="hint">{western ? person.match.notes.map((n) => t(n)).join(' ') || t('Out of 100, from the signs of the Sun, Moon, Venus, Mars and rising sign in both charts.') : t(person.match.manglik.summary)}</p></div></div>
             <dl className="facts-list tests">
-              {person.match.kootas.map((k) => <div key={k.name}><dt><strong>{t(k.name)}</strong><span className="hint">{t(KOOTA_ABOUT[k.name])}</span></dt><dd>{k.score} / {k.max}</dd></div>)}
+              {person.match.kootas.map((k) => <div key={k.name}><dt><strong>{t(k.name)}</strong><span className="hint">{t(KOOTA_ABOUT[k.name] ?? PAIRING_ABOUT[k.name])}</span></dt><dd>{k.score} / {k.max}</dd></div>)}
             </dl>
           </section>
         </div>

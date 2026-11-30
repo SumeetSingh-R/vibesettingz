@@ -65,7 +65,7 @@ export default function Chats() {
                 <span className="face-wrap"><Face person={p} />{!acting && online.has(p.user_id) ? <span className="online-dot" role="img" aria-label={t('Online')} /> : null}</span>
                 <span className="chat-row-text"><strong>{p.display_name}, {p.age}</strong>
                   <span className="hint">{last ? `${last.sender === p.user_id ? '' : `${t('You')}: `}${last.body}` : t('You matched. Say hello.')}</span></span>
-                {unread ? <span className="tag focus" aria-label={t('{0} new messages', [unread])}>{unread}</span> : <span className="tag">{t('Vibe score {0}/36', [p.match.total])}</span>}
+                {unread ? <span className="tag focus" aria-label={t('{0} new messages', [unread])}>{unread}</span> : <span className="tag">{t('Vibe score {0}/{1}', [p.match.total, p.match.max])}</span>}
               </Link>
             </li>
           ))}
@@ -230,7 +230,7 @@ export function Chat() {
       <header className="chat-head">
         <Link className="back" to={`${base}/chats`} aria-label={t('Back to chats')}><Icon name="back" size={20} /></Link>
         <Face person={person} />
-        <div className="chat-who"><h1><Link to={`${base}/people/${person.user_id}`}>{person.display_name}, {person.age}</Link></h1><p className="hint">{!acting && inbox.online.has(person.user_id) ? <span className="online-text"><span className="online-dot inline" aria-hidden="true" />{t('Online')} · </span> : null}{summaryLines(person, t)[0] ?? ''} · {t('Vibe score {0}/36', [person.match.total])}</p></div>
+        <div className="chat-who"><h1><Link to={`${base}/people/${person.user_id}`}>{person.display_name}, {person.age}</Link></h1><p className="hint">{!acting && inbox.online.has(person.user_id) ? <span className="online-text"><span className="online-dot inline" aria-hidden="true" />{t('Online')} · </span> : null}{summaryLines(person, t)[0] ?? ''} · {t('Vibe score {0}/{1}', [person.match.total, person.match.max])}</p></div>
         {acting ? null : <div className="chat-menu">
           <button type="button" className="round small" aria-expanded={menu} aria-label={t('Safety options')} onClick={() => setMenu(!menu)}><Icon name="lock" size={20} /></button>
           {menu ? (

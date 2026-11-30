@@ -37,7 +37,7 @@ You receive a JSON array of English strings. Reply with only a JSON array of str
 Rules
 - Natural, warm, everyday ${name}, the way a well-made consumer app reads. ${voice ?? ''}
 - Write in ${script} script.
-- Keep these exactly as they are: "vibesettinz", "Vibe match", "Vibe check", "Family mode", "Kundli match", "Google", "Claude", "AI", "Swiss Ephemeris", "GeoNames", email addresses and web addresses.
+- Keep these exactly as they are: "vibesettinz", "Vibe match", "Vibe check", "Family mode", "Kundli match", "Chart match", "Google", "Claude", "AI", "Swiss Ephemeris", "GeoNames", email addresses and web addresses.
 - Keep every placeholder in curly braces, such as {name} or {0}, exactly as written, placed where the ${name} sentence needs it.
 - Use the usual ${name} names for the planets and the twelve zodiac signs. Jyotish words with no everyday ${name} word (kundli, lagna, dasha, nakshatra, guna, Manglik, and the Sanskrit names of rashis and nakshatras) stay as they are, written the way ${name} readers would write them. Do not replace them with Western terms that mean something else.
 - Keep the meaning and the length close to the original. Keep a trailing colon or ellipsis. Never use an em dash.

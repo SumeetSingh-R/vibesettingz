@@ -7,6 +7,8 @@ import { useAccount } from '../lib/account.jsx';
 import BirthForm from '../components/BirthForm.jsx';
 import ChartView from '../components/ChartView.jsx';
 import Kundli from '../components/Kundli.jsx';
+import WesternWheel from '../components/WesternWheel.jsx';
+import { useSystem, SystemSwitch } from '../lib/system.jsx';
 import HoroscopeReader from '../components/HoroscopeReader.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg } from '../lib/language.jsx';
@@ -66,8 +68,23 @@ const FAQS = [
   [msg('Is it free?'), msg('Yes. vibesettinz is free to use, and its code is open source.')],
 ];
 
+// The same page for a reader who sees Western astrology first: these lines replace the Vedic ones
+// above. Everything not listed here is shared.
+const WESTERN = {
+  'Read your kundli. Meet people who fit it.': msg('Read your birth chart. Meet people who fit it.'),
+  'Vibe match: meet people who fit your kundli': msg('Vibe match: meet people whose charts fit yours'),
+  'Swipe or browse profiles, best match first. Each one shows a vibe score out of 36 kundli points, your green flags, and what to talk about.': msg('Swipe or browse profiles, best match first. Each one shows a vibe score out of 100, your green flags, and what to talk about.'),
+  'Your kundli explained area by area: work, money, marriage, family. In your own language.': msg('Your birth chart explained area by area: work, money, relationships, family. In your own language.'),
+  'Every profile shows a vibe score out of 36 kundli points, your green flags, and how it meets your filters.': msg('Every profile shows a vibe score out of 100, your green flags, and how it meets your filters.'),
+  'The vibe score is the traditional 36-point kundli match: eight tests that compare the two Moon positions, plus a Manglik check. You see each test and its score, not only the total. 18 is the traditional pass mark.': msg('The vibe score compares the signs of the Sun, Moon, Venus, Mars and rising sign in your two charts. Signs that sit easily together add the most points; signs at odds add the fewest. You see each pairing, not only the total. The traditional Vedic score out of 36 is one switch away.'),
+};
+const SWITCH_FAQ = [msg('Can I switch between Western and Vedic astrology?'), msg('Yes. The app opens in the system most people use where you are: Vedic in India, Western elsewhere. Switch at any time: your charts, horoscope and vibe score follow your choice.')];
+
 export default function Home() {
-  const t = useT();
+  const plain = useT();
+  const [system] = useSystem();
+  const western = system === 'western';
+  const t = (text, vars) => plain(western ? WESTERN[text] ?? text : text, vars);
   const { session } = useAuth();
   const { self } = useAccount();
   const [sky, setSky] = useState(null);
@@ -114,8 +131,12 @@ export default function Home() {
           </ul>
         </div>
         <div className="hero-arch float">
-          {sky ? <Kundli vedic={sky.vedic} reader={false} animate label={t('Kundli of the sky over Ujjain right now')} /> : <div className="kundli-placeholder" aria-hidden="true" />}
-          <p>{sky === false ? t('The live sky chart could not load.') : t('The sky over Ujjain right now. Yours is drawn from your own birth details.')}</p>
+          {!sky ? <div className="kundli-placeholder" aria-hidden="true" />
+            : western ? <WesternWheel western={sky.western} label={t('Western chart of the sky right now')} />
+              : <Kundli vedic={sky.vedic} reader={false} animate label={t('Kundli of the sky over Ujjain right now')} />}
+          <p>{sky === false ? t('The live sky chart could not load.') : western ? t('The sky right now. Yours is drawn from your own birth details.') : t('The sky over Ujjain right now. Yours is drawn from your own birth details.')}</p>
+          <SystemSwitch className="pills hero-switch" />
+          <p className="hint">{t('Western or Vedic first: switch at any time. Your charts, horoscope and vibe score follow.')}</p>
         </div>
       </section>
 
@@ -195,7 +216,7 @@ export default function Home() {
       <section className="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">{t('Questions people ask first')}</h2>
         <div>
-          {FAQS.map(([q, a], i) => (
+          {[...FAQS.slice(0, 2), SWITCH_FAQ, ...FAQS.slice(2)].map(([q, a], i) => (
             <details key={q} open={i === 0}>
               <summary>{t(q)}<Icon name="plus" size={18} /></summary>
               <p>{t(a)}</p>

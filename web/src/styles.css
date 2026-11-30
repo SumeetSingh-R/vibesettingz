@@ -771,3 +771,9 @@ button.rowlink:hover { color: var(--accent-text); }
   .row, .two { grid-template-columns: minmax(0, 1fr); }
   .mini-facts { gap: 4px; }
 }
+
+/* ---------- Western or Vedic first ---------- */
+.hero-switch { justify-content: center; margin-top: 4px; }
+.hero-arch .hint { font-size: 0.8125rem; max-width: 30ch; }
+.score-switch { margin-top: 8px; }
+.score-switch .pill { min-height: 32px; padding: 0 12px; font-size: 0.875rem; }

@@ -1,6 +1,6 @@
 // Meet and match: the choices a profile offers, and small helpers shared by its pages.
 import { msg } from './msg.js';
-import { matchVedic } from '../../../engine/src/match.mjs';
+import { matchVedic, matchSigns } from '../../../engine/src/match.mjs';
 
 // [stored value, label]. Labels are English keys for t().
 export const GENDERS = [['woman', msg('Woman')], ['man', msg('Man')], ['other', msg('Another gender')]];
@@ -76,7 +76,7 @@ export function blankProfile(self) {
     show_religion: true, show_community: true, show_income: true, show_online: true, discoverable: true, only_liked: false,
   };
 }
-export const blankPreferences = () => ({ age_min: 21, age_max: 40, height_min_cm: null, looking_for: [], marital_statuses: [], religions: [], communities: [], mother_tongues: [], income_min: null, min_score: 18, manglik: 'any' });
+export const blankPreferences = () => ({ age_min: 21, age_max: 40, height_min_cm: null, looking_for: [], marital_statuses: [], religions: [], communities: [], mother_tongues: [], income_min: null, min_score_western: 0, min_score: 18, manglik: 'any' });
 
 /**
  * How complete a profile is, 0 to 100, and the most useful thing to add next.
@@ -109,25 +109,39 @@ const PADA = 10 / 3; // a quarter of a nakshatra, in degrees
 export function keysFromChart(chart) {
   const moon = chart.vedic.planets.find((p) => p.name === 'Moon');
   const mars = chart.vedic.planets.find((p) => p.name === 'Mars');
+  const sign = (name) => chart.western?.planets?.find((p) => p.name === name)?.signIndex ?? null;
   return {
     moon_pada: Math.min(107, Math.floor((((moon.longitude % 360) + 360) % 360) / PADA)),
     mars_rashi: mars.rashiIndex, mars_house: mars.house ?? null,
     lagna_rashi: chart.vedic.lagna?.rashiIndex ?? null, time_known: Boolean(chart.timeKnown),
+    // Western signs (1 to 12): signs only, never exact positions.
+    sun_sign: sign('Sun'), moon_sign: sign('Moon'), venus_sign: sign('Venus'), mars_sign: sign('Mars'),
+    rising_sign: chart.timeKnown ? chart.western?.ascendant?.signIndex ?? null : null,
   };
 }
+/** The Western signs among a person's keys, or null when they were saved before signs were kept. */
+const signsOf = (k) => (k?.sun_sign && k.moon_sign && k.venus_sign && k.mars_sign
+  ? { sun: k.sun_sign, moon: k.moon_sign, venus: k.venus_sign, mars: k.mars_sign, rising: k.rising_sign ?? null } : null);
 /** Just enough of a chart, rebuilt from those facts, for the matching engine. */
 export function chartFromKeys(k) {
   const longitude = k.moon_pada * PADA + PADA / 2;
   return { timeKnown: k.time_known, vedic: { planets: [{ name: 'Moon', longitude, rashiIndex: Math.floor(longitude / 30) + 1 }, { name: 'Mars', rashiIndex: k.mars_rashi, house: k.mars_house }] } };
 }
 /**
- * The 36-point match between two people. Tradition scores a groom and a bride, so a man and a
- * woman take those roles; any other pair is ordered by id, so both people see the same score.
+ * The match between two people in the chosen system, with the other system's match as `other`.
+ * Vedic: the 36-point match. Tradition scores a groom and a bride, so a man and a woman take those
+ * roles; any other pair is ordered by id, so both people see the same score.
+ * Western: a score out of 100 from the two people's signs. When either person's signs are not saved
+ * yet, the Vedic match is returned whatever was asked for (its `system` says which one it is).
  */
-export function scoreBetween(a, b) {
+export function scoreBetween(a, b, system = 'vedic') {
   const aFirst = a.gender === 'man' && b.gender === 'woman' ? true : a.gender === 'woman' && b.gender === 'man' ? false : String(a.user_id) < String(b.user_id);
   const [groom, bride] = aFirst ? [a, b] : [b, a];
-  return matchVedic(chartFromKeys(groom.keys), chartFromKeys(bride.keys));
+  const vedic = { system: 'vedic', ...matchVedic(chartFromKeys(groom.keys), chartFromKeys(bride.keys)) };
+  const sa = signsOf(a.keys);
+  const sb = signsOf(b.keys);
+  const western = sa && sb ? matchSigns(sa, sb) : null;
+  return system === 'western' && western ? { ...western, other: vedic } : { ...vedic, other: western };
 }
 
 const INCOME_ORDER = INCOMES.map(([key]) => key);
@@ -146,7 +160,7 @@ export function fitsPreferences(person, prefs, match) {
   if (prefs.communities.length) checks.push([msg('Community'), has(prefs.communities, person.community)]);
   if (prefs.mother_tongues.length) checks.push([msg('Mother tongue'), has(prefs.mother_tongues, person.mother_tongue)]);
   if (prefs.income_min) checks.push([msg('Income'), Boolean(person.income_range) && INCOME_ORDER.indexOf(person.income_range) >= INCOME_ORDER.indexOf(prefs.income_min)]);
-  checks.push([msg('Vibe score'), match.total >= Number(prefs.min_score)]);
+  checks.push([msg('Vibe score'), match.total >= Number((match.system === 'western' ? prefs.min_score_western : prefs.min_score) ?? 0)]);
   return { checks, fits: checks.every(([, ok]) => ok), passed: checks.filter(([, ok]) => ok).length };
 }
 
@@ -157,7 +171,18 @@ export function whyLines(match) {
   const dosha = match.doshas.find((d) => !d.cancelled) ?? match.doshas[0] ?? null;
   const weakest = ranked[ranked.length - 1];
   const care = dosha ? { kind: dosha.cancelled ? 'cancelled' : 'dosha', name: dosha.name }
-    : !match.manglik.compatible ? { kind: 'manglik' }
+    : match.manglik && !match.manglik.compatible ? { kind: 'manglik' }
       : weakest.score / weakest.max < 0.5 ? { kind: 'low', name: weakest.name, score: weakest.score, max: weakest.max } : null;
   return { good, care };
 }
+
+// What each Western pairing is about. Keys are the engine's pairing names.
+export const PAIRING_ABOUT = {
+  'Sun with Moon': msg('How one person\'s nature sits with the other\'s feelings. The heaviest pairing.'),
+  'Venus with Mars': msg('Attraction and spark.'),
+  'Moon with Moon': msg('Emotional ease, day to day.'),
+  'Sun with Sun': msg('Core nature and direction in life.'),
+  'Venus with Venus': msg('What each of you enjoys and values.'),
+  'Rising with Rising': msg('First impressions and personal style.'),
+  'Mars with Mars': msg('Energy, drive and how you argue.'),
+};

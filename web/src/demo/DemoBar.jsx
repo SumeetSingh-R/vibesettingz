@@ -5,6 +5,7 @@ import { clearCache } from '../lib/cache.js';
 import { PERSONAS } from './data.js';
 import { reset } from './backend.js';
 import { signInAs, signOut } from './patch.js';
+import { supabase } from '../lib/supabase.js';
 import './demo.css';
 
 // The strip across the top of the prototype: says plainly that this is sample data, and lets the
@@ -36,6 +37,7 @@ export default function DemoBar() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [region, setRegion] = useState(() => globalThis.ASTRO_BOOK_SITE.region);
   const me = PERSONAS.find((p) => p.id === session?.user?.id) ?? null;
 
   // After an account is deleted the app would reload at the home page; here it just goes there.
@@ -58,6 +60,18 @@ export default function DemoBar() {
       if (persona) { await signInAs(persona); navigate(persona === 'u' ? '/today' : '/family'); } else { await signOut(); navigate('/'); }
     } finally { setBusy(false); setOpen(false); }
   }
+  // Stand in for where the visitor is. Any choice of system made so far is forgotten, so the region's default shows.
+  async function from(place) {
+    setBusy(true);
+    try {
+      globalThis.ASTRO_BOOK_SITE.region = place;
+      try { localStorage.setItem('astrobook.prototype.region', place); localStorage.removeItem('astro.system'); } catch { /* fine without it */ }
+      if (session?.user?.id) await supabase.from('profiles').update({ system: null }).eq('id', session.user.id);
+      setRegion(place);
+      clearCache();
+      window.dispatchEvent(new Event('astro:region'));
+    } finally { setBusy(false); setOpen(false); }
+  }
   async function startOver() {
     setBusy(true);
     try { await signOut(); reset(); clearCache(); navigate('/'); } finally { setBusy(false); setOpen(false); }
@@ -67,11 +81,19 @@ export default function DemoBar() {
     <div className="proto">
       <div className="proto-bar">
         <p><strong>Prototype</strong><span> · sample data, nothing is sent or saved online</span></p>
-        <p className="proto-who">{session ? `As ${me ? me.name : 'a new account'}` : 'Signed out'}</p>
+        <p className="proto-who">{session ? `As ${me ? me.name : 'a new account'}` : 'Signed out'}{region === 'india' ? ', in India' : ', in Europe'}</p>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Screens'}</button>
       </div>
       {open ? (
         <div className="proto-panel" role="dialog" aria-label="Prototype screens and people">
+          <section>
+            <h2>Visitor is in</h2>
+            <div className="proto-people">
+              <button type="button" disabled={busy} className={region === 'europe' ? 'on' : undefined} onClick={() => from('europe')}><strong>Europe (or anywhere outside India)</strong><span>Western astrology first. Vedic is one switch away.</span></button>
+              <button type="button" disabled={busy} className={region === 'india' ? 'on' : undefined} onClick={() => from('india')}><strong>India</strong><span>Vedic astrology first. Western is one switch away.</span></button>
+            </div>
+            <p>The live site reads this from the device's time zone. Here you choose it, so you can see both.</p>
+          </section>
           <section>
             <h2>View as</h2>
             <div className="proto-people">

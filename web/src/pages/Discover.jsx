@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAccount } from '../lib/account.jsx';
 import { useRemembered } from '../lib/cache.js';
 import { useT } from '../lib/language.jsx';
-import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, INCOMES, labelOf, feetInches, whyLines } from '../lib/meet.js';
+import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, INCOMES, labelOf, feetInches, whyLines, PAIRING_ABOUT } from '../lib/meet.js';
+import { SystemSwitch } from '../lib/system.jsx';
 import { useDiscover, decide, setSuggestion } from '../lib/meetData.js';
 import { useActor } from '../lib/acting.jsx';
 import { photoLinks } from '../lib/photos.js';
@@ -49,10 +50,10 @@ export function Why({ person, link = false, base = '', forName = null }) {
   return (
     <section className="why-fit" aria-labelledby="why-fit-title" aria-live="polite">
       <h2 id="why-fit-title">{forName ? t('Green flags for {0} and {1}', [forName, person.display_name]) : t('Green flags with {0}', [person.display_name])}</h2>
-      <div className="banner"><div><p><strong>{t('Vibe score {0}/36', [match.total])} · {t(match.band)}</strong></p><p className="hint">{t('Out of 36 kundli points, worked out from both birth charts.')} {t('18 is the traditional pass mark.')}</p></div></div>
+      <div className="banner"><div><p><strong>{t('Vibe score {0}/{1}', [match.total, match.max])} · {t(match.band)}</strong></p><p className="hint">{match.system === 'western' ? t('Out of 100, from the signs of the Sun, Moon, Venus, Mars and rising sign in both charts.') : <>{t('Out of 36 kundli points, worked out from both birth charts.')} {t('18 is the traditional pass mark.')}</>}</p>{match.other ? <SystemSwitch className="pills score-switch" /> : null}</div></div>
       {person.family_helps ? <p className="hint family-note"><Icon name="match" size={16} />{t('A family member helps {0} with this profile.', [person.display_name])}</p> : null}
       {good.map((k) => (
-        <p key={k.name} className="why-line"><span className="why-mark good"><Icon name="check" size={18} /></span><span><strong>{t(k.name)} {k.score} / {k.max}.</strong> <span className="muted">{t(KOOTA_ABOUT[k.name])}</span></span></p>
+        <p key={k.name} className="why-line"><span className="why-mark good"><Icon name="check" size={18} /></span><span><strong>{t(k.name)} {k.score} / {k.max}.</strong> <span className="muted">{t(KOOTA_ABOUT[k.name] ?? PAIRING_ABOUT[k.name])}</span></span></p>
       ))}
       {careText ? <p className="why-line care"><span className="why-mark"><Icon name="chat" size={18} /></span><span><strong>{t('Talk about this.')}</strong> {careText}</span></p> : null}
       <div className="card">
@@ -145,7 +146,7 @@ function Deck({ userId, me, selfId }) {
                     {suggestedTag(current)}
                   </div>
                 </article>
-                <div className="card deck-score"><Ring total={current.match.total} max={36} /><div><p><strong>{t(current.match.band)}</strong></p><p className="hint">{t('Fits {0} of your {1} preferences', [current.fit.passed, current.fit.checks.length])}</p></div></div>
+                <div className="card deck-score"><Ring total={current.match.total} max={current.match.max} /><div><p><strong>{t(current.match.band)}</strong></p><p className="hint">{t('Fits {0} of your {1} preferences', [current.fit.passed, current.fit.checks.length])}</p></div></div>
                 {canLike ? (
                   <div className="deck-actions">
                     <button type="button" className="round" aria-label={t('Pass on {0}', [current.display_name])} onClick={() => act(current, 'pass')}><Icon name="x" size={28} /></button>
@@ -171,7 +172,7 @@ function Deck({ userId, me, selfId }) {
                   <li key={p.user_id} className={open?.user_id === p.user_id ? 'card meet-person on' : 'card meet-person'}>
                     <button type="button" className="person-open" aria-pressed={open?.user_id === p.user_id} onClick={() => setOpenId(p.user_id)}>
                       <Face person={p} />
-                      <span><strong>{p.display_name}, {p.age}</strong>{summaryLines(p, t).map((x) => <span key={x} className="hint">{x}</span>)}<span className="tag">{t('Vibe score {0}/36', [p.match.total])} · {t(p.match.band)}</span>{suggestedTag(p)}</span>
+                      <span><strong>{p.display_name}, {p.age}</strong>{summaryLines(p, t).map((x) => <span key={x} className="hint">{x}</span>)}<span className="tag">{t('Vibe score {0}/{1}', [p.match.total, p.match.max])} · {t(p.match.band)}</span>{suggestedTag(p)}</span>
                     </button>
                     {canLike
                       ? <button type="button" className={p.my_kind === 'like' ? 'round small like' : 'round small'} aria-pressed={p.my_kind === 'like'} aria-label={t('Like {0}', [p.display_name])} onClick={() => act(p, p.my_kind === 'like' ? 'pass' : 'like')}><Icon name="heart" size={22} /></button>
@@ -190,7 +191,7 @@ function Deck({ userId, me, selfId }) {
           <div className="modal-card msg">
             <Face person={matched} className="face large" />
             <h2 id="matched-title">{t('It\'s a match!')}</h2>
-            <p>{acting ? t('{0} and {1} liked each other. Their vibe score is {2}/36.', [acting.name, matched.display_name, matched.match.total]) : t('You and {0} liked each other. Your vibe score is {1}/36.', [matched.display_name, matched.match.total])}</p>
+            <p>{acting ? t('{0} and {1} liked each other. Their vibe score is {2}/{3}.', [acting.name, matched.display_name, matched.match.total, matched.match.max]) : t('You and {0} liked each other. Your vibe score is {1}/{2}.', [matched.display_name, matched.match.total, matched.match.max])}</p>
             {!acting || acting.can_chat ? <Link className="btn" to={`${base}/chats/${matched.user_id}`}>{t('Say hello')}<Icon name="go" size={20} /></Link> : null}
             <button type="button" className="link" onClick={() => setMatched(null)}>{t('Keep looking')}</button>
           </div>
