@@ -20,15 +20,15 @@ function loadWorker({ windows = [] } = {}) {
 
 test('service worker: a push shows the alert the server wrote', async () => {
   const sw = loadWorker();
-  await sw.fire('push', { data: { json: () => ({ title: 'Astro Book', body: 'Dev sent you a message', url: '/chats/abc', tag: 'message:abc' }) } });
-  assert.deepEqual(sw.shown, [{ title: 'Astro Book', body: 'Dev sent you a message', icon: '/icon-192.png', badge: '/icon-192.png', tag: 'message:abc', data: { url: '/chats/abc' } }]);
+  await sw.fire('push', { data: { json: () => ({ title: 'vibesettinz', body: 'Dev sent you a message', url: '/chats/abc', tag: 'message:abc' }) } });
+  assert.deepEqual(sw.shown, [{ title: 'vibesettinz', body: 'Dev sent you a message', icon: '/icon-192.png', badge: '/icon-192.png', tag: 'message:abc', data: { url: '/chats/abc' } }]);
 });
 
 test('service worker: a push it cannot read still shows something, and never links off the site', async () => {
   const sw = loadWorker();
   await sw.fire('push', { data: { json: () => { throw new Error('not json'); } } });
   await sw.fire('push', { data: { json: () => ({ body: 'x', url: 'https://elsewhere.example/steal' }) } });
-  assert.equal(sw.shown[0].title, 'Astro Book');
+  assert.equal(sw.shown[0].title, 'vibesettinz');
   assert.equal(sw.shown[0].data.url, '/notifications');
   assert.equal(sw.shown[1].data.url, '/notifications');
 });

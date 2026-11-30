@@ -21,7 +21,7 @@ export function saveOwnKeys(userId, selfId) {
 /** The saved match keys of the person a helper is acting for. A helper cannot work them out: they never see birth details. */
 async function theirKeys(userId) {
   const { data, error } = await supabase.from('meet_keys').select('moon_pada, mars_rashi, mars_house, lagna_rashi, time_known').eq('user_id', userId).maybeSingle();
-  if (error || !data) throw new Error('Their chart is not ready yet. Ask them to open Astro Book once.');
+  if (error || !data) throw new Error('Their chart is not ready yet. Ask them to open vibesettinz once.');
   return data;
 }
 

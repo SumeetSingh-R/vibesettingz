@@ -204,7 +204,7 @@ export function FamilyLink() {
   return (
     <div className="sheet meet family">
       <h1>{t('{0} invited you to help find their match', [name])}</h1>
-      <p className="muted">{t('You will use Astro Book on their behalf. This is what {0} has allowed:', [name])}</p>
+      <p className="muted">{t('You will use vibesettinz on their behalf. This is what {0} has allowed:', [name])}</p>
       <Allowed link={invite.data} t={t} />
       <p className="private"><Icon name="lock" size={18} />{t('{0} sees everything you do for them, and can change or stop this at any time.', [name])}</p>
       {error ? <p className="error" role="alert">{error}</p> : null}

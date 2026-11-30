@@ -13,14 +13,14 @@ const translatable = (s) => typeof s === 'string' && /\p{L}/u.test(s);
 
 function systemPrompt(lang) {
   const { name, native, script } = languageInfo(lang);
-  return `You translate text for Astro Book, a Vedic astrology (Jyotish) app for young Indian users, from English into ${name} (${native}).
+  return `You translate text for vibesettinz, a Vedic astrology (Jyotish) app for young Indian users, from English into ${name} (${native}).
 
 You receive a JSON array of English strings. Reply with only a JSON array of strings: one translation per input string, in the same order, with the same number of items. No notes, no code fences.
 
 Rules
 - Natural, warm, everyday ${name}, the way young people speak and write it today. Not stiff, bookish or heavily Sanskritised. English words people really use in daily life (profile, email, chat, match, sign in) may stay, written in ${script} script.
 - Write in ${script} script.
-- Keep these exactly as they are: "Astro Book", "Google", "Claude", "AI", "Swiss Ephemeris", "GeoNames", email addresses and web addresses.
+- Keep these exactly as they are: "vibesettinz", "Google", "Claude", "AI", "Swiss Ephemeris", "GeoNames", email addresses and web addresses.
 - Keep every placeholder in curly braces, such as {name} or {0}, exactly as written, placed where the ${name} sentence needs it.
 - Use the usual ${name} names for the rashis, grahas and nakshatras, and the usual Jyotish words (kundli, lagna, dasha, guna, Manglik).
 - Keep the meaning and the length close to the original. Keep a trailing colon or ellipsis. Never use an em dash.

@@ -108,9 +108,9 @@ function Shell({ children, overlay = null }) {
     <div className={`site${session ? ' signed-in' : ''}${bare ? ' bare' : ''}`}>
       {overlay}
       <header className="top">
-        <Link to={session ? '/today' : '/'} className="brand" aria-label={t('Astro Book, home')}>
+        <Link to={session ? '/today' : '/'} className="brand" aria-label={t('vibesettinz, home')}>
           <img className="owl" src={asset('brand/logo-symbol.svg')} alt="" />
-          <img className="wordmark" src={asset('brand/logo-wordmark.svg')} alt="Astro Book" />
+          <img className="wordmark" src={asset('brand/logo-wordmark.svg')} alt="vibesettinz" />
         </Link>
         {session ? (
           <nav className="main-nav" aria-label={t('Main')}>
@@ -148,7 +148,7 @@ function Shell({ children, overlay = null }) {
         <footer className="foot">
           <div>
             <span>{t('Readings and answers are for reflection and guidance, not predictions or professional advice.')}</span>
-            <Link to="/about">{t('About Astro Book')}</Link>
+            <Link to="/about">{t('About vibesettinz')}</Link>
           </div>
         </footer>
       )}

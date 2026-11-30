@@ -1,4 +1,4 @@
-// Alerts when Astro Book is closed (web push). Off until the site owner has added the push keys;
+// Alerts when vibesettinz is closed (web push). Off until the site owner has added the push keys;
 // until then every function here quietly reports that and the app behaves as before.
 import { supabase } from './supabase.js';
 import { api } from './api.js';

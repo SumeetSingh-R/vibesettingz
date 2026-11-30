@@ -83,7 +83,7 @@ function PreferencesForm({ userId, profile, photos, saved }) {
       </div>
 
       <div className="card toggles">
-        <Toggle label={t('Show me in Vibe match')} hint={vis.discoverable ? t('Everyone on Astro Book can find you.') : t('Paused. Nobody new can find you.')} checked={vis.discoverable} onChange={(v) => flip('discoverable', v)} />
+        <Toggle label={t('Show me in Vibe match')} hint={vis.discoverable ? t('Everyone on vibesettinz can find you.') : t('Paused. Nobody new can find you.')} checked={vis.discoverable} onChange={(v) => flip('discoverable', v)} />
         <Toggle label={t('Only people I like can see me')} hint={t('Off by default: everyone can find you')} checked={vis.only_liked} onChange={(v) => flip('only_liked', v)} />
       </div>
 

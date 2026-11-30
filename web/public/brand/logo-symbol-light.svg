@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 110 440 465" width="512" height="512" role="img" aria-labelledby="vibesettinzTitle">
+  <title id="vibesettinzTitle">vibesettinz Celestial Owl-Heart Logo</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600&amp;display=swap');
+      .wordmark {
+        font-family: 'Quicksand', 'Nunito', 'Avenir Next Rounded', 'Varela Round', sans-serif;
+        font-weight: 600;
+        font-size: 86px;
+        letter-spacing: 1.5px;
+      }
+    </style>
+    <linearGradient id="tailGrad" x1="328" y1="510" x2="472" y2="510" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8746B" />
+      <stop offset="55%" stop-color="#E3885D" />
+      <stop offset="100%" stop-color="#E09F50" />
+    </linearGradient>
+  </defs>
+  <g id="emblem">
+    <!-- Geometric Owl Tail Feathers -->
+    <g id="tail-feathers" fill="none" stroke="url(#tailGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 352 468 L 328 504 Q 340 515 355 517 L 370 482 Z" />
+      <path d="M 370 482 L 354 527 Q 368 535 383 537 L 389 496 Z" />
+      <path d="M 389 498 L 382 545 Q 400 551 418 545 L 411 498 Z" />
+      <path d="M 411 496 L 417 537 Q 432 535 446 527 L 430 482 Z" />
+      <path d="M 430 482 L 445 517 Q 460 515 472 504 L 448 468 Z" />
+    </g>
+
+    <!-- Constellation Lines & Star Nodes -->
+    <g id="constellation-details">
+      <line x1="274" y1="354" x2="284" y2="386" stroke="#E09F50" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="316" y1="434" x2="358" y2="454" stroke="#E8746B" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="482" y1="444" x2="444" y2="460" stroke="#E09F50" stroke-width="2.2" stroke-linecap="round" />
+
+      <circle cx="274" cy="354" r="3.2" fill="#E09F50" />
+      <circle cx="298" cy="404" r="3" fill="#E09F50" />
+      <circle cx="452" cy="378" r="3.2" fill="#E09F50" />
+      <circle cx="516" cy="374" r="3.5" fill="#E09F50" />
+      <circle cx="426" cy="424" r="2.8" fill="#E09F50" />
+
+      <path d="M 284 375 Q 285.5 384.5 295 386 Q 285.5 387.5 284 397 Q 282.5 387.5 273 386 Q 282.5 384.5 284 375 Z" fill="#E09F50" />
+      <path d="M 352 366 Q 353.5 374.5 362 376 Q 353.5 377.5 352 386 Q 350.5 377.5 342 376 Q 350.5 374.5 352 366 Z" fill="#E8746B" />
+      <path d="M 362 445 Q 363.5 453.5 372 455 Q 363.5 456.5 362 465 Q 360.5 456.5 352 455 Q 360.5 453.5 362 445 Z" fill="#E09F50" />
+      <path d="M 442 451 Q 443.5 459.5 452 461 Q 443.5 462.5 442 471 Q 440.5 462.5 432 461 Q 440.5 459.5 442 451 Z" fill="#E09F50" />
+    </g>
+
+    <!-- Intertwining Heart & Owl Wing Ribbons -->
+    <g id="heart-wings" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 340 248 Q 400 224 460 248" stroke="#E09F50" stroke-width="8.5" />
+      <path d="M 332 350 C 306 392, 336 446, 392 482" stroke="#E8746B" stroke-width="8.5" />
+      <path d="M 468 350 C 494 392, 464 446, 408 482" stroke="#E09F50" stroke-width="8.5" />
+      <path d="M 326 254 C 266 250, 244 316, 292 374 C 328 418, 376 452, 392 486" stroke="#E8746B" stroke-width="8.5" />
+      <path d="M 474 254 C 534 250, 556 316, 508 374 C 472 418, 424 452, 408 486" stroke="#E09F50" stroke-width="8.5" />
+      <path d="M 416 262 C 378 202, 276 196, 244 268 C 214 336, 274 422, 386 496 C 396 503, 408 502, 412 490 C 415 480, 407 468, 400 460" stroke="#E8746B" stroke-width="9.5" />
+      <path d="M 384 262 C 422 202, 524 196, 556 268 C 586 336, 526 422, 414 496 C 404 503, 392 502, 388 490 C 385 480, 393 468, 400 460" stroke="#E09F50" stroke-width="9.5" />
+    </g>
+
+    <!-- Owl Eyes, Crescent Moons & Ear Tufts -->
+    <g id="owl-eyes-brow">
+      <circle cx="352" cy="316" r="40" fill="none" stroke="#E09F50" stroke-width="8.5" />
+      <circle cx="448" cy="316" r="40" fill="none" stroke="#E09F50" stroke-width="8.5" />
+      <path d="M 350.4 295.1 A 21 21 0 1 0 372.9 317.6 A 16 16 0 0 1 350.4 295.1 Z" fill="#E8746B" />
+      <path d="M 446.4 295.1 A 21 21 0 1 0 468.9 317.6 A 16 16 0 0 1 446.4 295.1 Z" fill="#E8746B" />
+      <path d="M 312 232 Q 354 252 400 296 Q 376 280 346 278 Q 320 268 312 232 Z" fill="none" stroke="#E09F50" stroke-width="8" stroke-linejoin="round" />
+      <path d="M 488 232 Q 446 252 400 296 Q 424 280 454 278 Q 480 268 488 232 Z" fill="none" stroke="#E09F50" stroke-width="8" stroke-linejoin="round" />
+    </g>
+
+    <!-- Celestial Four-Point Star Sparks -->
+    <g id="star-sparks">
+      <path d="M 400 130 Q 404 158 426 162 Q 404 166 400 194 Q 396 166 374 162 Q 396 158 400 130 Z" fill="#E09F50" />
+      <path d="M 400 354 Q 406 392 442 398 Q 406 404 400 442 Q 394 404 358 398 Q 394 392 400 354 Z" fill="#F6EFE2" />
+    </g>
+  </g>
+</svg>

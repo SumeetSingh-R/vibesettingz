@@ -12,7 +12,7 @@ function languageRule(code) {
   return `Write in ${name}, in ${script} script, in simple everyday ${name} that anyone can follow, the way young people speak it today, not bookish. Use the common ${name} names for grahas and rashis${example}. Write month names in ${name} and keep years as digits, so dates stay easy to read.`;
 }
 
-const GROUND_RULES = `You write for Astro Book, a Vedic astrology (Jyotish) app. Your reader is an ordinary person who does not know astrology.
+const GROUND_RULES = `You write for vibesettinz, a Vedic astrology (Jyotish) app. Your reader is an ordinary person who does not know astrology.
 
 Ground rules
 - Use only the facts given to you between tags. The app calculated them. Never calculate, guess or add a planetary position, house, date, dasha or transit of your own. If the facts do not cover something, say you cannot see that in the chart.

@@ -1,4 +1,6 @@
-# Astro Book
+# vibesettinz
+
+Formerly Astro Book. The name and logo changed in November 2026; nothing else did. The GitHub repository, the Netlify site and the Supabase project keep the name `astro-book-app`, and internal identifiers such as browser storage keys still start with `astrobook`.
 
 Read your kundli. Meet people who fit it.
 
@@ -131,6 +133,21 @@ How it is enforced: the database function `meet_acts_for(person, what)` answers 
 - *Files.* `web/public/sw.js` (shows the alert, opens the page when tapped; no caching), `web/public/manifest.webmanifest` and icons (needed for iPhone, where alerts work only from the Home Screen), `web/src/lib/push.js`, `api/lib/push.mjs`, `netlify/functions/push.mjs`, `20261127130000_push.sql`.
 - *A known trade-off.* The server function runs as the signed-in sender, like every other function here (no admin key). So a person who may alert someone could also read that someone's device addresses by calling the database directly. Those addresses are useless without the private key, which only the server has.
 
+## Logo files
+
+The logo package the owner supplied is in `web/public/brand/` and the app icons beside it in `web/public/`.
+
+| File | What it is | Where it is used |
+|---|---|---|
+| `brand/logo-symbol.svg` | The owl-heart emblem for light backgrounds | Header, sign-in page |
+| `brand/logo-symbol-light.svg` | The same emblem for dark backgrounds | Not used yet |
+| `brand/logo-wordmark.svg`, `logo-wordmark-light.svg` | The word "vibesettinz" on its own, dark and cream | Header |
+| `brand/logo-full.svg` | Emblem above the word | Not used yet |
+| `brand/app-icon.svg`, `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons on midnight indigo | Browser tab, Home Screen, alerts |
+| `share.png` | The picture shown when the link is shared | Link previews |
+
+In the supplied SVG files the word is live text in the Quicksand font, which falls back to another font wherever the logo is shown as an image. Here the word has been turned into shapes from Quicksand 600, so it looks the same everywhere. The app's own colours and fonts are unchanged.
+
 ## The clickable prototype
 
 `npm run build:prototype` builds the same app with a stand-in backend, so every screen can be clicked through with no server, no accounts and no deploy. It replaces the earlier design canvas, which showed screens as pictures.
@@ -245,7 +262,7 @@ Users can only read and change their own data. Stored charts, matches and readin
 
 Copyright (C) 2026 Sumeet Singh
 
-Astro Book is free software: you can redistribute it and/or modify it under the terms of the
+vibesettinz is free software: you can redistribute it and/or modify it under the terms of the
 GNU Affero General Public License as published by the Free Software Foundation, either version 3
 of the License, or (at your option) any later version. It is distributed in the hope that it will be
 useful, but WITHOUT ANY WARRANTY. See [LICENSE](LICENSE) for the full text.

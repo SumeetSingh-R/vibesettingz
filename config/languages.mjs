@@ -1,4 +1,4 @@
-// The languages Astro Book can be read in. Shared by the web app and the API.
+// The languages vibesettinz can be read in. Shared by the web app and the API.
 // `font` is a Google Fonts family that carries the script; `locale` is used for dates and numbers.
 // Hinglish (English with everyday Hindi mixed in, in Roman letters) is the voice the app opens in. It is
 // English underneath: only the lines written for it differ (i18n/seed/hg.mjs), nothing is machine-translated,

@@ -46,15 +46,15 @@ function Alerts() {
 
   if (status === null) return null;
   if (status === 'unconfigured' || status === 'unsupported') {
-    return <p className="private"><Icon name="lock" size={18} />{t('These show only while Astro Book is open. We do not send emails or phone alerts.')}</p>;
+    return <p className="private"><Icon name="lock" size={18} />{t('These show only while vibesettinz is open. We do not send emails or phone alerts.')}</p>;
   }
   return (
     <div className="card alerts">
       <span className="note-icon" aria-hidden="true"><Icon name="bell" size={22} /></span>
       <div className="chat-row-text">
-        <strong>{status === 'on' ? t('Alerts are on for this device') : t('Get alerts when Astro Book is closed')}</strong>
+        <strong>{status === 'on' ? t('Alerts are on for this device') : t('Get alerts when vibesettinz is closed')}</strong>
         <span className="hint">
-          {status === 'home-screen' ? t('On an iPhone, first add Astro Book to your Home Screen: tap Share, then "Add to Home Screen". Open it from there and come back to this page.')
+          {status === 'home-screen' ? t('On an iPhone, first add vibesettinz to your Home Screen: tap Share, then "Add to Home Screen". Open it from there and come back to this page.')
             : status === 'blocked' ? t('Alerts are blocked for this site. Allow notifications in your browser settings, then come back.')
               : t('For new messages, matches and family updates. An alert never shows what a message says.')}
         </span>

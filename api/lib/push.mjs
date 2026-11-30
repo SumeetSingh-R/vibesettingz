@@ -29,7 +29,7 @@ export function pushText(kind, { name = '', actor = null, language = 'en' } = {}
   const [english, path] = TEXT[kind];
   const lang = WORDS[language] ? language : 'en';
   const template = WORDS[lang]?.[english] ?? english;
-  return { title: 'Astro Book', body: template.replace('{0}', name || NOBODY[lang]), url: actor ? path(actor) : '/notifications', tag: `${kind}:${actor ?? ''}` };
+  return { title: 'vibesettinz', body: template.replace('{0}', name || NOBODY[lang]), url: actor ? path(actor) : '/notifications', tag: `${kind}:${actor ?? ''}` };
 }
 
 /** The sender. `configured` is false until the owner has added both keys. */

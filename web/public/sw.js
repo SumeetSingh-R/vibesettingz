@@ -1,4 +1,4 @@
-// Astro Book service worker. Its only job is alerts: show one when the server sends it, and open
+// vibesettinz service worker. Its only job is alerts: show one when the server sends it, and open
 // the right page when it is tapped. It does not cache pages or change how the app loads.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
@@ -6,7 +6,7 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { /* not ours; show the plain alert below */ }
-  event.waitUntil(self.registration.showNotification(data.title || 'Astro Book', {
+  event.waitUntil(self.registration.showNotification(data.title || 'vibesettinz', {
     body: data.body || '',
     icon: '/icon-192.png',
     badge: '/icon-192.png',

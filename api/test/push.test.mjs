@@ -38,7 +38,7 @@ test('push: sends to every device the database allows, with no message text in t
   assert.deepEqual(await res.json(), { configured: true, sent: 2 });
   assert.deepEqual(seen.asked, [[TO, 'message']]);
   assert.deepEqual(seen.sent.map(([endpoint]) => endpoint), SUBS.map((s) => s.endpoint));
-  assert.deepEqual(seen.sent[0][1], { title: 'Astro Book', body: 'Asha sent you a message', url: `/chats/${ACTOR}`, tag: `message:${ACTOR}` });
+  assert.deepEqual(seen.sent[0][1], { title: 'vibesettinz', body: 'Asha sent you a message', url: `/chats/${ACTOR}`, tag: `message:${ACTOR}` });
 });
 
 test('push: nothing is sent when the database says no alert is due, or when alerts are not set up', async () => {

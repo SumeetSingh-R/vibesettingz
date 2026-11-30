@@ -160,7 +160,7 @@ function Team({ userId }) {
     setNote(null);
     try {
       const found = await call('admin_grant', { p_email: email, p_role: role });
-      if (!found) { setNote('No account uses that email yet. Ask them to create an Astro Book account first, then add them here.'); return; }
+      if (!found) { setNote('No account uses that email yet. Ask them to create a vibesettinz account first, then add them here.'); return; }
       setEmail('');
       team.refresh();
     } catch (err) { setNote(err.message); }
@@ -184,7 +184,7 @@ function Team({ userId }) {
       </ul>
       <form className="card admin-add" onSubmit={add}>
         <h2>Add someone to the team</h2>
-        <p className="hint">They need an Astro Book account first. They keep signing in the way they already do.</p>
+        <p className="hint">They need a vibesettinz account first. They keep signing in the way they already do.</p>
         <div className="admin-search">
           <label className="visually-hidden" htmlFor="admin-email">Their email</label>
           <input id="admin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Their email" />
@@ -214,7 +214,7 @@ function Alerts() {
       <div className="card admin-row">
         <div>
           <p><strong>Set up alerts (once)</strong></p>
-          <p className="hint">Alerts are signed with a pair of keys. The public one is handed to browsers. The private one must stay secret: it lets anyone who has it send alerts in Astro Book's name.</p>
+          <p className="hint">Alerts are signed with a pair of keys. The public one is handed to browsers. The private one must stay secret: it lets anyone who has it send alerts in vibesettinz's name.</p>
           <ol className="steps">
             <li><strong>Make a pair of keys</strong><span className="hint">They are made on this device and shown once. Nothing is sent or saved.</span></li>
             <li><strong>Paste both into Netlify</strong><span className="hint">Site configuration, then Environment variables. Add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY with the values below.</span></li>
