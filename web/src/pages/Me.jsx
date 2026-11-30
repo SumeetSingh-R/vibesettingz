@@ -30,6 +30,12 @@ export function useMeetProfile(userId) {
   }, { maxAge: 60 * 1000 });
 }
 
+/** A section that is either laid out in full, or folded behind its own heading. */
+function Fold({ folded, title, children }) {
+  if (!folded) return <>{title}{children}</>;
+  return <details className="fold"><summary>{title}<Icon name="plus" size={18} /></summary>{children}</details>;
+}
+
 function Choice({ label, options, value, onChange, t }) {
   return (
     <fieldset className="plain-fieldset">
@@ -177,13 +183,13 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
           <Pick t={t} label={t('Drinking')} options={DRINKING} value={p.drinking} onChange={(v) => set({ drinking: v })} />
           <Pick t={t} label={t('Smoking')} options={SMOKING} value={p.smoking} onChange={(v) => set({ smoking: v })} />
           <Pick t={t} label={t('Favourite food')} options={CUISINES} value={p.favourite_food} onChange={(v) => set({ favourite_food: v })} />
-          {background ? null : income}
+          {western ? income : null}
         </div>
-        {background ? null : (
+        {western ? (
           <div className="toggles">
             <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />
           </div>
-        )}
+        ) : null}
         <label>{t('Interests')}<input value={interestText} onChange={(e) => { setInterestText(e.target.value); setDone(false); }} placeholder={t('Trekking, indie music, cricket')} />
           <span className="hint">{t('Separate them with commas. Up to 10.')}</span></label>
         {interests.length ? <ul className="chip-list" aria-label={t('Interests')}>{interests.map((x) => <li key={x}>{x}</li>)}</ul> : null}
@@ -195,24 +201,26 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
 
       {background ? (
         <section aria-labelledby="me-family">
-          <h2 id="me-family">{t('Background and family')}</h2>
-          <p className="hint">{t('People filter on these, so filling them in gets you seen by the right matches. Switch off any you would rather keep to yourself.')}</p>
-          <div className="fields">
-            <Pick t={t} label={t('Religion')} options={withOwn(RELIGIONS, p.religion).map((x) => [x, x])} value={p.religion} onChange={(v) => set({ religion: v ?? '' })} />
-            <label>{t('Community')}<input {...text('community', 60)} placeholder={t('For example Rajput, Patel, Iyer')} /></label>
-            <Pick t={t} label={t('Mother tongue')} options={withOwn(TONGUES, p.mother_tongue).map((x) => [x, x])} value={p.mother_tongue} onChange={(v) => set({ mother_tongue: v ?? '' })} />
-            <label>{t('Gotra (optional)')}<input {...text('gotra', 40)} /></label>
-            <Pick t={t} label={t('Family')} options={FAMILY_TYPES} value={p.family_type} onChange={(v) => set({ family_type: v })} />
-            {income}
-            <label>{t('Parents')}<input {...text('parents', 120)} placeholder={t('For example: father runs a shop, mother teaches')} /></label>
-            <label>{t('Siblings')}<input {...text('siblings', 120)} placeholder={t('For example: one elder sister')} /></label>
-          </div>
-          <div className="toggles">
-            <Toggle label={t('Show my religion')} checked={p.show_religion} onChange={(v) => set({ show_religion: v })} />
-            <Toggle label={t('Show my community')} checked={p.show_community} onChange={(v) => set({ show_community: v })} />
-            <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />
-          </div>
-          <p className="hint">{t('None of these change your vibe score.')}</p>
+          {/* A Western-first member who filled these in earlier keeps them, folded away: still theirs to change or clear. */}
+          <Fold folded={western} title={<h2 id="me-family">{t('Background and family')}</h2>}>
+            <p className="hint">{t('People filter on these, so filling them in gets you seen by the right matches. Switch off any you would rather keep to yourself.')}</p>
+            <div className="fields">
+              <Pick t={t} label={t('Religion')} options={withOwn(RELIGIONS, p.religion).map((x) => [x, x])} value={p.religion} onChange={(v) => set({ religion: v ?? '' })} />
+              <label>{t('Community')}<input {...text('community', 60)} placeholder={t('For example Rajput, Patel, Iyer')} /></label>
+              <Pick t={t} label={t('Mother tongue')} options={withOwn(TONGUES, p.mother_tongue).map((x) => [x, x])} value={p.mother_tongue} onChange={(v) => set({ mother_tongue: v ?? '' })} />
+              <label>{t('Gotra (optional)')}<input {...text('gotra', 40)} /></label>
+              <Pick t={t} label={t('Family')} options={FAMILY_TYPES} value={p.family_type} onChange={(v) => set({ family_type: v })} />
+              {western ? null : income}
+              <label>{t('Parents')}<input {...text('parents', 120)} placeholder={t('For example: father runs a shop, mother teaches')} /></label>
+              <label>{t('Siblings')}<input {...text('siblings', 120)} placeholder={t('For example: one elder sister')} /></label>
+            </div>
+            <div className="toggles">
+              <Toggle label={t('Show my religion')} checked={p.show_religion} onChange={(v) => set({ show_religion: v })} />
+              <Toggle label={t('Show my community')} checked={p.show_community} onChange={(v) => set({ show_community: v })} />
+              {western ? null : <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />}
+            </div>
+            <p className="hint">{t('None of these change your vibe score.')}</p>
+          </Fold>
         </section>
       ) : null}
 
