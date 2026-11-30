@@ -1,0 +1,8 @@
+/* The two main fonts, served with the app itself so opening the site contacts no other company.
+   Quicksand: headings. Mukta: text, including Hindi. Scripts of other languages load on demand. */
+@import '@fontsource/quicksand/500.css';
+@import '@fontsource/quicksand/600.css';
+@import '@fontsource/quicksand/700.css';
+@import '@fontsource/mukta/400.css';
+@import '@fontsource/mukta/500.css';
+@import '@fontsource/mukta/700.css';

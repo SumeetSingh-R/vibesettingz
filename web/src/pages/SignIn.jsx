@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../App.jsx';
 import Icon from '../components/Icon.jsx';
@@ -89,6 +89,7 @@ export default function SignIn() {
                 {busy ? t('Please wait…') : up ? t('Create my account') : t('Sign in')}<Icon name="go" size={20} />
               </button>
             </form>
+            <p className="hint legal-line">{t('By continuing, you agree to the Terms and the Privacy Policy.')}{' '}<Link to="/terms">{t('Terms')}</Link>{' · '}<Link to="/privacy">{t('Privacy')}</Link>{' · '}<Link to="/cookies">{t('Cookies')}</Link></p>
           </>
         )}
       </section>

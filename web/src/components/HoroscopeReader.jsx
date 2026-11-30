@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { useRemembered } from '../lib/cache.js';
 import { SIGNS, RASHIS, SIGN_GLYPHS, todayISO } from '../lib/format.js';
@@ -16,12 +16,26 @@ function remember(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
 }
 
-/** The general reading for a sign: system switch, the twelve signs, and today's reading. */
-export default function HoroscopeReader() {
+const ROTATE_MS = 6000;
+
+/**
+ * The general reading for a sign: system switch, the twelve signs, and today's reading.
+ * With `rotate`, it moves to the next sign every few seconds until the reader chooses one or presses
+ * pause. It waits while the pointer or the keyboard focus is on it, and never starts for people who
+ * have asked their device for less motion.
+ */
+export default function HoroscopeReader({ rotate = false }) {
   const t = useT();
   const [language] = useLanguage();
   const [system, setSystem] = useSystem();
   const [sign, setSign] = useState(() => remembered('horoscope.sign', 1));
+  const [turning, setTurning] = useState(() => rotate && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!turning || held) return undefined;
+    const timer = setInterval(() => { if (!document.hidden) setSign((n) => (n % 12) + 1); }, ROTATE_MS);
+    return () => clearInterval(timer);
+  }, [turning, held]);
   const date = todayISO();
   const { data: readings, error } = useRemembered(
     `horoscope:${system}:${date}:${language}`,
@@ -33,18 +47,19 @@ export default function HoroscopeReader() {
   const reading = readings ? readings.find((r) => r.sign === sign) : null;
 
   return (
-    <>
+    <div className="horoscope-reader" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
       <div className="pills" role="group" aria-label={t('Astrology system')}>
         {(system === 'vedic' ? [['vedic', t('Vedic, by Moon sign')], ['western', t('Western, by Sun sign')]] : [['western', t('Western, by Sun sign')], ['vedic', t('Vedic, by Moon sign')]]).map(([key, name]) => (
           <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'}
             onClick={() => setSystem(key)}>{name}</button>
         ))}
+        {rotate ? <button type="button" className="pill quiet" aria-pressed={turning} onClick={() => setTurning(!turning)}>{turning ? t('Pause') : t('Play through the signs')}</button> : null}
       </div>
 
       <div className="sign-grid" role="group" aria-label={system === 'vedic' ? t('Choose your Moon sign') : t('Choose your Sun sign')}>
         {names.map((name, i) => (
           <button key={name} type="button" aria-pressed={sign === i + 1} className={sign === i + 1 ? 'on' : undefined}
-            onClick={() => { setSign(i + 1); remember('horoscope.sign', i + 1); }}>
+            onClick={() => { setSign(i + 1); remember('horoscope.sign', i + 1); setTurning(false); }}>
             <span className="glyph" aria-hidden="true">{SIGN_GLYPHS[i]}</span>
             <span>{t(name)}</span>
           </button>
@@ -55,7 +70,7 @@ export default function HoroscopeReader() {
       {!error && !readings ? <ReadingCardSkeleton label={t('Loading today\'s readings…')} /> : null}
 
       {reading ? (
-        <article className="card sign-reading msg" aria-live="polite" key={`${system}-${sign}`}>
+        <article className="card sign-reading msg" aria-live={turning ? 'off' : 'polite'} key={`${system}-${sign}`}>
           <span className="arch-badge glyph" aria-hidden="true">{SIGN_GLYPHS[sign - 1]}</span>
           <div>
             <span className="tag plain">{t(TONE_LABELS[reading.content.tone])}</span>
@@ -65,6 +80,6 @@ export default function HoroscopeReader() {
           </div>
         </article>
       ) : null}
-    </>
+    </div>
   );
 }

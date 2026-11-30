@@ -1,10 +1,15 @@
 import { SIGN_GLYPHS, PLANET_GLYPHS, SIGNS } from '../lib/format.js';
 import { useT } from '../lib/language.jsx';
+import { HOUSE_NAMES } from '../lib/kundli.js';
 
 const C = 200;
 const rad = Math.PI / 180;
 
-export default function WesternWheel({ western, label }) {
+/**
+ * The Western chart wheel. With `onSelect`, each house is a button: choosing one calls onSelect(house)
+ * and `selected` marks it, so a panel beside the wheel can explain it.
+ */
+export default function WesternWheel({ western, label, selected = null, onSelect = null }) {
   const t = useT();
   const asc = western.ascendant ? western.ascendant.longitude : 0;
   // The ascendant sits at 9 o'clock and the zodiac runs anticlockwise.
@@ -17,6 +22,17 @@ export default function WesternWheel({ western, label }) {
     const [x2, y2] = point(lon, r2);
     return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
   };
+
+  // One slice of the wheel per house, from its cusp to the next, for choosing and highlighting.
+  const span = (h) => (((western.houses[h.house % 12].cusp - h.cusp) % 360) + 360) % 360;
+  const slice = (h) => {
+    const end = h.cusp + span(h);
+    const [ax, ay] = point(h.cusp, 158); const [bx, by] = point(end, 158);
+    const [cx, cy] = point(end, 62); const [dx, dy] = point(h.cusp, 62);
+    const f = (n) => n.toFixed(1);
+    return `M${f(ax)} ${f(ay)}A158 158 0 0 0 ${f(bx)} ${f(by)}L${f(cx)} ${f(cy)}A62 62 0 0 1 ${f(dx)} ${f(dy)}Z`;
+  };
+  const pick = onSelect && western.houses ? onSelect : null;
 
   // Stagger planets that sit close together so their symbols don't overlap.
   const sorted = [...western.planets].sort((a, b) => a.longitude - b.longitude);
@@ -33,7 +49,7 @@ export default function WesternWheel({ western, label }) {
 
   return (
     <figure className="wheel">
-      <svg viewBox="0 0 400 400" role="img" aria-label={`${label ?? t('Birth chart wheel')}. ${summary}`}>
+      <svg viewBox="0 0 400 400" role={pick ? 'group' : 'img'} aria-label={`${label ?? t('Birth chart wheel')}. ${summary}`} className={pick ? 'pickable' : undefined}>
         <circle cx={C} cy={C} r="192" className="wheel-outer" />
         <circle cx={C} cy={C} r="158" className="wheel-ring" />
         <circle cx={C} cy={C} r="62" className="wheel-core" />
@@ -46,6 +62,11 @@ export default function WesternWheel({ western, label }) {
             </g>
           );
         })}
+        {western.houses && (pick || selected) ? western.houses.map((h) => (
+          <path key={`s${h.house}`} d={slice(h)} className={h.house === selected ? 'wheel-slice on' : 'wheel-slice'}
+            {...(pick ? { role: 'button', tabIndex: 0, 'aria-pressed': h.house === selected, 'aria-label': t(HOUSE_NAMES[h.house - 1]),
+              onClick: () => pick(h.house), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(h.house); } } } : {})} />
+        )) : null}
         {western.houses?.map((h) => {
           const next = western.houses[h.house % 12].cusp;
           const mid = h.cusp + ((((next - h.cusp) % 360) + 360) % 360) / 2;
@@ -73,7 +94,7 @@ export default function WesternWheel({ western, label }) {
         })}
       </svg>
       <figcaption>
-        {western.ascendant ? t('The ascendant is on the left. Inner numbers are houses (Placidus).') : t('Birth time unknown, so houses and the ascendant are left out and Aries starts on the left.')}
+        {western.ascendant ? <>{t('The ascendant is on the left. Inner numbers are houses (Placidus).')}{pick ? ` ${t('Choose a house to read what it means.')}` : ''}</> : t('Birth time unknown, so houses and the ascendant are left out and Aries starts on the left.')}
       </figcaption>
     </figure>
   );

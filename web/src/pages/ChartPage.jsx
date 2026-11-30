@@ -7,6 +7,7 @@ import ChartReading from '../components/ChartReading.jsx';
 import AskChart from '../components/AskChart.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT } from '../lib/language.jsx';
+import { useSystem } from '../lib/system.jsx';
 import { ChartPageSkeleton } from '../components/Skeleton.jsx';
 
 export default function ChartPage() {
@@ -21,6 +22,8 @@ export default function ChartPage() {
   );
 
   const v = data?.chart.vedic;
+  const w = data?.chart.western;
+  const [system] = useSystem();
   const mine = self?.id === id;
   return (
     <>
@@ -34,7 +37,9 @@ export default function ChartPage() {
               <div className="title-row">
                 <div>
                   <h1>{data.profile.name}</h1>
-                  <p className="muted">{v.lagna ? `${t('{0} rising', [t(v.lagna.rashi)])}, ` : ''}{t('{0} Moon', [t(v.moonSign)])}, {t(v.dasha.moonNakshatra)}</p>
+                  <p className="muted">{system === 'western'
+                    ? <>{w.ascendant ? `${t('{0} rising', [t(w.ascendant.sign)])}, ` : ''}{t('{0} Sun', [t(w.planets.find((p) => p.name === 'Sun').sign)])}, {t('{0} Moon', [t(w.planets.find((p) => p.name === 'Moon').sign)])}</>
+                    : <>{v.lagna ? `${t('{0} rising', [t(v.lagna.rashi)])}, ` : ''}{t('{0} Moon', [t(v.moonSign)])}, {t(v.dasha.moonNakshatra)}</>}</p>
                 </div>
               </div>
               <ChartReading profileId={id} />

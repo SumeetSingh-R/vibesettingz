@@ -46,6 +46,29 @@ export const GRAHA_MEANINGS = {
   Ketu: msg('detachment, insight and what is left behind'),
 };
 
+// The outer planets and the node, which Western charts add to the seven above.
+export const PLANET_MEANINGS = {
+  ...GRAHA_MEANINGS,
+  Uranus: msg('change, freedom and sudden turns'),
+  Neptune: msg('dreams, ideals and imagination'),
+  Pluto: msg('deep change, power and renewal'),
+  'North Node': msg('the direction you are growing toward'),
+};
+// The style each sign lends to whatever sits in it (index 0 is Aries).
+export const SIGN_STYLES = [
+  msg('direct, quick and bold'), msg('steady, patient and fond of comfort'), msg('curious, talkative and quick to adapt'), msg('caring, protective and moved by feeling'),
+  msg('warm, proud and expressive'), msg('careful, practical and helpful'), msg('fair-minded, sociable and drawn to balance'), msg('intense, private and determined'),
+  msg('open, optimistic and freedom-loving'), msg('disciplined, ambitious and patient'), msg('independent, original and group-minded'), msg('gentle, imaginative and sensitive'),
+];
+// What each kind of link between two planets means.
+export const ASPECT_MEANINGS = {
+  Conjunction: msg('the two work as one'),
+  Sextile: msg('they help each other with a little effort'),
+  Square: msg('friction that pushes you to act'),
+  Trine: msg('an easy, natural flow between them'),
+  Opposition: msg('a pull between two sides that asks for balance'),
+};
+
 export const RASHI_LORDS = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
 
 export const VIEW_LABELS = { lagna: msg('Birth chart'), moon: msg('Moon chart'), navamsa: msg('Navamsa (D9)') };

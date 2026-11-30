@@ -7,7 +7,7 @@ import fixtures from './fixtures.json';
 import generated from './generated.json';
 import { keysFromChart } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
-import { seed, SELF_ID, PLACES, REPLIES } from './data.js';
+import { seed, SELF_ID, REPLIES } from './data.js';
 
 const STORE = 'astrobook.prototype.v5';
 const SEEDS = import.meta.glob('../../../i18n/seed/*.mjs');
@@ -407,8 +407,9 @@ async function api(path, method, url, headers, body) {
     return { date: generated.builtOn, system, language: 'en', readings: sign ? all.filter((r) => r.sign === sign) : all };
   }
   if (path === '/api/places') {
-    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
-    return { places: PLACES.filter(([name]) => q && name.toLowerCase().includes(q)).map(([name, state, latitude, longitude]) => ({ name, state, country: 'IN', countryName: 'India', label: `${name}, ${state}, India`, latitude, longitude, timezone: 'Asia/Kolkata', population: 0 })) };
+    // The real search over the real worldwide list (about 135,000 towns and cities), loaded the first time it is needed.
+    const [{ searchPlaces }, data] = await Promise.all([import('../../../api/lib/places.mjs'), import('../../../api/data/places.generated.mjs')]);
+    return { places: searchPlaces(data.default, url.searchParams.get('q') ?? '', { limit: 8 }) };
   }
   if (path === '/api/i18n') {
     // Hindi is complete. The world languages have their first screens written by hand; the live site translates the rest.

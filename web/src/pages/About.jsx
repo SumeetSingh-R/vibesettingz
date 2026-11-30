@@ -8,7 +8,7 @@ export default function About() {
       <h1>{t('About vibesettinz')}</h1>
       <p className="lede">{t('Read your own birth chart, and meet people whose charts fit yours.')}</p>
       <h2>{t('How your readings are made')}</h2>
-      <p>{t('vibesettinz first calculates your chart from your birth details: where each graha stood, your houses, and the periods of your life. An AI model then turns those facts into plain words. It only explains; it never does the calculating.')}</p>
+      <p>{t('vibesettinz first calculates your chart from your birth details: where each planet stood, your houses, and the periods of your life. An AI model then turns those facts into plain words. It only explains; it never does the calculating.')}</p>
       <h2>{t('What to expect from it')}</h2>
       <p>{t('Readings and answers describe tendencies, not certainties. Timing is given as ranges of months that tradition reads as supportive, never as a date or a promise. For health, legal or money decisions, please speak to a qualified professional.')}</p>
       <h2>{t('Your privacy')}</h2>
@@ -18,7 +18,7 @@ export default function About() {
       <p>{t('You can delete your account, and everything in it, from your profile page at any time.')}</p>
       <h2>{t('Credits')}</h2>
       <p>{t('Planet positions are calculated with Swiss Ephemeris, using the Lahiri ayanamsa for Vedic charts. Place names and coordinates come from GeoNames (CC BY 4.0).')}</p>
-      <p>{t('vibesettinz is open-source software under the AGPL-3.0 licence.')}{' '}<a href="https://github.com/SumeetSingh-R/astro-book-app">{t('See the source code')}</a>{' · '}<a href="https://www.astro.com/swisseph/">Swiss Ephemeris</a>{' · '}<a href="https://www.geonames.org/">GeoNames</a></p>
+      <p><Link to="/terms">{t('Terms')}</Link>{' · '}<Link to="/privacy">{t('Privacy')}</Link>{' · '}<Link to="/cookies">{t('Cookies')}</Link></p>
       <p><Link className="btn outline" to="/">{t('Back to the home page')}</Link></p>
     </div>
   );

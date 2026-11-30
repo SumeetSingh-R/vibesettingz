@@ -23,11 +23,13 @@ function indexOf(dataset) {
   return indexCache.keys;
 }
 
-function toPlace(row, tz) {
-  const [name, country, admin, latitude, longitude, population, tzIdx] = row;
+function toPlace(row, tz, regions = {}) {
+  const [name, country, adminCode, latitude, longitude, population, tzIdx] = row;
   let countryName = country;
   try { countryName = countryNames.of(country) ?? country; } catch { /* keep code */ }
-  const state = country === 'IN' ? IN_STATES[admin] ?? null : null;
+  // The region (state, province, county) tells apart places that share a name, in every country.
+  const region = regions[`${country}.${adminCode}`] ?? (country === 'IN' ? IN_STATES[adminCode] ?? null : null);
+  const state = region && region !== name ? region : null;
   return {
     name, state, country, countryName,
     label: [name, state, countryName].filter(Boolean).join(', '),
@@ -60,5 +62,5 @@ export function searchPlaces(dataset, query, opts = {}) {
       contains.push(i);
     }
   }
-  return [...prefix, ...contains].slice(0, limit).map((i) => toPlace(dataset.rows[i], dataset.tz));
+  return [...prefix, ...contains].slice(0, limit).map((i) => toPlace(dataset.rows[i], dataset.tz, dataset.admin));
 }

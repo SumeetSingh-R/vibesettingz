@@ -78,6 +78,14 @@ const WESTERN = {
   'Every profile shows a vibe score out of 36 kundli points, your green flags, and how it meets your filters.': msg('Every profile shows a vibe score out of 100, your green flags, and how it meets your filters.'),
   'The vibe score is the traditional 36-point kundli match: eight tests that compare the two Moon positions, plus a Manglik check. You see each test and its score, not only the total. 18 is the traditional pass mark.': msg('The vibe score compares the signs of the Sun, Moon, Venus, Mars and rising sign in your two charts. Signs that sit easily together add the most points; signs at odds add the fewest. You see each pairing, not only the total. The traditional Vedic score out of 36 is one switch away.'),
 };
+// Family help is part of the app everywhere, but the page for Western-first readers does not lead with
+// it: these lines and sections are left out there, and a chart-match card takes the family card's place.
+Object.assign(WESTERN, {
+  'vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours. Your family can join in when you say so.': msg('vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours.'),
+});
+const FAMILY_CARD = 'Family mode: your family, on your terms';
+const CHART_MATCH_CARD = ['match', msg('Chart match: compare any two charts'), msg('Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.')];
+const PARENTS_FAQ = 'Can my parents use it for me?';
 const SWITCH_FAQ = [msg('Can I switch between Western and Vedic astrology?'), msg('Yes. The app opens in the system most people use where you are: Vedic in India, Western elsewhere. Switch at any time: your charts, horoscope and vibe score follow your choice.')];
 
 export default function Home() {
@@ -85,6 +93,8 @@ export default function Home() {
   const [system] = useSystem();
   const western = system === 'western';
   const t = (text, vars) => plain(western ? WESTERN[text] ?? text : text, vars);
+  const features = western ? FEATURES.map((f) => (f[1] === FAMILY_CARD ? CHART_MATCH_CARD : f)) : FEATURES;
+  const faqs = [...FAQS.slice(0, 2), SWITCH_FAQ, ...FAQS.slice(2)].filter(([q]) => !(western && q === PARENTS_FAQ));
   const { session } = useAuth();
   const { self } = useAccount();
   const [sky, setSky] = useState(null);
@@ -143,7 +153,7 @@ export default function Home() {
       <section aria-labelledby="features-title">
         <h2 id="features-title">{t('What you can do here')}</h2>
         <ul className="features">
-          {FEATURES.map(([icon, title, text]) => (
+          {features.map(([icon, title, text]) => (
             <li key={title} className="card">
               <span className="arch-badge"><Icon name={icon} /></span>
               <div><h3>{t(title)}</h3><p>{t(text)}</p></div>
@@ -167,7 +177,7 @@ export default function Home() {
               ? <Link to="/today">{t('Your own day is read from your chart.')}</Link>
               : <>{t('With a profile, your day is read from your own chart instead.')}</>}
           </p>
-          <HoroscopeReader />
+          <HoroscopeReader rotate />
         </section>
       </div>
 
@@ -189,8 +199,8 @@ export default function Home() {
 
       <section className="home-how" aria-labelledby="how-title">
         <h2 id="how-title">{t('How Vibe match works')}</h2>
-        <ol className="steps">
-          {STEPS.map(([title, text]) => <li key={title}><strong>{t(title)}</strong><span className="hint">{t(text)}</span></li>)}
+        <ol className="steps cards">
+          {STEPS.map(([title, text]) => <li key={title} className="card"><strong>{t(title)}</strong><span className="hint">{t(text)}</span></li>)}
         </ol>
         <div className="banner save">
           <p><strong>{t('vibesettinz is new, so you may see few people at first.')}</strong>{' '}{t('You can still compare charts today: send your link to someone you know.')}</p>
@@ -200,13 +210,15 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="home-split">
-        <section aria-labelledby="family-title">
-          <h2 id="family-title">{t('Your family can help. You stay in charge.')}</h2>
-          <p className="muted">{t('In many homes, finding a match is a family matter. Invite a parent with a link, and decide what they can do for you.')}</p>
-          <ul className="checks stack">{FAMILY.map((x) => <li key={x} className="ok"><Icon name="check" size={18} />{t(x)}</li>)}</ul>
-        </section>
-        <section aria-labelledby="safe-title">
+      <div className={western ? 'home-pair one' : 'home-pair'}>
+        {western ? null : (
+          <section className="card" aria-labelledby="family-title">
+            <h2 id="family-title">{t('Your family can help. You stay in charge.')}</h2>
+            <p className="muted">{t('In many homes, finding a match is a family matter. Invite a parent with a link, and decide what they can do for you.')}</p>
+            <ul className="checks stack">{FAMILY.map((x) => <li key={x} className="ok"><Icon name="check" size={18} />{t(x)}</li>)}</ul>
+          </section>
+        )}
+        <section className="card" aria-labelledby="safe-title">
           <h2 id="safe-title">{t('Made to be safe')}</h2>
           <p className="muted">{t('Meeting new people should feel safe from the first minute.')}</p>
           <ul className="checks stack">{SAFETY.map((x) => <li key={x} className="ok"><Icon name="check" size={18} />{t(x)}</li>)}</ul>
@@ -214,9 +226,12 @@ export default function Home() {
       </div>
 
       <section className="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">{t('Questions people ask first')}</h2>
+        <div className="faq-head">
+          <h2 id="faq-title">{t('Questions people ask first')}</h2>
+          <p className="muted">{t('Short answers to what most people want to know before they start.')}</p>
+        </div>
         <div>
-          {[...FAQS.slice(0, 2), SWITCH_FAQ, ...FAQS.slice(2)].map(([q, a], i) => (
+          {faqs.map(([q, a], i) => (
             <details key={q} open={i === 0}>
               <summary>{t(q)}<Icon name="plus" size={18} /></summary>
               <p>{t(a)}</p>

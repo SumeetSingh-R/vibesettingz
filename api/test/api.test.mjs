@@ -142,6 +142,13 @@ test('places: finds Indian cities regardless of accents, spacing and case', () =
   assert.ok(Math.abs(surat.latitude - 21.2) < 0.2 && Math.abs(surat.longitude - 72.83) < 0.2);
   assert.equal(searchPlaces(dataset, 'DEHRADUN')[0].label, 'Dehra Dun, Uttarakhand, India');
   assert.equal(searchPlaces(dataset, 'gopalganj', { country: 'IN' })[0].state, 'Bihar');
+  // The whole world, with the region that tells same-named places apart.
+  for (const [q, label, zone] of [['lyon', 'Lyon, Auvergne-Rhône-Alpes, France', 'Europe/Paris'], ['kazan', 'Kazan, Tatarstan Republic, Russia', 'Europe/Moscow'],
+    ['osaka', 'Osaka, Japan', 'Asia/Tokyo'], ['busan', 'Busan, South Korea', 'Asia/Seoul'], ['cork', 'Cork, Munster, Ireland', 'Europe/Dublin'], ['wellington', 'Wellington, Wellington Region, New Zealand', 'Pacific/Auckland']]) {
+    const [first] = searchPlaces(dataset, q);
+    assert.equal(first.label, label); assert.equal(first.timezone, zone);
+  }
+  assert.deepEqual(searchPlaces(dataset, 'springfield', { limit: 3 }).map((p) => p.state), ['Missouri', 'Massachusetts', 'Illinois']);
   assert.equal(searchPlaces(dataset, 'Mumbai')[0].state, 'Maharashtra');
 });
 

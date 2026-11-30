@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
 import DemoBar from './DemoBar.jsx';
+import '../fonts.css';
 import '../styles.css';
 
 // The prototype keeps its place in memory instead of in the address bar, which belongs to the page hosting it.

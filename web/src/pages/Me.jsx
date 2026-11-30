@@ -185,6 +185,7 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
 
       {error ? <p className="error" role="alert">{error}</p> : null}
       {done ? <p className="notice" role="status">{t('Saved.')}</p> : null}
+      <p className="hint">{t('By saving, you agree that what you add here, including who you are interested in and any religion or community you choose to show, is stored and shown to other signed-in members, as the Privacy Policy describes.')}{' '}<Link to="/privacy">{t('Privacy')}</Link></p>
       <button type="submit" className="btn" disabled={busy}>{busy ? t('Saving…') : t('Save my profile')}</button>
       {exists ? <Link className="btn outline" to="/me/preferences"><Icon name="sliders" size={20} />{t('Who I want to meet')}</Link> : null}
     </form>

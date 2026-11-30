@@ -32,6 +32,8 @@ import AdminPhotos from './pages/AdminPhotos.jsx';
 import Admin from './pages/Admin.jsx';
 import MeetPreferences from './pages/MeetPreferences.jsx';
 import About from './pages/About.jsx';
+import { Terms, Privacy, Cookies } from './pages/Legal.jsx';
+import { noticeSeen, markNoticeSeen, recordAcceptance } from './lib/consent.js';
 
 const AuthContext = createContext({ session: null, loading: true });
 export const useAuth = () => useContext(AuthContext);
@@ -97,6 +99,26 @@ function NoProfile() {
 
 const TABS = [['/today', msg('Today\'s vibe'), 'sun'], ['/discover', msg('Vibe match'), 'heart'], ['/chats', msg('Chats'), 'chat'], ['/charts', msg('My charts'), 'chart'], ['/ask', msg('Ask'), 'planet']];
 
+/** Shown once to a first-time visitor: what the device keeps, and that using the app means accepting the terms. */
+function FirstVisit() {
+  const t = useT();
+  const [open, setOpen] = useState(() => !noticeSeen());
+  if (!open) return null;
+  const close = () => { markNoticeSeen(); setOpen(false); };
+  return (
+    <aside className="first-visit" role="region" aria-label={t('About cookies and terms')}>
+      <div>
+        <p><strong>{t('No ads, no tracking.')}</strong>{' '}{t('vibesettinz keeps only what it needs on this device: your sign-in, language and settings.')}</p>
+        <p className="hint">{t('By using vibesettinz you agree to the Terms and the Privacy Policy.')}{' '}<Link to="/terms" onClick={close}>{t('Terms')}</Link>{' · '}<Link to="/privacy" onClick={close}>{t('Privacy')}</Link></p>
+      </div>
+      <div className="first-visit-actions">
+        <Link className="btn outline" to="/cookies" onClick={close}>{t('Cookie details')}</Link>
+        <button type="button" className="btn" onClick={close}>{t('OK')}</button>
+      </div>
+    </aside>
+  );
+}
+
 function Shell({ children, overlay = null }) {
   const [system] = useSystem();
   const t = useT();
@@ -105,10 +127,13 @@ function Shell({ children, overlay = null }) {
   const { unread, fresh } = useInbox();
   const location = useLocation();
   const bare = location.pathname === '/sign-in' || location.pathname === '/welcome';
+  const signedInId = session?.user?.id ?? null;
+  useEffect(() => { recordAcceptance(signedInId); }, [signedInId]);
   const initial = (self?.name || session?.user?.email || 'A').trim().charAt(0).toUpperCase();
   return (
     <div className={`site${session ? ' signed-in' : ''}${bare ? ' bare' : ''}`}>
       {overlay}
+      <FirstVisit />
       <header className="top">
         <Link to={session ? '/today' : '/'} className="brand" aria-label={t('vibesettinz, home')}>
           <img className="owl" src={asset('brand/logo-symbol.png')} alt="" />
@@ -150,7 +175,13 @@ function Shell({ children, overlay = null }) {
         <footer className="foot">
           <div>
             <span>{t('Readings and answers are for reflection and guidance, not predictions or professional advice.')}</span>
-            <Link to="/about">{t('About vibesettinz')}</Link>
+            <nav className="foot-links" aria-label={t('About and legal')}>
+              <Link to="/about">{t('About vibesettinz')}</Link>
+              <Link to="/terms">{t('Terms')}</Link>
+              <Link to="/privacy">{t('Privacy')}</Link>
+              <Link to="/cookies">{t('Cookies')}</Link>
+            </nav>
+            <span className="foot-copy">© {new Date().getFullYear()} vibesettinz</span>
           </div>
         </footer>
       )}
@@ -195,6 +226,9 @@ export default function App({ Router = BrowserRouter, overlay = null }) {
               <Route path="/" element={<Home />} />
               <Route path="/horoscope" element={<Horoscope />} />
               <Route path="/about" element={<About />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/cookies" element={<Cookies />} />
               <Route path="/sign-in" element={<SignIn />} />
               <Route path="/welcome" element={<Private><Welcome /></Private>} />
               <Route path="/today" element={<Private><NeedsProfile><Today /></NeedsProfile></Private>} />

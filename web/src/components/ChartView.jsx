@@ -3,7 +3,8 @@ import Kundli from './Kundli.jsx';
 import WesternWheel from './WesternWheel.jsx';
 import { useSystem } from '../lib/system.jsx';
 import Icon from './Icon.jsx';
-import { dms, formatDate, PLANET_GLYPHS } from '../lib/format.js';
+import { dms, formatDate, PLANET_GLYPHS, SIGNS } from '../lib/format.js';
+import { HOUSE_NAMES, HOUSE_MEANINGS, PLANET_MEANINGS, SIGN_STYLES, ASPECT_MEANINGS } from '../lib/kundli.js';
 import { useT } from '../lib/language.jsx';
 
 function Fold({ title, children, open: initial = false }) {
@@ -101,40 +102,84 @@ function VedicPanel({ chart, compact, whose }) {
   );
 }
 
-function WesternPanel({ chart }) {
+function WesternPanel({ chart, whose }) {
   const t = useT();
   const w = chart.western;
+  // The wheel, the house panel and the table are linked: choosing a house marks its planets in the
+  // table, and choosing a planet in the table opens its house.
+  const [house, setHouse] = useState(1);
+  const sign = (name) => w.planets.find((p) => p.name === name).sign;
+  const current = w.houses?.find((h) => h.house === house) ?? null;
+  const here = current ? w.planets.filter((p) => p.house === house) : [];
+  const cuspSign = current ? Math.floor((((current.cusp % 360) + 360) % 360) / 30) : 0;
   return (
     <div className="chart-stack western">
-      <div className="western-top">
-        <WesternWheel western={w} label={t('Western birth chart')} />
-        <dl className="facts">
-          <div><dt>{t('Sun sign')}</dt><dd>{t(w.planets.find((p) => p.name === 'Sun').sign)}</dd></div>
-          <div><dt>{t('Moon sign')}</dt><dd>{t(w.planets.find((p) => p.name === 'Moon').sign)}</dd></div>
-          <div><dt>{t('Ascendant')}</dt><dd>{w.ascendant ? `${t(w.ascendant.sign)} ${dms(w.ascendant.degreeInSign)}` : t('Needs a birth time')}</dd></div>
-          <div><dt>{t('Midheaven')}</dt><dd>{w.midheaven ? `${t(w.midheaven.sign)} ${dms(w.midheaven.degreeInSign)}` : t('Needs a birth time')}</dd></div>
-        </dl>
+      <dl className="facts tiles">
+        <div><dt>{t('Sun sign')}</dt><dd>{t(sign('Sun'))}</dd></div>
+        <div><dt>{t('Moon sign')}</dt><dd>{t(sign('Moon'))}</dd></div>
+        <div><dt>{t('Ascendant')}</dt><dd>{w.ascendant ? `${t(w.ascendant.sign)} ${dms(w.ascendant.degreeInSign)}` : t('Needs a birth time')}</dd></div>
+        <div><dt>{t('Midheaven')}</dt><dd>{w.midheaven ? `${t(w.midheaven.sign)} ${dms(w.midheaven.degreeInSign)}` : t('Needs a birth time')}</dd></div>
+      </dl>
+      <div className={current ? 'western-top' : 'western-top alone'}>
+        <WesternWheel western={w} label={t('Western birth chart')} selected={current ? house : null} onSelect={setHouse} />
+        {current ? (
+          <div className="house-reader">
+            <div className="house-pills" role="group" aria-label={t('Houses')}>
+              {w.houses.map((h) => (
+                <button key={h.house} type="button" aria-pressed={h.house === house} className={h.house === house ? 'on' : undefined} onClick={() => setHouse(h.house)}>{h.house}</button>
+              ))}
+            </div>
+            <div className="house-panel" aria-live="polite">
+              <div className="house-head"><h3>{t(HOUSE_NAMES[house - 1])}</h3></div>
+              <p className="house-sign">{t('This house starts in {0}: {1}.', [t(SIGNS[cuspSign]), t(SIGN_STYLES[cuspSign])])}</p>
+              <div className="note">
+                <p className="note-label">{t('What this house is about')}</p>
+                <p><strong>{t(HOUSE_MEANINGS[house - 1].about)}</strong></p>
+              </div>
+              <div className="note">
+                <p className="note-label">{whose === 'your' ? t('In your chart') : t('In this chart')}</p>
+                {here.length ? (
+                  <ul>
+                    {here.map((p) => (
+                      <li key={p.name}>
+                        <strong>{t('{0} in {1}', [t(p.name), t(p.sign)])}</strong>{p.retrograde ? <span className="retro"> {t('retrograde')}</span> : null}
+                        <span className="muted">: {t(PLANET_MEANINGS[p.name])}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p>{t('No planets sit here. That is common: the sign it starts in sets its style.')}</p>}
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
-      <div className="chart-details">
+      <div className="chart-details wide">
         <h3>{t('Planet positions')}</h3>
         <div className="table-wrap">
-          <table>
-            <thead><tr><th>{t('Planet')}</th><th>{t('Sign')}</th><th>{t('Degree')}</th><th>{t('House')}</th></tr></thead>
+          <table className="meanings">
+            <thead><tr><th>{t('Planet')}</th><th>{t('Sign')}</th><th>{t('Degree')}</th><th>{t('House')}</th><th>{t('What it shows')}</th></tr></thead>
             <tbody>
               {w.planets.map((p) => (
-                <tr key={p.name}>
-                  <th scope="row"><span className="glyph" aria-hidden="true">{PLANET_GLYPHS[p.name]}{'︎'}</span> {t(p.name)}{p.retrograde ? <span className="retro" title={t('Retrograde')}> R</span> : null}</th>
+                <tr key={p.name} className={current && p.house === house ? 'hl' : undefined}>
+                  <th scope="row">
+                    <span className="glyph" aria-hidden="true">{PLANET_GLYPHS[p.name]}{'︎'}</span>{' '}
+                    {p.house ? <button type="button" className="rowlink" onClick={() => setHouse(p.house)}>{t(p.name)}</button> : t(p.name)}
+                    {p.retrograde ? <span className="retro" title={t('Retrograde')}> R</span> : null}
+                  </th>
                   <td>{t(p.sign)}</td><td>{dms(p.degreeInSign)}</td><td>{p.house ?? '–'}</td>
+                  <td className="meaning">{t('Stands for {0}. Here it acts in a way that is {1}.', [t(PLANET_MEANINGS[p.name]), t(SIGN_STYLES[p.signIndex - 1])])}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {current ? <p className="hint">{t('Choose a planet to open its house on the wheel.')}</p> : null}
         <h3>{t('Aspects')}</h3>
+        <p className="hint">{t('An aspect is the angle between two planets. It shows how the two get along.')}</p>
         {w.aspects.length === 0 ? <p className="muted">{t('No major aspects within orb.')}</p> : (
           <ul className="aspects">
             {w.aspects.map((a) => (
-              <li key={`${a.a}-${a.b}`}><span>{t(a.a)} <em>{t(a.type)}</em> {t(a.b)}</span><span className="muted">{t('orb')}{' '}{dms(a.orb)}</span></li>
+              <li key={`${a.a}-${a.b}`}><span>{t(a.a)} <em>{t(a.type)}</em> {t(a.b)}</span><span className="aspect-meaning">{t(ASPECT_MEANINGS[a.type])}</span><span className="muted">{t('orb')}{' '}{dms(a.orb)}</span></li>
             ))}
           </ul>
         )}
@@ -158,7 +203,7 @@ export default function ChartView({ chart, compact = false, whose = null }) {
         ))}
       </div>
       {chart.notes?.map((n) => <p key={n} className="notice">{n}</p>)}
-      {system === 'vedic' ? <VedicPanel chart={chart} compact={compact} whose={whose} /> : <WesternPanel chart={chart} />}
+      {system === 'vedic' ? <VedicPanel chart={chart} compact={compact} whose={whose} /> : <WesternPanel chart={chart} whose={whose} />}
     </div>
   );
 }
