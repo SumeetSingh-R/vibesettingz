@@ -8,7 +8,7 @@ A free web app that draws a person's birth chart, explains it in plain words, an
 
 **Positioning.** Astrology is what a person gets on day one, alone: their chart, a reading for each day, and answers from their own chart. Matching is what it leads to: a 36-point kundli match with the reasons shown, for someone they already know (by link) or for people they meet here. The person makes their own choices; a parent can help only as far as the person allows. The landing page (`web/src/pages/Home.jsx`) follows this order and says plainly that the app is new.
 
-**Voice and names.** The app is written for young adults in India, in Hinglish by default: English with everyday Hindi mixed in, in Roman letters. Plain English stays in the language menu, next to Hindi and the other Indian languages.
+**Voice and names.** The app opens in English and is read in 17 languages: English, six world languages (Spanish, Portuguese, French, Russian, Japanese, Korean), Hinglish, and nine Indian languages. A person changes the language from the menu at any time, and the choice is kept with their account. Hinglish (English with everyday Hindi mixed in, in Roman letters) is one of the choices, written for young adults in India.
 
 | What it is | What the app calls it |
 |---|---|
@@ -24,7 +24,9 @@ A free web app that draws a person's birth chart, explains it in plain words, an
 
 Older sections of this file still use the earlier names (meet and match, family help, invite to match).
 
-How Hinglish works: it is a language choice with the code `hg`, marked as English underneath (`config/languages.mjs`). Its lines are written by hand in `i18n/seed/hg.mjs` and ship with the app; anything not written there reads in English, so nothing is machine-translated and nothing waits for the server. Safety, privacy, errors and settings are left in plain English on purpose. Readings and answers written by the AI model are asked for in Hinglish (`api/lib/prompts.mjs`); text the engine writes stays in English. New accounts start in Hinglish (`20261127150000_hinglish.sql`).
+How Hinglish works: it is a language choice with the code `hg`, marked as English underneath (`config/languages.mjs`). Its lines are written by hand in `i18n/seed/hg.mjs` and ship with the app; anything not written there reads in English, so nothing is machine-translated and nothing waits for the server. Safety, privacy, errors and settings are left in plain English on purpose. Readings and answers written by the AI model are asked for in Hinglish (`api/lib/prompts.mjs`); text the engine writes stays in English.
+
+World languages: `config/languages.mjs` marks Spanish, Portuguese, French, Russian, Japanese and Korean with `world: true` and a `voice` note (which variety, and how to address the reader). For these the translator and the AI readings do not assume the reader knows Jyotish words. Each has a hand-written starter set of about 130 lines in `i18n/seed/<code>.mjs` covering the header, landing page and sign-in; the live site's translator fills in the rest on first use and never overwrites the hand-written lines. English dates follow the reader's own English (US, UK, India and so on) when the browser says which. New accounts start in English (`20261130000000_world_languages.sql`). Russian, Japanese and Korean load a Noto Sans font for their script.
 
 ## Stack
 
@@ -51,7 +53,7 @@ The rule throughout: **the engine calculates, the model only explains.** The mod
 ## Third version: a consumer app
 
 - **One profile:** a new account is asked for its birth details once (`/welcome`). They are kept as the birth profile marked `is_self` and feed Today, the chart, matching and questions. `/profile` edits them, with the reading language (`profiles.language`) and sign out.
-- **New look:** lavender ground, a lilac-to-peach gradient, violet actions, Fraunces headings with Mukta text, the owl logo, and the arch as the repeated shape. Light theme only.
+- **New look:** lavender ground, a lilac-to-peach gradient, violet actions, Quicksand headings (the logo's font; Fraunces before the rebrand) with Mukta text, the owl-heart logo, and the arch as the repeated shape. Light theme only.
 - **Clickable kundli:** tap a house to read what it stands for, how its lord is placed, and whether the person's current dasha period brings it into focus (`readHouse` in `web/src/lib/kundli.js`).
 - **Time picker:** hour, minute and AM/PM in place of the browser's time field.
 - **Phones:** a bottom tab bar (Today, My charts, Ask, Matching).
@@ -135,18 +137,18 @@ How it is enforced: the database function `meet_acts_for(person, what)` answers 
 
 ## Logo files
 
-The logo package the owner supplied is in `web/public/brand/` and the app icons beside it in `web/public/`.
+The logo is the owner's approved artwork (an image, not a drawing in code), so the files are PNGs cut from it.
 
 | File | What it is | Where it is used |
 |---|---|---|
-| `brand/logo-symbol.svg` | The owl-heart emblem for light backgrounds | Header, sign-in page |
-| `brand/logo-symbol-light.svg` | The same emblem for dark backgrounds | Not used yet |
-| `brand/logo-wordmark.svg`, `logo-wordmark-light.svg` | The word "vibesettinz" on its own, dark and cream | Header |
-| `brand/logo-full.svg` | Emblem above the word | Not used yet |
-| `brand/app-icon.svg`, `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons on midnight indigo | Browser tab, Home Screen, alerts |
-| `share.png` | The picture shown when the link is shared | Link previews |
+| `web/public/brand/logo-symbol.png` | The owl-heart emblem for light backgrounds | Header, sign-in page |
+| `web/public/brand/logo-symbol-light.png` | The same emblem for dark backgrounds | Not used yet |
+| `web/public/brand/logo-wordmark.png`, `logo-wordmark-light.png` | The word "vibesettinz" on its own, indigo and cream | Header |
+| `web/public/favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons on midnight indigo | Browser tab, Home Screen, alerts |
+| `web/public/share.png` | The picture shown when the link is shared | Link previews |
+| `brand/vibesettinz-logo-dark.png` | The full logo on midnight indigo, with the image generator's two corner marks removed | Source artwork; not shipped with the site |
 
-In the supplied SVG files the word is live text in the Quicksand font, which falls back to another font wherever the logo is shown as an image. Here the word has been turned into shapes from Quicksand 600, so it looks the same everywhere. The app's own colours and fonts are unchanged.
+The SVG files in the owner's logo package are a simplified redraw of this artwork and are not used. The app's colours are unchanged; headings use Quicksand, the font of the wordmark.
 
 ## The clickable prototype
 
@@ -165,7 +167,7 @@ Output goes to `web/dist-prototype/` (`index.html` plus `assets/` and `brand/`),
 
 Everything from "ten languages" onward is saved here and in the database but not yet deployed. One deploy publishes all of it. A checklist for that day:
 
-1. In Netlify, add `ANTHROPIC_API_KEY` (readings, answers, and languages other than English and Hindi) and, for alerts, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+1. In Netlify, add `ANTHROPIC_API_KEY` (readings, answers, and every language other than English, Hinglish and Hindi; the six world languages show their first screens without it) and, for alerts, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
 2. Deploy once. Commit messages carry `[skip netlify]`, so a deploy has to be started by hand or by a commit without that tag.
 3. With two real accounts: save a meet profile, upload a photo, approve it as admin, like each other, send a message (it should arrive at once, with "typing" and "Seen"), open an invite link, invite a family helper and act as them, turn alerts on and close the tab, delete the test account.
 4. In Supabase, check Realtime is on for the project (Database, Publications: `meet_messages` and `meet_notifications` are in `supabase_realtime`).

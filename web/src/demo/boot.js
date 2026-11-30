@@ -2,6 +2,14 @@
 // stand-in backend in this page. Nothing leaves the browser.
 import { answer } from './backend.js';
 
+// A fresh sample world also forgets the language picked in an earlier version of the prototype, so it opens in English.
+try {
+  if (localStorage.getItem('astrobook.prototype.world') !== '4') {
+    for (const key of Object.keys(localStorage)) if (key === 'reading.language' || key.startsWith('ab.i18n.')) localStorage.removeItem(key);
+    localStorage.setItem('astrobook.prototype.world', '4');
+  }
+} catch { /* storage unavailable: nothing was remembered anyway */ }
+
 const real = window.fetch.bind(window);
 window.fetch = async (input, init) => (await answer(input, init)) ?? real(input, init);
 

@@ -56,7 +56,7 @@ export default function SignIn() {
   return (
     <div className="auth">
       <section className="auth-side" aria-hidden="true">
-        <img className="float" src={asset('brand/logo-symbol.svg')} alt="" />
+        <img className="float" src={asset('brand/logo-symbol.png')} alt="" />
         <p className="auth-headline">{t('Your chart and your matches, in one place')}</p>
         <ul>
           {BENEFITS.map(([icon, text]) => <li key={text}><Icon name={icon} size={20} />{t(text)}</li>)}

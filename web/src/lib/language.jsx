@@ -9,10 +9,16 @@ import Icon from '../components/Icon.jsx';
 // The language the whole app is read in: the interface, the readings and the answers.
 // English text is the key. `t('Save')` gives the same words in the chosen language, or English
 // while a translation is still on its way.
-// Hinglish, the voice the app opens in, ships with the app: its lines are in i18n/seed/hg.mjs and
+// The app opens in English. Hinglish ships with the app: its lines are in i18n/seed/hg.mjs and
 // anything not written there reads in English, so it never waits for the server.
 const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : text);
 const BUNDLED = { hg: hinglish };
+/** Dates and numbers: a language's own locale; for English, the reader's own English (US, UK, India…) when the browser says. */
+function localeFor(language) {
+  const { locale } = languageInfo(language);
+  const own = typeof navigator !== 'undefined' ? navigator.language : '';
+  return language === 'en' && /^en\b/i.test(own ?? '') ? own : locale;
+}
 /** True when a language's words have to be fetched: not English, and not shipped with the app. */
 const needsServer = (language) => !isEnglishBased(language);
 const LanguageContext = createContext({ language: 'en', setLanguage: () => {}, t: fill, ready: true });
@@ -38,7 +44,7 @@ function storedDict(language) {
 function useScriptFont(language) {
   useEffect(() => {
     const { font } = languageInfo(language);
-    document.documentElement.lang = isEnglishBased(language) ? languageInfo(language).locale : language;
+    document.documentElement.lang = isEnglishBased(language) ? localeFor(language) : language;
     document.documentElement.style.setProperty('--font-script', font ? `'${font}'` : "'Mukta'");
     if (!font) return;
     const id = `font-${font.replace(/\s+/g, '-')}`;
@@ -56,7 +62,7 @@ export function LanguageProvider({ userId, children }) {
   const [dict, setDict] = useState(() => (needsServer(language) ? storedDict(language) : null));
   const tries = useRef(0);
   useScriptFont(language);
-  setLocale(languageInfo(language).locale);
+  setLocale(localeFor(language));
 
   // Signed in, the choice lives with the account so it is the same on every device.
   useEffect(() => {

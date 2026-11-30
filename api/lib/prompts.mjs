@@ -7,7 +7,8 @@ import { languageInfo } from '../../config/languages.mjs';
 function languageRule(code) {
   if (code === 'en') return 'Write in English.';
   if (code === 'hg') return 'Write in Hinglish: the easy mix of English and Hindi, in Roman letters, that young people in Indian cities use when they text a friend (for example "Aaj ka din thoda slow hai, par evening tak mood better ho jayega"). Keep it natural and warm, not forced: English for common words like work, money, family and plan; Hindi for the connecting words and feeling. No Devanagari. Keep graha and rashi names as they are usually said (Shani, Guru, Shukra, Mesha, Tula). Write month names in English and years as digits.';
-  const { name, script } = languageInfo(code);
+  const { name, script, world, voice } = languageInfo(code);
+  if (world) return `Write in ${name}, in ${script} script, in simple everyday ${name} that anyone can follow. ${voice ?? ''} Use the common ${name} names for the planets and zodiac signs. Keep Jyotish words that have no everyday ${name} word (lagna, dasha, nakshatra, and the Sanskrit names of rashis) as they are, and say in a few words what each means the first time. Write month names in ${name} and keep years as digits.`;
   const example = code === 'hi' ? ' (शुक्र, गुरु, शनि, मेष, तुला and so on)' : '';
   return `Write in ${name}, in ${script} script, in simple everyday ${name} that anyone can follow, the way young people speak it today, not bookish. Use the common ${name} names for grahas and rashis${example}. Write month names in ${name} and keep years as digits, so dates stay easy to read.`;
 }

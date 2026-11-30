@@ -89,7 +89,7 @@ export default function DemoBar() {
           ))}
           <section>
             <h2>About this prototype</h2>
-            <p>This is the real app running on made-up people. Likes, chats, family help, photo review and settings all work and are remembered in this browser. Readings, answers and the sample chart are fixed samples; the live app works them out for each person. Languages other than Hinglish, English and Hindi, and alerts, need the live site.</p>
+            <p>This is the real app running on made-up people. Likes, chats, family help, photo review and settings all work and are remembered in this browser. Readings, answers and the sample chart are fixed samples; the live app works them out for each person. English, Hinglish and Hindi are complete here. Spanish, Portuguese, French, Russian, Japanese and Korean show the header, landing page and sign-in in that language; the live site translates the rest. Alerts need the live site.</p>
             <button type="button" className="proto-reset" disabled={busy} onClick={startOver}>Start over with fresh sample data</button>
           </section>
         </div>

@@ -109,8 +109,8 @@ function Shell({ children, overlay = null }) {
       {overlay}
       <header className="top">
         <Link to={session ? '/today' : '/'} className="brand" aria-label={t('vibesettinz, home')}>
-          <img className="owl" src={asset('brand/logo-symbol.svg')} alt="" />
-          <img className="wordmark" src={asset('brand/logo-wordmark.svg')} alt="vibesettinz" />
+          <img className="owl" src={asset('brand/logo-symbol.png')} alt="" />
+          <img className="wordmark" src={asset('brand/logo-wordmark.png')} alt="vibesettinz" />
         </Link>
         {session ? (
           <nav className="main-nav" aria-label={t('Main')}>

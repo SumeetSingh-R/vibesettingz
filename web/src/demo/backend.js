@@ -9,7 +9,8 @@ import { keysFromChart } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, PLACES, REPLIES } from './data.js';
 
-const STORE = 'astrobook.prototype.v3';
+const STORE = 'astrobook.prototype.v4';
+const SEEDS = import.meta.glob('../../../i18n/seed/*.mjs');
 const ASK_LIMIT = 10;
 const now = () => new Date().toISOString();
 const id = () => (crypto.randomUUID ? crypto.randomUUID() : `x${Math.random().toString(36).slice(2)}${Date.now()}`);
@@ -50,7 +51,7 @@ function uidOf(headers) {
 function userByEmail(email) {
   const clean = String(email ?? '').trim().toLowerCase() || 'guest@example.com';
   let user = db.users.find((u) => u.email === clean);
-  if (!user) { user = { id: id(), email: clean, created_at: now() }; db.users.push(user); db.profiles.push({ id: user.id, language: 'hg' }); save(); }
+  if (!user) { user = { id: id(), email: clean, created_at: now() }; db.users.push(user); db.profiles.push({ id: user.id, language: 'en' }); save(); }
   return user;
 }
 
@@ -410,8 +411,10 @@ async function api(path, method, url, headers, body) {
     return { places: PLACES.filter(([name]) => q && name.toLowerCase().includes(q)).map(([name, state, latitude, longitude]) => ({ name, state, country: 'IN', countryName: 'India', label: `${name}, ${state}, India`, latitude, longitude, timezone: 'Asia/Kolkata', population: 0 })) };
   }
   if (path === '/api/i18n') {
-    if (url.searchParams.get('lang') === 'hi') return { lang: 'hi', complete: true, strings: (await import('../../../i18n/seed/hi.mjs')).default };
-    return { lang: url.searchParams.get('lang'), complete: true, strings: {} }; // other languages are translated by the live site
+    // Hindi is complete. The world languages have their first screens written by hand; the live site translates the rest.
+    const lang = url.searchParams.get('lang');
+    const seed = SEEDS[`../../../i18n/seed/${lang}.mjs`];
+    return { lang, complete: true, strings: seed && lang !== 'hg' ? (await seed()).default : {} };
   }
   if (path === '/api/push') return method === 'GET' ? { configured: false, publicKey: null } : { configured: false, sent: 0 };
   needUser();

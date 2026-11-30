@@ -12,7 +12,8 @@ const placeholders = (s) => (s.match(/\{[A-Za-z0-9_]+\}/g) ?? []).sort().join(',
 const translatable = (s) => typeof s === 'string' && /\p{L}/u.test(s);
 
 function systemPrompt(lang) {
-  const { name, native, script } = languageInfo(lang);
+  const { name, native, script, world, voice } = languageInfo(lang);
+  if (world) return worldPrompt({ name, native, script, voice });
   return `You translate text for vibesettinz, a Vedic astrology (Jyotish) app for young Indian users, from English into ${name} (${native}).
 
 You receive a JSON array of English strings. Reply with only a JSON array of strings: one translation per input string, in the same order, with the same number of items. No notes, no code fences.
@@ -23,6 +24,22 @@ Rules
 - Keep these exactly as they are: "vibesettinz", "Google", "Claude", "AI", "Swiss Ephemeris", "GeoNames", email addresses and web addresses.
 - Keep every placeholder in curly braces, such as {name} or {0}, exactly as written, placed where the ${name} sentence needs it.
 - Use the usual ${name} names for the rashis, grahas and nakshatras, and the usual Jyotish words (kundli, lagna, dasha, guna, Manglik).
+- Keep the meaning and the length close to the original. Keep a trailing colon or ellipsis. Never use an em dash.
+- Astrology is described as tendencies, never as certain outcomes. Do not make a sentence sound more certain or more frightening than the English.`;
+}
+
+/** For languages read mostly outside India: readers are not assumed to know Jyotish words. */
+function worldPrompt({ name, native, script, voice }) {
+  return `You translate text for vibesettinz, an astrology and matching app (Vedic and Western astrology) for young adults, from English into ${name} (${native}).
+
+You receive a JSON array of English strings. Reply with only a JSON array of strings: one translation per input string, in the same order, with the same number of items. No notes, no code fences.
+
+Rules
+- Natural, warm, everyday ${name}, the way a well-made consumer app reads. ${voice ?? ''}
+- Write in ${script} script.
+- Keep these exactly as they are: "vibesettinz", "Vibe match", "Vibe check", "Family mode", "Kundli match", "Google", "Claude", "AI", "Swiss Ephemeris", "GeoNames", email addresses and web addresses.
+- Keep every placeholder in curly braces, such as {name} or {0}, exactly as written, placed where the ${name} sentence needs it.
+- Use the usual ${name} names for the planets and the twelve zodiac signs. Jyotish words with no everyday ${name} word (kundli, lagna, dasha, nakshatra, guna, Manglik, and the Sanskrit names of rashis and nakshatras) stay as they are, written the way ${name} readers would write them. Do not replace them with Western terms that mean something else.
 - Keep the meaning and the length close to the original. Keep a trailing colon or ellipsis. Never use an em dash.
 - Astrology is described as tendencies, never as certain outcomes. Do not make a sentence sound more certain or more frightening than the English.`;
 }

@@ -27,7 +27,7 @@ export function seed() {
       ...PERSONAS.map((p) => ({ id: p.id, email: p.email, created_at: ago(20) })),
       ...['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].map((id) => ({ id, email: `${id}@example.com`, created_at: ago(6) })),
     ],
-    profiles: [...PERSONAS.map((p) => ({ id: p.id, language: 'hg' }))],
+    profiles: [...PERSONAS.map((p) => ({ id: p.id, language: 'en' }))],
     birth_profiles: [
       { id: SELF_ID, user_id: 'u', name: 'Asha', relation: null, birth_date: '1994-03-12', birth_time: '08:20:00', time_unknown: false, place_name: 'Jaipur, Rajasthan, India', latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata', is_self: true, created_at: ago(20) },
       { id: BROTHER_ID, user_id: 'u', name: 'Rohan', relation: 'Friend', birth_date: '1992-07-05', birth_time: null, time_unknown: true, place_name: 'Surat, Gujarat, India', latitude: 21.17, longitude: 72.83, timezone: 'Asia/Kolkata', is_self: false, created_at: ago(18) },
