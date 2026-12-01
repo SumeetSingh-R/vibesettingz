@@ -94,9 +94,11 @@ export default function AskChart({ profileId, title, panel = true }) {
   }
 
   const used = remaining !== null && remaining <= 0;
+  // On its own page this is the page's main heading; inside a chart page it is a section of it.
+  const Heading = panel ? 'h2' : 'h1';
   return (
     <section className={panel ? 'ask panel' : 'ask'} aria-labelledby={`${inputId}-title`}>
-      <h2 id={`${inputId}-title`} lang={language}>{title ?? t('Ask about this chart')}</h2>
+      <Heading id={`${inputId}-title`} lang={language}>{title ?? t('Ask about this chart')}</Heading>
       <p className="muted" lang={language}>{t('Ask in your own words. The answer is written from this chart, not from a sign.')}</p>
 
       {messages === null ? <ThreadSkeleton label={t('Loading the conversation…')} /> : null}
