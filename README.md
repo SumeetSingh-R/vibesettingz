@@ -1,6 +1,6 @@
 # vibesettinz
 
-Formerly Astro Book. The name and logo changed in November 2026; nothing else did. The GitHub repository, the Netlify site and the Supabase project keep the name `astro-book-app`, and internal identifiers such as browser storage keys still start with `astrobook`.
+Formerly Astro Book. The name and logo changed in November 2026; nothing else did. The GitHub repository is now `SumeetSingh-R/vibesettingz` (the old address, `astro-book-app`, redirects to it). The Netlify site and the Supabase project keep the name `astro-book-app`, which nobody using the app sees, and internal identifiers such as browser storage keys still start with `astrobook`.
 
 Read your kundli. Meet people who fit it.
 

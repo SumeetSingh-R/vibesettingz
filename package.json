@@ -1,5 +1,5 @@
 {
-  "name": "astro-book-app",
+  "name": "vibesettinz",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -36,6 +36,6 @@
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SumeetSingh-R/astro-book-app.git"
+    "url": "https://github.com/SumeetSingh-R/vibesettingz.git"
   }
 }
