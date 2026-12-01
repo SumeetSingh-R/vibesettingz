@@ -2,7 +2,7 @@
 // `deps` lets tests swap the database and the place dataset.
 import {
   computeChart, matchVedic, matchWestern, dailyHoroscope, dailyHoroscopesAll, ENGINE_VERSION,
-  chartFacts, factsToText, detectTopic, topicWindows, windowsToText, personalDay, dayToText,
+  chartFacts, factsToText, detectTopic, topicWindows, windowsToText, personalDay, dayToText, personalDayWestern, westernDayToText, westernFactsToText,
 } from '../../engine/src/index.mjs';
 import { ruleChartReading } from '../../engine/src/readingText.mjs';
 import { ApiError, json, errorResponse, requireMethod, bearerToken, readJson, requireUuid } from './http.mjs';
@@ -279,8 +279,9 @@ export async function handleReading(req, deps) {
   } catch (e) { return errorResponse(e); }
 }
 
-// POST /api/today  { birthProfileId, language, date?, timezone? }
-// Today read against one person's own chart.
+// POST /api/today  { birthProfileId, language, date?, timezone?, system? }
+// Today read against one person's own chart, in the Vedic way (the default) or the Western way.
+// The two are separate readings: each has its own facts, its own prompt and its own stored text.
 export async function handleToday(req, deps) {
   try {
     requireMethod(req, 'POST');
@@ -288,6 +289,8 @@ export async function handleToday(req, deps) {
     const body = await readJson(req);
     const id = requireUuid(body.birthProfileId, 'birthProfileId');
     const language = languageOf(body.language);
+    if (body.system !== undefined && body.system !== 'vedic' && body.system !== 'western') throw new ApiError(400, 'invalid_input', "system must be 'vedic' or 'western'.");
+    const western = body.system === 'western';
 
     const nowMs = deps.now?.() ?? Date.now();
     const today = new Date(nowMs + 5.5 * 3600000).toISOString().slice(0, 10); // India date
@@ -301,23 +304,25 @@ export async function handleToday(req, deps) {
       try { new Intl.DateTimeFormat('en', { timeZone: body.timezone }); timezone = body.timezone; } catch { /* keep the default */ }
     }
 
-    const key = { birthProfileId: id, kind: 'daily', language, forDate: date, engineVersion: ENGINE_VERSION };
+    const kind = western ? 'daily_western' : 'daily';
+    const key = { birthProfileId: id, kind, language, forDate: date, engineVersion: ENGINE_VERSION };
     const [, { profile, chart }, stored] = await Promise.all([db.getUserId(), chartFor(db, id, 'Birth profile'), db.getReading(key)]);
-    const { ruleReading, ...day } = await personalDay(chart, date, { timezone });
+    const { ruleReading, ...day } = western ? await personalDayWestern(chart, date, { timezone }) : await personalDay(chart, date, { timezone });
     // The model is always given the day in English; the person sees it in their own language.
-    const dayText = dayToText(day);
+    const dayText = western ? westernDayToText(day) : dayToText(day);
     const translator = isEnglishBased(language) ? null : await translatorOf(deps);
-    const shownDay = translator ? structuredClone(day) : day;
-    if (translator) await translator.localize(language, shownDay, ['topics', 'title', 'focus', 'meaning', 'note', 'phase'], { budgetMs: 6000 });
+    // The Western day is sent as plain facts (signs, houses, a phase); the app puts them into words itself.
+    const shownDay = translator && !western ? structuredClone(day) : day;
+    if (translator && !western) await translator.localize(language, shownDay, ['topics', 'title', 'focus', 'meaning', 'note', 'phase'], { budgetMs: 6000 });
     const head = { date, profile: { id: profile.id, name: profile.name }, day: shownDay };
 
     if (stored) return json({ ...head, reading: { ...stored.content, source: 'ai', language } });
 
-    const prompt = dailyReadingPrompt({ language, factsText: factsToText(chartFacts(chart, nowMs)), dayText });
+    const prompt = dailyReadingPrompt({ language, factsText: western ? westernFactsToText(chart) : factsToText(chartFacts(chart, nowMs)), dayText, system: western ? 'western' : 'vedic' });
     const written = await writeReading(db, deps.ai, prompt, parseDailyReading);
     if (written) {
       const content = { ...written.parsed, title: written.parsed.title ?? ruleReading.title };
-      await db.saveReading({ birth_profile_id: id, kind: 'daily', language, for_date: date, engine_version: ENGINE_VERSION, model: written.model, content });
+      await db.saveReading({ birth_profile_id: id, kind, language, for_date: date, engine_version: ENGINE_VERSION, model: written.model, content });
       return json({ ...head, reading: { ...content, source: 'ai', language } });
     }
     const done = translator ? await translator.localize(language, ruleReading, ['title', 'text', 'goodFor', 'takeCare'], { budgetMs: 8000 }) : false;

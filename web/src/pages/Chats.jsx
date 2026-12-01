@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { useRemembered, forget } from '../lib/cache.js';
 import { useAccount } from '../lib/account.jsx';
 import { useT, msg } from '../lib/language.jsx';
-import { RASHIS, formatDate } from '../lib/format.js';
+import { RASHIS, formatDate, currentLocale } from '../lib/format.js';
 import { useDiscover, saveOwnKeys, forgetDiscover } from '../lib/meetData.js';
 import { FIRST_MESSAGES, limitText, waitingForReply } from '../lib/meet.js';
 import { useInbox } from '../lib/inbox.jsx';
@@ -29,9 +29,19 @@ function useMatches() {
   return { userId, selfId: self?.id ?? null, acting, base, hasProfile: Boolean(meet.data?.profile), matches: ready ? (people ?? []).filter((p) => p.liked_me && p.my_kind === 'like') : null };
 }
 
-/** Matches and conversations, newest first. */
+/** When a message was sent, as briefly as a list row needs: the time today, otherwise the day. */
+function shortTime(iso) {
+  const when = new Date(iso);
+  return when.toDateString() === new Date().toDateString() ? when.toLocaleTimeString(currentLocale(), { hour: 'numeric', minute: '2-digit' }) : when.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' });
+}
+
+/**
+ * Chats: everyone the person has matched with on the left, newest first, and the open conversation on
+ * the right. On a phone the two take turns: the list first, then the conversation with a way back.
+ */
 export default function Chats() {
   const t = useT();
+  const { id } = useParams();
   const { userId, acting, base, hasProfile, matches } = useMatches();
   const inbox = useRemembered(`inbox:${userId}`, async () => {
     const { data, error } = await supabase.from('meet_messages').select('id, sender, recipient, body, created_at, read_at')
@@ -41,7 +51,7 @@ export default function Chats() {
   }, { maxAge: 0 });
   const { listen, online } = useInbox();
   const reload = inbox.refresh;
-  useEffect(() => listen((event) => { if (event.type !== 'read') reload(); }), [listen, reload]);
+  useEffect(() => listen(() => reload()), [listen, reload]);
 
   if (acting && !acting.can_chat) return <div className="sheet"><h1>{t('Chats')}</h1><p className="muted">{t('{0} has not let family read or reply to chats. Only they can change that.', [acting.name])}</p><Link className="btn" to={`${base}/discover`}>{t('Go to Vibe match')}</Link></div>;
   if (!matches) return <ListSkeleton label={t('Loading…')} />;
@@ -51,29 +61,48 @@ export default function Chats() {
     const mine = (inbox.data ?? []).filter((m) => m.sender === p.user_id || m.recipient === p.user_id);
     return { p, last: mine[0] ?? null, unread: mine.filter((m) => m.sender === p.user_id && !m.read_at).length };
   }).sort((a, b) => String(b.last?.created_at ?? '').localeCompare(String(a.last?.created_at ?? '')));
+  // The page has one main heading: the open conversation's when there is one, otherwise this list's.
+  const Heading = id ? 'h2' : 'h1';
+  const solo = rows.length === 0 && !id;
   return (
-    <>
-      <div><h1>{t('Chats')}</h1><p className="muted">{acting ? t('People {0} matched with.', [acting.name]) : t('People you liked who liked you back.')}</p></div>
-      {inbox.error ? <p className="error" role="alert">{t(inbox.error)}</p> : null}
-      {rows.length === 0 ? (
-        <div className="empty card"><p>{acting ? t('No matches yet.') : t('No matches yet. Like someone in Vibe match; when they like you back, they appear here.')}</p><Link className="btn" to={`${base}/discover`}>{t('Go to Vibe match')}</Link></div>
-      ) : (
-        <ul className="meet-list">
-          {rows.map(({ p, last, unread }) => (
-            <li key={p.user_id}>
-              <Link className="card meet-person chat-row" to={`${base}/chats/${p.user_id}`}>
-                <span className="face-wrap"><Face person={p} />{!acting && online.has(p.user_id) ? <span className="online-dot" role="img" aria-label={t('Online')} /> : null}</span>
-                <span className="chat-row-text"><strong>{p.display_name}, {p.age}</strong>
-                  <span className="hint">{last ? `${last.sender === p.user_id ? '' : `${t('You')}: `}${last.body}` : t('You matched. Say hello.')}</span></span>
-                {unread ? <span className="tag focus" aria-label={t('{0} new messages', [unread])}>{unread}</span> : <span className="tag">{t('Vibe score {0}/{1}', [p.match.total, p.match.max])}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {acting ? null : <Link className="card cta" to="/invite"><span className="cta-text"><Icon name="match" size={26} /><span><strong>{t('Vibe check with someone you know')}</strong><span>{t('Send a link and compare your charts')}</span></span></span><Icon name="go" size={20} /></Link>}
-      <p className="private"><Icon name="lock" size={18} />{t('You can only chat after you have both liked each other. You can block or report from any chat.')}</p>
-    </>
+    <div className={`chat-layout${id ? ' open' : ''}${solo ? ' solo' : ''}`}>
+      <aside className="chat-side" aria-label={t('Conversations')}>
+        <div className="chat-side-head"><Heading>{t('Chats')}</Heading><p className="muted">{acting ? t('People {0} matched with.', [acting.name]) : t('People you liked who liked you back.')}</p></div>
+        {inbox.error ? <p className="error" role="alert">{t(inbox.error)}</p> : null}
+        {rows.length === 0 ? (
+          <div className="empty"><p>{acting ? t('No matches yet.') : t('No matches yet. Like someone in Vibe match; when they like you back, they appear here.')}</p><Link className="btn" to={`${base}/discover`}>{t('Go to Vibe match')}</Link></div>
+        ) : (
+          <ul className="chat-people">
+            {rows.map(({ p, last, unread }) => (
+              <li key={p.user_id}>
+                <Link className={p.user_id === id ? 'chat-person on' : 'chat-person'} aria-current={p.user_id === id ? 'page' : undefined} to={`${base}/chats/${p.user_id}`}>
+                  <span className="face-wrap"><Face person={p} />{!acting && online.has(p.user_id) ? <span className="online-dot" role="img" aria-label={t('Online')} /> : null}</span>
+                  <span className="chat-row-text"><strong>{p.display_name}, {p.age}</strong>
+                    <span className="hint">{last ? `${last.sender === p.user_id ? '' : `${t('You')}: `}${last.body}` : t('You matched. Say hello.')}</span></span>
+                  <span className="chat-row-meta">
+                    {last ? <span className="hint">{shortTime(last.created_at)}</span> : null}
+                    {unread ? <span className="tag focus" aria-label={t('{0} new messages', [unread])}>{unread}</span> : null}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="chat-side-foot">
+          {acting ? null : <Link className="chat-invite" to="/invite"><Icon name="match" size={22} /><span><strong>{t('Vibe check with someone you know')}</strong><span className="hint">{t('Send a link and compare your charts')}</span></span><Icon name="go" size={18} /></Link>}
+          <p className="private"><Icon name="lock" size={18} />{t('You can only chat after you have both liked each other. You can block or report from any chat.')}</p>
+        </div>
+      </aside>
+      <div className="chat-main">
+        {id ? <Chat key={id} onChange={reload} /> : (
+          <div className="sheet chat-blank">
+            <span className="arch-badge" aria-hidden="true"><Icon name="chat" size={26} /></span>
+            <h2>{t('Choose a conversation')}</h2>
+            <p className="muted">{t('Pick someone from the list to read and reply.')}</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -109,8 +138,8 @@ export function Report({ person, userId, onDone, onCancel }) {
   );
 }
 
-/** One conversation with a match. */
-export function Chat() {
+/** One conversation with a match. `onChange` tells the list beside it that messages were sent or read. */
+export function Chat({ onChange }) {
   const t = useT();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -188,7 +217,9 @@ export function Chat() {
   }, [person, refresh, live, acting]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }); }, [count]);
   const refreshInbox = inbox.refresh;
-  useEffect(() => { if (unread && !acting) supabase.rpc('meet_mark_read', { p_other: id }).then(() => { forget(`inbox:${userId}`); refreshInbox(true); }); }, [unread, acting, id, userId, refreshInbox]);
+  const changed = useRef(onChange);
+  changed.current = onChange;
+  useEffect(() => { if (unread && !acting) supabase.rpc('meet_mark_read', { p_other: id }).then(() => { forget(`inbox:${userId}`); refreshInbox(true); changed.current?.(); }); }, [unread, acting, id, userId, refreshInbox]);
 
   if (acting && !acting.can_chat) return <div className="sheet"><h1>{t('Chats')}</h1><p className="muted">{t('{0} has not let family read or reply to chats. Only they can change that.', [acting.name])}</p><Link className="btn" to={`${base}/discover`}>{t('Go to Vibe match')}</Link></div>;
   if (!matches) return <ListSkeleton label={t('Loading…')} />;
@@ -211,6 +242,7 @@ export function Chat() {
     }
     thread.set((list) => list.map((m) => (m.id === pending.id ? data : m)));
     forget(`inbox:${userId}`);
+    changed.current?.();
     sendPush('message', id);
   }
   const waiting = waitingForReply(thread.data, userId);

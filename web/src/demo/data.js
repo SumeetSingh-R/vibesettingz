@@ -68,11 +68,16 @@ export function seed() {
       { liker: 'u', liked: 'p1', kind: 'like', created_at: ago(2), acted_by: null }, { liker: 'p1', liked: 'u', kind: 'like', created_at: ago(2, 3), acted_by: null },
       { liker: 'p4', liked: 'u', kind: 'like', created_at: ago(1), acted_by: null }, { liker: 'p8', liked: 'u', kind: 'like', created_at: ago(1), acted_by: null },
       { liker: 'u', liked: 'p7', kind: 'pass', created_at: ago(3), acted_by: 'h1' },
+      // Two more matches, so Chats shows a list: one mid-conversation, one not yet started.
+      { liker: 'u', liked: 'p9', kind: 'like', created_at: ago(3), acted_by: null }, { liker: 'p9', liked: 'u', kind: 'like', created_at: ago(3, 2), acted_by: null },
+      { liker: 'u', liked: 'p10', kind: 'like', created_at: ago(1), acted_by: null }, { liker: 'p10', liked: 'u', kind: 'like', created_at: ago(1, 2), acted_by: null },
     ],
     meet_messages: [
       { id: 'm1', sender: 'p1', recipient: 'u', body: 'Hi Asha! Your profile made me smile.', created_at: ago(1, 5), read_at: ago(1, 4), sent_by: null },
       { id: 'm2', sender: 'u', recipient: 'p1', body: 'Ha, thank you. What did you cook this week?', created_at: ago(1, 4), read_at: ago(1, 3), sent_by: null },
       { id: 'm3', sender: 'p1', recipient: 'u', body: 'Undhiyu, obviously. Sunday ko aa jao, taste test ho jayega.', created_at: ago(0, 2), read_at: null, sent_by: null },
+      { id: 'm4', sender: 'u', recipient: 'p9', body: 'A baker who plans the hike? Tell me about the bread first.', created_at: ago(2, 6), read_at: ago(2, 5), sent_by: null },
+      { id: 'm5', sender: 'p9', recipient: 'u', body: 'Rye sourdough, three days of patience. Worth it. Do you like walking in the rain?', created_at: ago(2, 4), read_at: ago(2, 3), sent_by: null },
     ],
     meet_blocks: [],
     meet_reports: [{ id: 'r1', reporter: 'p5', reported: 'p2', reason: 'money', details: 'Asked me to lend him money on the second day.', status: 'open', created_at: ago(1) }],

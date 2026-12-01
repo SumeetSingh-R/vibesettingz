@@ -22,7 +22,7 @@ import Welcome from './pages/Welcome.jsx';
 import Profile from './pages/Profile.jsx';
 import Me from './pages/Me.jsx';
 import Discover from './pages/Discover.jsx';
-import Chats, { Chat } from './pages/Chats.jsx';
+import Chats from './pages/Chats.jsx';
 import Person from './pages/Person.jsx';
 import Invite, { InviteLink } from './pages/Invite.jsx';
 import Notifications from './pages/Notifications.jsx';
@@ -166,7 +166,8 @@ function Shell({ children, overlay = null }) {
           )}
         </div>
       </header>
-      <main className="page" key={location.pathname}>
+      {/* A new page starts fresh, but moving between conversations keeps the Chats page (and its list) in place. */}
+      <main className="page" key={location.pathname.replace(/(\/chats)\/.*$/, '$1')}>
         {!session && new URLSearchParams(location.search).get('deleted') === '1' ? <p className="notice" role="status">{t('Your account and everything in it has been deleted.')}</p> : null}
         {authError && !session ? <p className="error" role="alert">{t('Sign-in did not complete: {0}. Try again from the sign-in page.', [authError])}</p> : null}
         {children}
@@ -241,12 +242,10 @@ export default function App({ Router = BrowserRouter, overlay = null }) {
               <Route path="/f/:code" element={<Private><FamilyLink /></Private>} />
               <Route path="/family/:person/discover" element={<Private><Acting><Discover /></Acting></Private>} />
               <Route path="/family/:person/people/:id" element={<Private><Acting><Person /></Acting></Private>} />
-              <Route path="/family/:person/chats" element={<Private><Acting><Chats /></Acting></Private>} />
-              <Route path="/family/:person/chats/:id" element={<Private><Acting><Chat /></Acting></Private>} />
+              <Route path="/family/:person/chats/:id?" element={<Private><Acting><Chats /></Acting></Private>} />
               <Route path="/notifications" element={<Private><Notifications /></Private>} />
               <Route path="/people/:id" element={<Private><NeedsProfile><Person /></NeedsProfile></Private>} />
-              <Route path="/chats" element={<Private><NeedsProfile><Chats /></NeedsProfile></Private>} />
-              <Route path="/chats/:id" element={<Private><NeedsProfile><Chat /></NeedsProfile></Private>} />
+              <Route path="/chats/:id?" element={<Private><NeedsProfile><Chats /></NeedsProfile></Private>} />
               <Route path="/matches" element={<Navigate to="/chats" replace />} />
               <Route path="/admin" element={<Private><Admin /></Private>} />
               <Route path="/admin/photos" element={<Private><AdminPhotos /></Private>} />

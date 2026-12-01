@@ -353,3 +353,46 @@ test('ask prompt: turns always alternate and start with the person', () => {
   assert.match(p.system, /Never predict death, lifespan, accidents, the sex of an unborn child/);
   assert.match(p.system, /Never give a day or a date/);
 });
+
+// ---------- /api/today, the Western way ----------
+const VEDIC_WORDS = /rashi|nakshatra|dasha|lagna|tara|sade sati|rahu|ketu|jyotish|graha|vrishabha|mesha|kundli/i;
+
+test('today, Western: the day is read from the tropical chart with no Vedic vocabulary anywhere', async () => {
+  const { createDb } = fakeDb();
+  const deps = { createDb, ai: fakeAi('', { configured: false }), now };
+  const body = await (await handleToday(post('/api/today', { birthProfileId: ID_A, date: '2026-11-26', system: 'western', timezone: 'Europe/Lisbon' }), deps)).json();
+  assert.equal(body.day.system, 'western');
+  assert.equal(body.day.moon.basis, 'houses');
+  assert.ok(body.day.moon.house >= 1 && body.day.moon.house <= 12);
+  assert.ok(['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'].includes(body.day.moon.sign));
+  assert.ok(body.day.moonPhase.key);
+  for (const gone of ['tara', 'dasha', 'rahu']) assert.equal(body.day[gone], undefined, `${gone} is not part of a Western day`);
+  assert.equal(body.reading.source, 'rules');
+  assert.doesNotMatch(JSON.stringify(body), VEDIC_WORDS);
+  // Without a birth time the houses are counted from the Sun sign.
+  const noTime = await (await handleToday(post('/api/today', { birthProfileId: ID_B, date: '2026-11-26', system: 'western' }), deps)).json();
+  assert.equal(noTime.day.moon.basis, 'sun');
+  assert.equal((await handleToday(post('/api/today', { birthProfileId: ID_A, system: 'chinese' }), deps)).status, 400);
+});
+
+test('today, Western: its own prompt and its own stored reading, beside the Vedic one', async () => {
+  const { state, createDb } = fakeDb();
+  const ai = fakeAi('[title]\nA day for steady work\n\n[reading]\nThe Moon passes through your house of daily routines.\n\n[good_for]\nTidying up\n\n[take_care]\nSharp words');
+  const deps = { createDb, ai, now };
+  const west = await (await handleToday(post('/api/today', { birthProfileId: ID_A, system: 'western' }), deps)).json();
+  assert.equal(west.reading.source, 'ai');
+  assert.match(ai.calls[0].system, /Western astrology only/);
+  assert.doesNotMatch(ai.calls[0].system, /Jyotish/);
+  assert.match(ai.calls[0].messages[0].content, /Western birth chart, tropical zodiac\./);
+  assert.match(ai.calls[0].messages[0].content, /Moon phase: /);
+  assert.doesNotMatch(ai.calls[0].messages[0].content, /nakshatra|dasha|lagna|Tara bala/i);
+  // The Vedic reading for the same day is a different text, written and stored separately.
+  await handleToday(post('/api/today', { birthProfileId: ID_A }), deps);
+  assert.equal(ai.calls.length, 2);
+  assert.match(ai.calls[1].system, /Jyotish/);
+  assert.deepEqual(state.readings.map((r) => r.kind).sort(), ['daily', 'daily_western']);
+  // Asking again for either does not call the model again.
+  await handleToday(post('/api/today', { birthProfileId: ID_A, system: 'western' }), deps);
+  await handleToday(post('/api/today', { birthProfileId: ID_A, system: 'vedic' }), deps);
+  assert.equal(ai.calls.length, 2);
+});

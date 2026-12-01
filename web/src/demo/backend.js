@@ -9,7 +9,7 @@ import { keysFromChart } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, REPLIES, REPLIES_EN } from './data.js';
 
-const STORE = 'astrobook.prototype.v6';
+const STORE = 'astrobook.prototype.v7';
 const SEEDS = import.meta.glob('../../../i18n/seed/*.mjs');
 const ASK_LIMIT = 10;
 const now = () => new Date().toISOString();
@@ -424,6 +424,7 @@ async function api(path, method, url, headers, body) {
   if (path === '/api/reading') { const lang = body.language === 'hi' ? 'hi' : 'en'; const data = fixtures[`reading_${lang}`]; return { ...data, reading: { ...data.reading, language: body.language ?? 'en' } }; }
   if (path === '/api/today') {
     const p = profileName(body.birthProfileId) ?? { id: SELF_ID, name: 'Asha' };
+    if (body.system === 'western' && generated.todayWestern) return { date: generated.builtOn, profile: { id: p.id, name: p.name }, day: generated.todayWestern.day, reading: { ...generated.todayWestern.reading, language: 'en' } };
     const base = fixtures.today_en;
     const reading = body.language === 'hg' ? { ...base.reading, ...TODAY_HG, language: 'hg' } : { ...base.reading, language: body.language ?? 'en' };
     return { ...base, date: generated.builtOn, profile: { id: p.id, name: p.name }, reading };

@@ -184,3 +184,39 @@ test('personal day without a birth time takes its theme from the Moon', async ()
   assert.equal(d.theme.house, d.moon.houseFromMoon);
   assert.match(dayToText(d), /Birth time unknown/);
 });
+
+test('Western personal day: houses, Moon phase and the day\'s closest angle', async () => {
+  const { computeChart, personalDayWestern, westernDayToText, westernFactsToText, houseOf, moonPhase, aspectNature, MOON_PHASES } = await import('../src/index.mjs');
+  // The eight phases, by how far the Moon is ahead of the Sun.
+  assert.deepEqual([0, 45, 90, 135, 180, 225, 270, 315, 359].map((ahead) => moonPhase(100, 100 + ahead).key), ['new', 'waxing_crescent', 'first_quarter', 'waxing_gibbous', 'full', 'waning_gibbous', 'last_quarter', 'waning_crescent', 'new']);
+  assert.equal(MOON_PHASES.length, 8);
+  assert.equal(aspectNature('Trine', 'Saturn'), 'easy');
+  assert.equal(aspectNature('Square', 'Venus'), 'tense');
+  assert.equal(aspectNature('Conjunction', 'Venus'), 'easy');
+  assert.equal(aspectNature('Conjunction', 'Saturn'), 'tense');
+  // Houses of the chart: a point just after a cusp is in that house, including across 0 degrees.
+  const houses = Array.from({ length: 12 }, (_, i) => ({ house: i + 1, cusp: (350 + i * 30) % 360 }));
+  assert.equal(houseOf({ houses }, 351), 1);
+  assert.equal(houseOf({ houses }, 5), 1);
+  assert.equal(houseOf({ houses }, 20), 2);
+  assert.equal(houseOf({ houses }, 349), 12);
+  // No birth time: houses are counted by sign from the Sun sign.
+  assert.equal(houseOf({ houses: null, planets: [{ name: 'Sun', longitude: 95 }] }, 100), 1);
+  assert.equal(houseOf({ houses: null, planets: [{ name: 'Sun', longitude: 95 }] }, 130), 2);
+  assert.equal(houseOf({ houses: null, planets: [{ name: 'Sun', longitude: 95 }] }, 80), 12);
+
+  const chart = await computeChart({ date: '1996-03-14', time: '07:42', timezone: 'Europe/Lisbon', latitude: 38.72, longitude: -9.14 });
+  const day = await personalDayWestern(chart, '2026-12-01', { timezone: 'Europe/Lisbon' });
+  assert.equal(day.system, 'western');
+  assert.equal(day.moon.sign, 'Virgo');
+  assert.equal(day.moon.house, houseOf(chart.western, 165)); // mid-Virgo that day
+  assert.equal(day.moonPhase.key, 'last_quarter');
+  assert.deepEqual({ planet: day.aspect.planet, type: day.aspect.type, nature: day.aspect.nature }, { planet: 'Mercury', type: 'Opposition', nature: 'tense' });
+  assert.ok(day.aspect.orb <= 6);
+  assert.equal(day.sun.sign, 'Sagittarius');
+  assert.ok(['supportive', 'steady', 'demanding'].includes(day.tone));
+  assert.ok(day.ruleReading.text.length > 120);
+  const text = `${westernDayToText(day)}\n${westernFactsToText(chart)}\n${JSON.stringify(day)}`;
+  assert.doesNotMatch(text, /rashi|nakshatra|dasha|lagna|sade sati|rahu|ketu|graha/i);
+  assert.match(westernFactsToText(chart), /Rising sign \(ascendant\): Pisces\. Houses: Placidus\./);
+});

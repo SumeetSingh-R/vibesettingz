@@ -10,6 +10,12 @@ A free web app that draws a person's birth chart, explains it in plain words, an
 
 **Western first, Vedic first.** The app is made for Europe and the wider world first, with India in the same matching pool. It shows Western astrology first everywhere except India, where it shows Vedic first. The other system is always one switch away, and a switch made anywhere applies everywhere.
 
+**Today's vibe in two systems.** `/api/today` takes `system: 'western' | 'vedic'` (Vedic when left out). The Western day (`engine/src/personalWestern.mjs`) uses the tropical chart only: the house today's Moon is passing through (the chart's own houses, or counted from the Sun sign when the birth time is unknown), the Moon's phase, the closest angle the Moon makes to a birth planet, and the houses the Sun, Jupiter and Saturn are in. It has its own prompt, which forbids Vedic vocabulary, and its readings are stored under their own kind (`daily_western`, migration `20261201000000_western_readings.sql`), so a member who switches systems gets a different text, not a relabelled one. Still written from Vedic facts for every member: the chart explanation ("In plain words") and "Ask your chart".
+
+**Chats.** One page, `/chats/:id?`: everyone the member matched with on the left, the open conversation on the right. Under 900 px the two take turns, with a back arrow in the conversation. The page is not rebuilt when moving between conversations.
+
+**Chart wheel.** Planet symbols are placed by `web/src/lib/wheel.js`: bodies closer than 10.5 degrees are fanned out on one ring with a line back to their true place, so symbols never overlap. Symbols are drawn with the bundled Noto Sans Symbols font; the Sun is drawn as a ring and a dot.
+
 **Profiles that fit where a member lives.** The Vibe match profile and its filters follow the same Western-first or Vedic-first choice.
 
 - *Lives in* searches every town and city in the dataset (`web/src/components/CityField.jsx`, the same `/api/places` search as the birth form) and keeps "Town, Country" as text. No coordinates are stored for it.
