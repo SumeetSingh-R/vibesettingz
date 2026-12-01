@@ -1,7 +1,8 @@
+'use client';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useRemembered } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useT } from '../lib/language.jsx';
 import { photoLinks } from '../lib/photos.js';
 import { ListSkeleton } from '../components/Skeleton.jsx';

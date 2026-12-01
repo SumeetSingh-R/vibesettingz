@@ -1,8 +1,9 @@
+'use client';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { forget } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useAccount, toFormValues, toRow } from '../lib/account.jsx';
 import { LanguageSwitch, useT } from '../lib/language.jsx';
 import { SystemSwitch } from '../lib/system.jsx';

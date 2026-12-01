@@ -1,5 +1,6 @@
+'use client';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/router.jsx';
 import { useT, useLanguage } from '../lib/language.jsx';
 import { isEnglishBased } from '../../../config/languages.mjs';
 import { LEGAL } from '../../../config/legal.mjs';

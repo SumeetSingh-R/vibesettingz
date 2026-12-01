@@ -1,14 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { supabase } from './lib/supabase.js';
-import { setCacheScope, clearCache, pruneCache } from './lib/cache.js';
-import { AccountProvider, useAccount } from './lib/account.jsx';
-import { LanguageProvider, LanguageSwitch, useT, msg } from './lib/language.jsx';
-import { SystemProvider, useSystem } from './lib/system.jsx';
-import { InboxProvider, useInbox, Badge } from './lib/inbox.jsx';
-import Icon from './components/Icon.jsx';
-import { asset } from './lib/site.js';
-import { DaySkeleton } from './components/Skeleton.jsx';
+// Used by the clickable prototype only. See /app for the live site's pages.
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, Providers, Shell, Private, NeedsProfile, NotFound } from './shell/Shell.jsx';
+import { Acting } from './lib/acting.jsx';
 import Home from './pages/Home.jsx';
 import Horoscope from './pages/Horoscope.jsx';
 import Profiles from './pages/Profiles.jsx';
@@ -27,195 +20,16 @@ import Person from './pages/Person.jsx';
 import Invite, { InviteLink } from './pages/Invite.jsx';
 import Notifications from './pages/Notifications.jsx';
 import Family, { FamilyLink } from './pages/Family.jsx';
-import { Acting, useFamily } from './lib/acting.jsx';
 import AdminPhotos from './pages/AdminPhotos.jsx';
 import Admin from './pages/Admin.jsx';
 import MeetPreferences from './pages/MeetPreferences.jsx';
 import About from './pages/About.jsx';
 import { Terms, Privacy, Cookies } from './pages/Legal.jsx';
-import { noticeSeen, markNoticeSeen, recordAcceptance } from './lib/consent.js';
-
-const AuthContext = createContext({ session: null, loading: true });
-export const useAuth = () => useContext(AuthContext);
-
-/** If a sign-in provider sent the visitor back with an error, read it from the address bar. */
-function returnedAuthError() {
-  const query = new URLSearchParams(window.location.search);
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  return query.get('error_description') ?? hash.get('error_description');
-}
-
-function AuthProvider({ children }) {
-  const [state, setState] = useState({ session: null, loading: true });
-  const [authError] = useState(returnedAuthError);
-  const navigate = useNavigate();
-  useEffect(() => {
-    pruneCache();
-    supabase.auth.getSession().then(({ data }) => { setCacheScope(data.session?.user.id); setState({ session: data.session, loading: false }); });
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      // Remembered data belongs to one person: switch to theirs, and wipe it when they sign out.
-      if (event === 'SIGNED_OUT') clearCache();
-      setCacheScope(session?.user.id);
-      setState({ session, loading: false });
-      if (event === 'SIGNED_IN' && session) {
-        // After a Google sign-in the visitor lands on the home page; send them where they were going.
-        let next = null;
-        try { next = sessionStorage.getItem('postAuthPath'); sessionStorage.removeItem('postAuthPath'); } catch { /* storage unavailable */ }
-        if (next && next.startsWith('/')) navigate(next, { replace: true });
-      }
-    });
-    return () => sub.subscription.unsubscribe();
-  }, [navigate]);
-  return <AuthContext.Provider value={{ ...state, authError }}>{children}</AuthContext.Provider>;
-}
-
-/** Pages that need an account send signed-out visitors to sign in, then bring them back. */
-function Private({ children }) {
-  const t = useT();
-  const { session, loading } = useAuth();
-  const location = useLocation();
-  if (loading) return <DaySkeleton label={t('Loading…')} />;
-  if (!session) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
-  return children;
-}
-
-/** Pages read from the person's own chart. Without a profile yet, they are asked for it once. */
-function NeedsProfile({ children }) {
-  const t = useT();
-  const { self, loading } = useAccount();
-  if (loading) return <DaySkeleton label={t('Loading your profile…')} />;
-  if (!self) return <NoProfile />;
-  return children;
-}
-
-/** No birth details yet: a family helper goes to the people they help; everyone else is asked for their details. */
-function NoProfile() {
-  const t = useT();
-  const { session } = useAuth();
-  const family = useFamily(session.user.id);
-  if (!family.data && !family.error) return <DaySkeleton label={t('Loading your profile…')} />;
-  return <Navigate to={family.data?.helping.length ? '/family' : '/welcome'} replace />;
-}
-
-const TABS = [['/today', msg('Today\'s vibe'), 'sun'], ['/discover', msg('Vibe match'), 'heart'], ['/chats', msg('Chats'), 'chat'], ['/charts', msg('My charts'), 'chart'], ['/ask', msg('Ask'), 'planet']];
-
-/** Shown once to a first-time visitor: what the device keeps, and that using the app means accepting the terms. */
-function FirstVisit() {
-  const t = useT();
-  const [open, setOpen] = useState(() => !noticeSeen());
-  if (!open) return null;
-  const close = () => { markNoticeSeen(); setOpen(false); };
-  return (
-    <aside className="first-visit" role="region" aria-label={t('About cookies and terms')}>
-      <div>
-        <p><strong>{t('No ads, no tracking.')}</strong>{' '}{t('vibesettinz keeps only what it needs on this device: your sign-in, language and settings.')}</p>
-        <p className="hint">{t('By using vibesettinz you agree to the Terms and the Privacy Policy.')}{' '}<Link to="/terms" onClick={close}>{t('Terms')}</Link>{' · '}<Link to="/privacy" onClick={close}>{t('Privacy')}</Link></p>
-      </div>
-      <div className="first-visit-actions">
-        <Link className="btn outline" to="/cookies" onClick={close}>{t('Cookie details')}</Link>
-        <button type="button" className="btn" onClick={close}>{t('OK')}</button>
-      </div>
-    </aside>
-  );
-}
-
-function Shell({ children, overlay = null }) {
-  const [system] = useSystem();
-  const t = useT();
-  const { session, authError } = useAuth();
-  const { self } = useAccount();
-  const { unread, fresh } = useInbox();
-  const location = useLocation();
-  const bare = location.pathname === '/sign-in' || location.pathname === '/welcome';
-  const signedInId = session?.user?.id ?? null;
-  useEffect(() => { recordAcceptance(signedInId); }, [signedInId]);
-  const initial = (self?.name || session?.user?.email || 'A').trim().charAt(0).toUpperCase();
-  return (
-    <div className={`site${session ? ' signed-in' : ''}${bare ? ' bare' : ''}`}>
-      {overlay}
-      <FirstVisit />
-      <header className="top">
-        <Link to={session ? '/today' : '/'} className="brand" aria-label={t('vibesettinz, home')}>
-          <img className="owl" src={asset('brand/logo-symbol.png')} alt="" />
-          <img className="wordmark" src={asset('brand/logo-wordmark.png')} alt="vibesettinz" />
-        </Link>
-        {session ? (
-          <nav className="main-nav" aria-label={t('Main')}>
-            <NavLink to="/today">{t('Today\'s vibe')}</NavLink>
-            <NavLink to="/discover">{t('Vibe match')}</NavLink>
-            <NavLink to="/chats" aria-label={unread ? t('Chats, {0} new messages', [unread]) : undefined}>{t('Chats')}<Badge count={unread} /></NavLink>
-            <NavLink to="/charts">{t('My charts')}</NavLink>
-            <NavLink to="/match">{system === 'vedic' ? t('Kundli match') : t('Chart match')}</NavLink>
-          </nav>
-        ) : null}
-        <div className="top-actions">
-          <LanguageSwitch compact />
-          {session && !bare ? (
-            <NavLink to="/notifications" className="bell" aria-label={fresh ? t('Notifications, {0} new', [fresh]) : t('Notifications')}><Icon name="bell" size={22} /><Badge count={fresh} /></NavLink>
-          ) : null}
-          {session ? (
-            <NavLink to="/profile" className="profile-chip" aria-label={t('Your profile')}>
-              <span className="avatar" aria-hidden="true">{initial}</span>
-              <span className="chip-name">{self?.name ?? t('Profile')}</span>
-            </NavLink>
-          ) : bare ? null : (
-            <>
-              <Link className="ghost" to="/sign-in">{t('Sign in')}</Link>
-              <Link className="btn small" to="/sign-in" state={{ mode: 'sign-up' }}>{t('Get started')}</Link>
-            </>
-          )}
-        </div>
-      </header>
-      {/* A new page starts fresh, but moving between conversations keeps the Chats page (and its list) in place. */}
-      <main className="page" key={location.pathname.replace(/(\/chats)\/.*$/, '$1')}>
-        {!session && new URLSearchParams(location.search).get('deleted') === '1' ? <p className="notice" role="status">{t('Your account and everything in it has been deleted.')}</p> : null}
-        {authError && !session ? <p className="error" role="alert">{t('Sign-in did not complete: {0}. Try again from the sign-in page.', [authError])}</p> : null}
-        {children}
-      </main>
-      {bare ? null : (
-        <footer className="foot">
-          <div>
-            <span>{t('Readings and answers are for reflection and guidance, not predictions or professional advice.')}</span>
-            <nav className="foot-links" aria-label={t('About and legal')}>
-              <Link to="/about">{t('About vibesettinz')}</Link>
-              <Link to="/terms">{t('Terms')}</Link>
-              <Link to="/privacy">{t('Privacy')}</Link>
-              <Link to="/cookies">{t('Cookies')}</Link>
-            </nav>
-            <span className="foot-copy">© {new Date().getFullYear()} vibesettinz</span>
-          </div>
-        </footer>
-      )}
-      {session && !bare ? (
-        <nav className="tabbar" aria-label={t('Main')}>
-          {TABS.map(([to, label, icon]) => (
-            <NavLink key={to} to={to} aria-label={to === '/chats' && unread ? t('Chats, {0} new messages', [unread]) : undefined}><span className="tab-icon"><Icon name={icon} />{to === '/chats' ? <Badge count={unread} /> : null}</span><span>{t(label)}</span></NavLink>
-          ))}
-        </nav>
-      ) : null}
-    </div>
-  );
-}
-
-function Providers({ children }) {
-  const { session } = useAuth();
-  const userId = session?.user?.id ?? null;
-  return (
-    <AccountProvider userId={userId}>
-      <LanguageProvider userId={userId}><SystemProvider userId={userId}><InboxProvider userId={userId}>{children}</InboxProvider></SystemProvider></LanguageProvider>
-    </AccountProvider>
-  );
-}
-
-/** Its own component so it reads the chosen language, which is set up inside the app, not around it. */
-function NotFound() {
-  const t = useT();
-  return <><h1>{t('Page not found')}</h1><p><Link to="/">{t('Go to the home page')}</Link></p></>;
-}
 
 /**
- * The whole app. `Router` and `overlay` are only passed by the clickable prototype (src/demo),
- * which keeps its place in memory and adds a strip for jumping between screens.
+ * The whole app as one table of pages, for the clickable prototype (src/demo), which keeps its place in
+ * memory and adds a strip for jumping between screens. The live site is the Next.js app in /app, where
+ * each of these pages is a file; keep the two lists in step.
  */
 export default function App({ Router = BrowserRouter, overlay = null }) {
   return (

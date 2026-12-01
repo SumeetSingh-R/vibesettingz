@@ -1,8 +1,9 @@
+'use client';
 import { useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useRemembered } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useAccount } from '../lib/account.jsx';
 import { useT } from '../lib/language.jsx';
 import { formatDate } from '../lib/format.js';

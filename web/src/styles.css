@@ -884,3 +884,13 @@ table.meanings td.meaning { color: var(--muted); font-size: 0.9375rem; min-width
   .chat-layout.open .chat-side, .chat-layout:not(.open) .chat-main { display: none; }
   .chat-side { padding: 20px 10px 16px; }
 }
+
+/* ---------- Horoscope: a link to each sign's own page ---------- */
+.sign-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 6px 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sign-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+
+/* ---------- First moment of a server-written page ----------
+   A returning visitor whose saved language or system differs from the server's default (English,
+   Western-first) is not shown that default version: the page appears once their own is in.
+   The class is set by the small script in app/layout.jsx and removed by ClientRoot. */
+html.boot body { visibility: hidden; }

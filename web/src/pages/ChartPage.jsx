@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+'use client';
+import { Link, useParams } from '../lib/router.jsx';
 import { api } from '../lib/api.js';
 import { useRemembered } from '../lib/cache.js';
 import { useAccount } from '../lib/account.jsx';

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from './router.jsx';
 import { supabase } from './supabase.js';
 import { syncPush } from './push.js';
 

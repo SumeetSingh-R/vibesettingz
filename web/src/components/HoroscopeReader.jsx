@@ -5,11 +5,13 @@ import { SIGNS, RASHIS, SIGN_GLYPHS, todayISO } from '../lib/format.js';
 import { ReadingCardSkeleton } from './Skeleton.jsx';
 import { useT, useLanguage, msg } from '../lib/language.jsx';
 import { useSystem } from '../lib/system.jsx';
+import { firstPass } from '../lib/hydration.js';
 import { isEnglishBased } from '../../../config/languages.mjs';
 
 const TONE_LABELS = { supportive: msg('A supportive day'), demanding: msg('A demanding day'), steady: msg('A steady day') };
 
 function remembered(key, fallback) {
+  if (firstPass()) return fallback;
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
 function remember(key, value) {
@@ -20,16 +22,18 @@ const ROTATE_MS = 6000;
 
 /**
  * The general reading for a sign: system switch, the twelve signs, and today's reading.
+ * `initial` is { system, date, readings } from the server, so the page's HTML carries a reading; `startSign`
+ * opens on one sign (1-12).
  * With `rotate`, it moves to the next sign every few seconds until the reader chooses a sign or a
  * system, which stops it for good. It waits while the pointer or the keyboard focus is on it, and
  * never starts for people who have asked their device for less motion.
  */
-export default function HoroscopeReader({ rotate = false }) {
+export default function HoroscopeReader({ rotate = false, initial = null, startSign = null }) {
   const t = useT();
   const [language] = useLanguage();
   const [system, setSystem] = useSystem();
-  const [sign, setSign] = useState(() => remembered('horoscope.sign', 1));
-  const [turning, setTurning] = useState(() => rotate && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const [sign, setSign] = useState(() => startSign ?? remembered('horoscope.sign', 1));
+  const [turning, setTurning] = useState(() => rotate && !startSign && !firstPass() && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
   const [held, setHeld] = useState(false);
   useEffect(() => {
     if (!turning || held) return undefined;
@@ -37,12 +41,16 @@ export default function HoroscopeReader({ rotate = false }) {
     return () => clearInterval(timer);
   }, [turning, held]);
   const date = todayISO();
-  const { data: readings, error } = useRemembered(
+  const { data: loaded, error } = useRemembered(
     `horoscope:${system}:${date}:${language}`,
     () => api(`/api/horoscope?system=${system}&date=${date}${isEnglishBased(language) ? '' : `&lang=${language}`}`).then((d) => d.readings),
     { maxAge: 12 * 3600 * 1000 },
   );
 
+  // Readings sent with the page are shown until the visitor's own (their date, system and language) arrive.
+  // While the server's HTML is being taken over they are shown as sent, so both sides draw the same page.
+  const sent = initial && (firstPass() || (initial.system === system && initial.date === date && isEnglishBased(language))) ? initial.readings : null;
+  const readings = loaded ?? sent;
   const names = system === 'vedic' ? RASHIS : SIGNS;
   const reading = readings ? readings.find((r) => r.sign === sign) : null;
 

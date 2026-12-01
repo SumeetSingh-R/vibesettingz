@@ -1,8 +1,9 @@
+'use client';
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useRemembered, forget, store } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useT } from '../lib/language.jsx';
 import { LOOKING_FOR, MARITAL, MANGLIK, HEIGHTS, RELIGIONS, TONGUES, blankPreferences, toList, incomeOptions, regionCurrency } from '../lib/meet.js';
 import { currentLocale } from '../lib/format.js';

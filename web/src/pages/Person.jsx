@@ -1,5 +1,6 @@
+'use client';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '../lib/router.jsx';
 import { useAccount } from '../lib/account.jsx';
 import { useRemembered } from '../lib/cache.js';
 import { useT } from '../lib/language.jsx';

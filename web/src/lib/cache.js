@@ -2,6 +2,7 @@
 // storage, so going back to a page shows it at once; it is then refreshed quietly if it has aged.
 // Everything is kept per signed-in person and wiped when they sign out.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { firstPass } from './hydration.js';
 
 const PREFIX = 'ab.cache.1.';
 const KEEP_FOR = 45 * 24 * 3600 * 1000; // nothing is kept longer than this
@@ -110,9 +111,11 @@ export function useRemembered(key, load, { maxAge = 5 * 60 * 1000 } = {}) {
   loadRef.current = load;
   const ageRef = useRef(maxAge);
   ageRef.current = maxAge;
-  const [state, setState] = useState(() => ({ key, data: peek(key)?.value ?? null, error: null }));
+  // While the server's HTML is being taken over nothing remembered is shown, so both sides draw the same page.
+  const seen = () => (firstPass() ? null : peek(key)?.value ?? null);
+  const [state, setState] = useState(() => ({ key, data: seen(), error: null }));
   // A new key means a different thing is being shown: start again from what is remembered for it.
-  const current = state.key === key ? state : { key, data: peek(key)?.value ?? null, error: null };
+  const current = state.key === key ? state : { key, data: seen(), error: null };
   if (current !== state) setState(current);
 
   const run = useCallback((force) => {

@@ -1200,4 +1200,6 @@ export default {
  "Choose a conversation": "कोई बातचीत चुनें",
  "Conversations": "बातचीत",
  "Pick someone from the list to read and reply.": "पढ़ने और जवाब देने के लिए सूची से किसी को चुनें।",
+ "{0} horoscope today": "{0} का आज का राशिफल",
+ "A page for each sign": "हर राशि का अपना पेज",
 };

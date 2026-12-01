@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
-import { Link, NavLink, useParams } from 'react-router-dom';
+import { Link, NavLink, useParams } from './router.jsx';
 import { supabase } from './supabase.js';
 import { useRemembered } from './cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useT } from './language.jsx';
 import Icon from '../components/Icon.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';

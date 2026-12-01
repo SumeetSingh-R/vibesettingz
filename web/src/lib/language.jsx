@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { firstPass } from './hydration.js';
 import { supabase } from './supabase.js';
 import { LANGUAGES, languageInfo, languageOf, DEFAULT_LANGUAGE, isEnglishBased } from '../../../config/languages.mjs';
 import hinglish from '../../../i18n/seed/hg.mjs';
@@ -16,7 +17,7 @@ const BUNDLED = { hg: hinglish };
 /** Dates and numbers: a language's own locale; for English, the reader's own English (US, UK, India…) when the browser says. */
 function localeFor(language) {
   const { locale } = languageInfo(language);
-  const own = typeof navigator !== 'undefined' ? navigator.language : '';
+  const own = typeof navigator !== 'undefined' && !firstPass() ? navigator.language : '';
   return language === 'en' && /^en\b/i.test(own ?? '') ? own : locale;
 }
 /** True when a language's words have to be fetched: not English, and not shipped with the app. */
@@ -30,10 +31,12 @@ export const useT = () => useContext(LanguageContext).t;
 export { msg } from './msg.js';
 
 function stored() {
+  if (firstPass()) return DEFAULT_LANGUAGE;
   try { const saved = localStorage.getItem('reading.language'); return saved ? languageOf(saved) : DEFAULT_LANGUAGE; } catch { return DEFAULT_LANGUAGE; }
 }
 const dictKey = (language) => `ab.i18n.${language}`;
 function storedDict(language) {
+  if (firstPass()) return null;
   try {
     const d = JSON.parse(localStorage.getItem(dictKey(language)));
     return d?.v === CATALOG_VERSION ? d : null;

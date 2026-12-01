@@ -13,7 +13,7 @@ function loadWorker({ windows = [] } = {}) {
     registration: { showNotification: async (title, options) => { shown.push({ title, ...options }); } },
     clients: { claim: async () => {}, matchAll: async () => windows, openWindow: async (url) => { opened.push(url); } },
   };
-  new Function('self', readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'))(self);
+  new Function('self', readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8'))(self);
   const fire = async (type, event) => { let wait; listeners[type]({ ...event, waitUntil: (p) => { wait = p; } }); await wait; };
   return { fire, shown, opened };
 }

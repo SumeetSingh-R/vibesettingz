@@ -1,5 +1,6 @@
+'use client';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/router.jsx';
 import { useInbox } from '../lib/inbox.jsx';
 import { useT, msg } from '../lib/language.jsx';
 import { formatDate } from '../lib/format.js';

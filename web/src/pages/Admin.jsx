@@ -1,7 +1,8 @@
+'use client';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useRemembered } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { formatDate } from '../lib/format.js';
 import AdminPhotos from './AdminPhotos.jsx';
 import { deleteAccount } from '../lib/photos.js';

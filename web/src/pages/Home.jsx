@@ -1,8 +1,9 @@
+'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../lib/router.jsx';
 import { api } from '../lib/api.js';
 import { remember } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useAccount } from '../lib/account.jsx';
 import BirthForm from '../components/BirthForm.jsx';
 import ChartView from '../components/ChartView.jsx';
@@ -88,7 +89,8 @@ const CHART_MATCH_CARD = ['match', msg('Chart match: compare any two charts'), m
 const PARENTS_FAQ = 'Can my parents use it for me?';
 const SWITCH_FAQ = [msg('Can I switch between Western and Vedic astrology?'), msg('Yes. The app opens in the system most people use where you are: Vedic in India, Western elsewhere. Switch at any time: your charts, horoscope and vibe score follow your choice.')];
 
-export default function Home() {
+/** `horoscope` comes from the server on the live site: today's readings, so the page's HTML carries one. */
+export default function Home({ horoscope = null }) {
   const plain = useT();
   const [system] = useSystem();
   const western = system === 'western';
@@ -177,7 +179,7 @@ export default function Home() {
               ? <Link to="/today">{t('Your own day is read from your chart.')}</Link>
               : <>{t('With a profile, your day is read from your own chart instead.')}</>}
           </p>
-          <HoroscopeReader rotate />
+          <HoroscopeReader rotate initial={horoscope} />
         </section>
       </div>
 

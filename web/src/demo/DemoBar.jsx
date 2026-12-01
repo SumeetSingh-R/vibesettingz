@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../App.jsx';
+import { useLocation, useNavigate } from '../lib/router.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { clearCache } from '../lib/cache.js';
 import { PERSONAS } from './data.js';
 import { reset } from './backend.js';

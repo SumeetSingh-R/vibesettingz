@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+'use client';
+import { Link } from '../lib/router.jsx';
 import { api } from '../lib/api.js';
 import { useRemembered } from '../lib/cache.js';
 import { formatDate, todayISO, currentLocale } from '../lib/format.js';

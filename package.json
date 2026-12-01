@@ -3,15 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "vibesettinz: Vedic and Western astrology web app",
+  "description": "vibesettinz: Western and Vedic astrology web app (Next.js, React, Node.js)",
   "scripts": {
     "test": "node --test engine/test/*.test.mjs api/test/*.test.mjs web/test/*.test.mjs",
     "build:places": "node scripts/build-places.mjs",
     "build:strings": "node scripts/extract-strings.mjs",
-    "build": "npm run build:places && npm run build:strings && vite build --config web/vite.config.js",
+    "build": "npm run build:places && npm run build:strings && next build",
     "build:prototype": "node scripts/build-demo-data.mjs && npm run build:strings && vite build --config web/vite.prototype.config.js",
-    "dev": "vite --config web/vite.config.js",
-    "preview": "node scripts/local-server.mjs"
+    "dev": "next dev",
+    "start": "next start"
   },
   "dependencies": {
     "@fontsource/mukta": "^5.3.0",
@@ -19,9 +19,9 @@
     "@fontsource/quicksand": "^5.3.0",
     "@netlify/blobs": "^11.1.12",
     "@supabase/supabase-js": "^2",
+    "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7",
     "swisseph-wasm": "^0.1.0",
     "web-push": "^3.6.7"
   },
@@ -29,6 +29,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "all-the-cities": "^3.1.0",
     "astronomy-engine": "^2.1.19",
+    "react-router-dom": "^7.18.7",
     "tz-lookup": "^6.1.25",
     "vite": "^8.3.8"
   },

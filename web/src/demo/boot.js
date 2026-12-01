@@ -10,8 +10,11 @@ try {
   }
 } catch { /* storage unavailable: nothing was remembered anyway */ }
 
-const real = window.fetch.bind(window);
-window.fetch = async (input, init) => (await answer(input, init)) ?? real(input, init);
+// (Only in a browser: under Next.js this file is also read once on the server, where there is nothing to stand in for.)
+if (typeof window !== 'undefined') {
+  const real = window.fetch.bind(window);
+  window.fetch = async (input, init) => (await answer(input, init)) ?? real(input, init);
+}
 
 // What the app should say and do where it would normally use its own web address.
 // `region` stands in for where the visitor is ('europe' or 'india'): the prototype's strip can switch it.

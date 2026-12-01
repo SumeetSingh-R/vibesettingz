@@ -68,8 +68,8 @@ World languages: `config/languages.mjs` marks Spanish, Portuguese, French, Russi
 
 ## Stack
 
-- **Frontend:** web app deployed on Netlify (`astro-book-app`), live at https://astro-book-app.netlify.app
-- **Backend:** Supabase (auth, Postgres, server functions), project `astro-book-app`, Mumbai region
+- **Frontend:** React on Next.js (App Router), deployed on Netlify (`astro-book-app`), live at https://astro-book-app.netlify.app
+- **Backend:** Node.js. The API is one Next.js route (`app/api/[...path]/route.js`) that hands each request to a handler in `api/`. Data, sign-in, photo storage and the live socket are Supabase (project `astro-book-app`, Mumbai region)
 - **Calculations:** own engine built on Swiss Ephemeris (no external astrology API)
 - **Readings and answers:** an AI model (Claude Haiku, through the Anthropic API) writes plain-language text from facts the engine has already calculated
 
@@ -170,7 +170,7 @@ How it is enforced: the database function `meet_acts_for(person, what)` answers 
 
 - *How it is sent.* After the action, the app asks `POST /api/push { to, kind }`. The database function `push_targets` decides whether an alert is due: the caller must really have just caused it (their message or notification from the last two minutes), the same alert must not have just been sent, and the person must not be looking at the app. The server function then sends to that person's devices with the `web-push` library and forgets devices that no longer exist.
 - *Setup, once, by an owner.* Admin portal, Alerts tab: make a pair of keys (made in the browser, shown once), paste them into Netlify as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, deploy. Until then every part of this reports "not set up" and the app behaves as before.
-- *Files.* `web/public/sw.js` (shows the alert, opens the page when tapped; no caching), `web/public/manifest.webmanifest` and icons (needed for iPhone, where alerts work only from the Home Screen), `web/src/lib/push.js`, `api/lib/push.mjs`, `netlify/functions/push.mjs`, `20261127130000_push.sql`.
+- *Files.* `public/sw.js` (shows the alert, opens the page when tapped; no caching), `public/manifest.webmanifest` and icons (needed for iPhone, where alerts work only from the Home Screen), `web/src/lib/push.js`, `api/lib/push.mjs`, `netlify/functions/push.mjs`, `20261127130000_push.sql`.
 - *A known trade-off.* The server function runs as the signed-in sender, like every other function here (no admin key). So a person who may alert someone could also read that someone's device addresses by calling the database directly. Those addresses are useless without the private key, which only the server has.
 
 ## Logo files
@@ -179,25 +179,39 @@ The logo is the owner's approved artwork (an image, not a drawing in code), so t
 
 | File | What it is | Where it is used |
 |---|---|---|
-| `web/public/brand/logo-symbol.png` | The owl-heart emblem for light backgrounds | Header, sign-in page |
-| `web/public/brand/logo-symbol-light.png` | The same emblem for dark backgrounds | Not used yet |
-| `web/public/brand/logo-wordmark.png`, `logo-wordmark-light.png` | The word "vibesettinz" on its own, indigo and cream | Header |
-| `web/public/favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons on midnight indigo | Browser tab, Home Screen, alerts |
-| `web/public/share.png` | The picture shown when the link is shared | Link previews |
+| `public/brand/logo-symbol.png` | The owl-heart emblem for light backgrounds | Header, sign-in page |
+| `public/brand/logo-symbol-light.png` | The same emblem for dark backgrounds | Not used yet |
+| `public/brand/logo-wordmark.png`, `logo-wordmark-light.png` | The word "vibesettinz" on its own, indigo and cream | Header |
+| `public/favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons on midnight indigo | Browser tab, Home Screen, alerts |
+| `public/share.png` | The picture shown when the link is shared | Link previews |
 | `brand/vibesettinz-logo-dark.png` | The full logo on midnight indigo, with the image generator's two corner marks removed | Source artwork; not shipped with the site |
 
 The SVG files in the owner's logo package are a simplified redraw of this artwork and are not used. The app's colours are unchanged; headings use Quicksand, the font of the wordmark.
+
+## How the Next.js app is put together
+
+The app moved from Vite and React Router to Next.js on the `nextjs` branch. The screens did not change; what serves them did.
+
+- **Pages** are files in `/app`. Each one is a few lines that show a screen from `web/src/pages`. Three folders in brackets group members' pages by the check they share, written once as a layout: `(account)` signed in, `(member)` signed in with birth details saved, `(family)` a family helper acting for someone.
+- **Public pages are written on the server**: landing, `/horoscope`, a page per sign (`/horoscope/aries` …), About, Terms, Privacy, Cookies and sign-in. Their HTML arrives with the text in it, including today's reading, so search engines and link previews see real content. They are rebuilt at most every half hour. `app/sitemap.js` and `app/robots.js` list them; members' pages are marked not to be indexed.
+- **Taking over the server's HTML** (`web/src/lib/hydration.js`, `web/src/shell/ClientRoot.jsx`). The server writes every page for a visitor nobody knows yet: English, Western-first, signed out. The browser takes that over exactly as it is, then starts the app again in place with what the device knows (who is signed in, their language, their system). Anything read from the device waits for that moment. A returning visitor whose saved language or system differs has the page kept out of sight for that instant, so they never see the wrong version flash by.
+- **Moving between pages** goes through `web/src/lib/router.jsx` (`Link`, `NavLink`, `Navigate`, `useNavigate`, `useParams`, `useLocation`), written on top of `next/link` and `next/navigation`. Screens import from there, never from a routing library.
+- **Chats** is a layout (`app/(member)/chats/layout.jsx`), so the list of people stays in place while the address moves between `/chats` and `/chats/<person>`.
+- **The backend** is `api/routes.mjs`: a table from address to handler, the same handlers the tests call. Swiss Ephemeris stays an ordinary Node module (`serverExternalPackages` in `next.config.mjs`) and its `.wasm` and `.data` files are shipped with the server route (`outputFileTracingIncludes`, and `included_files` in `netlify.toml`).
+- **Testing every screen without accounts:** `DEMO=1 npx next build && DEMO=1 npx next start` runs the same Next.js site on the prototype's stand-in backend, with the strip for switching person. It builds into `.next-demo`, never into the real build.
+
+Not yet checked, because it needs a deploy: that Netlify's Next.js adapter ships the ephemeris files with the server route. The build's own file list includes them (`.next/server/app/api/[...path]/route.js.nft.json`), and `netlify.toml` asks for them as well.
 
 ## The clickable prototype
 
 `npm run build:prototype` builds the same app with a stand-in backend, so every screen can be clicked through with no server, no accounts and no deploy. It replaces the earlier design canvas, which showed screens as pictures.
 
-- *What it is.* The real pages and components, started from `web/src/demo/main.jsx` instead of `web/src/main.jsx`. Every request the app makes (sign-in, the database, the server functions) is answered in the browser by `web/src/demo/backend.js` from a made-up world: a member called Asha, eight people she can match with, her mum who helps through Family mode, her papa who has an invite waiting, plus chats, notifications, a report and admin rights. Nothing leaves the page.
+- *What it is.* The real pages and components, started from `web/src/demo/main.jsx` with Vite. `web/src/App.jsx` is its table of pages (keep it in step with `/app`), and its build swaps `web/src/lib/router.jsx` for the React Router version, `router.vite.jsx`. Every request the app makes (sign-in, the database, the server functions) is answered in the browser by `web/src/demo/backend.js` from a made-up world: a member called Asha, eight people she can match with, her mum who helps through Family mode, her papa who has an invite waiting, plus chats, notifications, a report and admin rights. Nothing leaves the page.
 - *What works.* Liking and matching, chat (the sample people "type", read and answer), message limits, vibe checks, Family mode from both sides, photo upload and admin review, filters, saved charts, kundli match, notifications, account deletion, and Hinglish, English and Hindi. Changes are remembered in that browser until "Start over".
 - *What is a fixed sample.* The chart, the readings, today's reading, the kundli match result and the answers to questions (each answer says so). Vibe scores and the horoscope are real: `scripts/build-demo-data.mjs` works them out with the engine when the prototype is built. Other languages and alerts need the live site.
 - *The strip at the top* (`web/src/demo/DemoBar.jsx`) lists every screen and lets the viewer switch person. It is not part of the product and is not in the normal build.
 - *Rules it follows.* `backend.js` copies the database's rules where a screen depends on them (who sees what, what a helper may do, limits, notifications). It is a copy for showing the product, not a test of those rules; the migrations stay the source of truth.
-- *Small changes to the app for it.* `App` takes an optional `Router` and `overlay`; `web/src/lib/site.js` holds the three things that depend on where the app is served (address for copied links, reload after deletion, logo path).
+- *Small changes to the app for it.* The frame (`web/src/shell/Shell.jsx`) takes an optional `overlay`; `web/src/lib/site.js` holds the three things that depend on where the app is served (address for copied links, reload after deletion, logo path).
 
 Output goes to `web/dist-prototype/` (`index.html` plus `assets/` and `brand/`), which can be opened from any static host or published as a page.
 
@@ -206,7 +220,7 @@ Output goes to `web/dist-prototype/` (`index.html` plus `assets/` and `brand/`),
 Everything from "ten languages" onward is saved here and in the database but not yet deployed. One deploy publishes all of it. A checklist for that day:
 
 1. In Netlify, add `ANTHROPIC_API_KEY` (readings, answers, and every language other than English, Hinglish and Hindi; the six world languages show their first screens without it) and, for alerts, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
-2. Deploy once. Commit messages carry `[skip netlify]`, so a deploy has to be started by hand or by a commit without that tag.
+2. Deploy once. Commit messages carry `[skip netlify]`, so a deploy has to be started by hand or by a commit without that tag. The Next.js app is on the `nextjs` branch: merge it into `main` first if that is the version to go live, and after the first deploy open `/api/horoscope?system=western` to confirm the chart engine runs there.
 3. With two real accounts: save a meet profile, upload a photo, approve it as admin, like each other, send a message (it should arrive at once, with "typing" and "Seen"), open an invite link, invite a family helper and act as them, turn alerts on and close the tab, delete the test account.
 4. In Supabase, check Realtime is on for the project (Database, Publications: `meet_messages` and `meet_notifications` are in `supabase_realtime`).
 
@@ -228,11 +242,12 @@ Without a key the app still works: readings fall back to fixed text built from t
 |---|---|
 | `engine/` | Calculation engine and its tests |
 | `api/` | API handlers, place search and their tests |
-| `netlify/functions/` | Thin Netlify Function wrappers that expose the API |
+| `app/` | Next.js pages, layouts, the API route, sitemap and robots |
+| `public/` | Static files: icons, logo, web manifest, service worker |
 | `config/` | Public client configuration (Supabase URL and publishable key) |
 | `supabase/` | Database migrations |
 | `scripts/` | Build scripts (place dataset, i18n catalogue, prototype sample data) |
-| `web/` | Frontend app (React + Vite) |
+| `web/src/` | The screens, components and browser-side code the pages show |
 | `web/src/demo/` | The clickable prototype: sample world and stand-in backend |
 
 ## Engine
@@ -241,8 +256,9 @@ Without a key the app still works: readings fall back to fixed text built from t
 npm install
 npm run build:places   # generates the place-lookup dataset
 npm test               # engine + API tests
-npm run build          # place dataset + web app
-npm run preview        # serves the app and API together on http://localhost:8888
+npm run dev            # the site and its API on http://localhost:3000
+npm run build          # place dataset + translation catalogue + Next.js build
+npm start              # serves the built site
 ```
 
 | Function | What it returns |
@@ -277,7 +293,7 @@ Conventions chosen (these vary between astrologers and can be changed):
 
 ## API
 
-Runs as Netlify Functions. Signed-in calls forward the user's Supabase token, so row-level security
+Runs on Node.js behind one Next.js route (`app/api/[...path]/route.js` and `api/routes.mjs`). Signed-in calls forward the user's Supabase token, so row-level security
 applies to everything the API reads or writes. No admin key is used anywhere.
 
 | Endpoint | Auth | Purpose |
@@ -324,4 +340,4 @@ Third-party components:
 | `swisseph-wasm` (WebAssembly build of Swiss Ephemeris) | GPL-3.0-or-later |
 | `astronomy-engine` (used only in tests as an independent check) | MIT |
 | Place data from [GeoNames](https://www.geonames.org/) via `all-the-cities` | CC BY 4.0 |
-| React, Vite, Supabase client | MIT |
+| React, Next.js, Vite (prototype build only), Supabase client | MIT |

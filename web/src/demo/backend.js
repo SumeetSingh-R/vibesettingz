@@ -10,7 +10,12 @@ import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, REPLIES, REPLIES_EN } from './data.js';
 
 const STORE = 'astrobook.prototype.v7';
-const SEEDS = import.meta.glob('../../../i18n/seed/*.mjs');
+// The hand-written starter translations, loaded only when their language is chosen.
+const SEEDS = {
+  es: () => import('../../../i18n/seed/es.mjs'), pt: () => import('../../../i18n/seed/pt.mjs'), fr: () => import('../../../i18n/seed/fr.mjs'),
+  ru: () => import('../../../i18n/seed/ru.mjs'), ja: () => import('../../../i18n/seed/ja.mjs'), ko: () => import('../../../i18n/seed/ko.mjs'),
+  hi: () => import('../../../i18n/seed/hi.mjs'), hg: () => import('../../../i18n/seed/hg.mjs'),
+};
 const ASK_LIMIT = 10;
 const now = () => new Date().toISOString();
 const id = () => (crypto.randomUUID ? crypto.randomUUID() : `x${Math.random().toString(36).slice(2)}${Date.now()}`);
@@ -415,7 +420,7 @@ async function api(path, method, url, headers, body) {
   if (path === '/api/i18n') {
     // Hindi is complete. The world languages have their first screens written by hand; the live site translates the rest.
     const lang = url.searchParams.get('lang');
-    const seed = SEEDS[`../../../i18n/seed/${lang}.mjs`];
+    const seed = SEEDS[lang];
     return { lang, complete: true, strings: seed && lang !== 'hg' ? (await seed()).default : {} };
   }
   if (path === '/api/push') return method === 'GET' ? { configured: false, publicKey: null } : { configured: false, sent: 0 };

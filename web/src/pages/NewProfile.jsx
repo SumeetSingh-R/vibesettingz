@@ -1,7 +1,8 @@
-import { useNavigate, Link } from 'react-router-dom';
+'use client';
+import { useNavigate, Link } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { forget } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { toRow } from '../lib/account.jsx';
 import BirthForm from '../components/BirthForm.jsx';
 import Icon from '../components/Icon.jsx';

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { firstPass } from './hydration.js';
 import { supabase } from './supabase.js';
 import { useT } from './language.jsx';
 
@@ -13,9 +14,10 @@ const valid = (v) => (v === 'western' || v === 'vedic' ? v : null);
 export function regionSystem() {
   const said = globalThis.ASTRO_BOOK_SITE?.region; // the clickable prototype can stand in a region
   if (said) return said === 'india' ? 'vedic' : 'western';
+  if (firstPass()) return 'western';
   try { return /^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'vedic' : 'western'; } catch { return 'western'; }
 }
-function stored() { try { return valid(localStorage.getItem(KEY)); } catch { return null; } }
+function stored() { if (firstPass()) return null; try { return valid(localStorage.getItem(KEY)); } catch { return null; } }
 
 const SystemContext = createContext({ system: 'western', chosen: false, setSystem: () => {} });
 /** [system, setSystem] */

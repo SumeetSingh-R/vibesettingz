@@ -1,7 +1,8 @@
+'use client';
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg } from '../lib/language.jsx';
 import { asset, siteOrigin } from '../lib/site.js';

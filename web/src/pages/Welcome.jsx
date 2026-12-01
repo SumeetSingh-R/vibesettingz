@@ -1,8 +1,9 @@
+'use client';
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { forget } from '../lib/cache.js';
-import { useAuth } from '../App.jsx';
+import { useAuth } from '../shell/Shell.jsx';
 import { useAccount, toRow } from '../lib/account.jsx';
 import { LanguageSwitch, useT } from '../lib/language.jsx';
 import BirthForm from '../components/BirthForm.jsx';
