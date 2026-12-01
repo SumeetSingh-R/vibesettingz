@@ -149,8 +149,6 @@ export default {
  "Chart match: compare any two charts": "Chart match: сравните любые две карты",
  "Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.": "Сохраните карту друга или партнёра и посмотрите, как вы сочетаетесь, в западной или ведической астрологии.",
  "Short answers to what most people want to know before they start.": "Короткие ответы на то, что большинство хочет узнать перед началом.",
- "Pause": "Пауза",
- "Play through the signs": "Показать все знаки по очереди",
  "Terms": "Условия",
  "Privacy": "Конфиденциальность",
  "Cookies": "Файлы cookie",

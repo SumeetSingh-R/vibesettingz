@@ -25,6 +25,8 @@
   /* --font-script is the font for the chosen language's script (set by the language provider). */
   --font-display: 'Quicksand', var(--font-script, 'Mukta'), system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-text: 'Mukta', var(--font-script, 'Mukta'), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Planet and zodiac symbols: one bundled font first, so their size and weight are the same everywhere. */
+  --font-symbols: 'Noto Sans Symbols', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -483,6 +485,9 @@ legend { font-weight: 500; font-size: 0.9375rem; padding: 0; margin-bottom: 4px;
 .home-split > #draw { flex: 1 1 380px; }
 .home-split > #today { flex: 1 1 480px; }
 .form-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+/* The system switch, the twelve signs and the reading, each with room around it. */
+.horoscope-reader { display: flex; flex-direction: column; gap: 14px; }
+.horoscope-reader > * { margin: 0; }
 .sign-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .sign-grid button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -578,7 +583,7 @@ figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; }
 .kundli-paper { fill: var(--surface); }
 .kundli-lines { fill: none; stroke: var(--accent); stroke-width: 2.5; pointer-events: none; }
 .kundli-house { pointer-events: none; }
-.kundli-sign { font-family: var(--font-text); font-size: 17px; fill: var(--accent-text); }
+.kundli-sign { font-family: var(--font-symbols); font-weight: 500; font-size: 17px; fill: var(--accent-text); }
 .kundli-number circle { fill: var(--accent); }
 .kundli-number text { font-family: var(--font-text); font-size: 10px; font-weight: 700; fill: #fff; }
 .kundli-planets { font-family: var(--font-text); font-size: 15px; font-weight: 700; fill: var(--ink); }
@@ -623,7 +628,7 @@ tr.hl > * { background: var(--tint); }
 button.rowlink { background: none; border: 0; padding: 0; font-weight: 700; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 0.2em; }
 button.rowlink:hover { color: var(--accent-text); }
 .retro { color: var(--warn); font-size: 0.8em; }
-.glyph { font-size: 1.1em; }
+.glyph { font-size: 1.1em; font-family: var(--font-symbols); font-weight: 500; }
 .dasha, .antardasha { list-style: none; margin: 0; padding: 0; }
 .dasha { display: grid; gap: 6px; }
 .dasha > li { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
@@ -654,12 +659,16 @@ table.meanings td.meaning { color: var(--muted); font-size: 0.9375rem; min-width
 .wheel-ring { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
 .wheel-core { fill: var(--tint); stroke: var(--line); stroke-width: 1.5; }
 .wheel-sign-line { stroke: var(--accent); stroke-width: 1; }
-.wheel-sign { font-size: 17px; fill: var(--accent-text); }
+.wheel-sign { font-size: 17px; fill: var(--accent-text); font-family: var(--font-symbols); font-weight: 500; }
 .wheel-cusp { stroke: var(--line); stroke-width: 1; }
 .wheel-cusp.angular { stroke: var(--accent); stroke-width: 2.5; }
 .wheel-house { font-family: var(--font-text); font-size: 10px; fill: var(--muted); }
 .wheel-tick { stroke: var(--ink); stroke-width: 1.5; }
-.wheel-planet { font-size: 20px; font-weight: 700; fill: var(--ink); }
+.wheel-planet { font-family: var(--font-symbols); font-size: 19px; font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.wheel-sun circle:first-of-type { fill: var(--surface); stroke: var(--surface); stroke-width: 6; }
+.wheel-sun circle:nth-of-type(2) { fill: var(--surface); stroke: var(--ink); stroke-width: 1.7; }
+.wheel-sun circle:last-of-type { fill: var(--ink); }
+.wheel-leader { stroke: var(--muted); stroke-width: 1; fill: none; }
 .aspects { list-style: none; padding: 0; margin: 0; }
 .aspects li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 
@@ -800,7 +809,6 @@ table.meanings td.meaning { color: var(--muted); font-size: 0.9375rem; min-width
 .home-pair > section { display: flex; flex-direction: column; gap: 12px; padding: clamp(20px, 3vw, 28px); }
 .home-pair.one { grid-template-columns: minmax(0, 1fr); }
 .home-pair.one .checks.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 12px 24px; }
-.pill.quiet { background: transparent; border-style: dashed; font-weight: 500; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .foot-copy { flex-basis: 100%; }
 @media (max-width: 900px) {

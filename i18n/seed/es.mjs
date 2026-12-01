@@ -149,8 +149,6 @@ export default {
  "Chart match: compare any two charts": "Chart match: compara dos cartas cualesquiera",
  "Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.": "Guarda la carta de un amigo o de tu pareja y mira cómo encajan, en astrología occidental o védica.",
  "Short answers to what most people want to know before they start.": "Respuestas breves a lo que casi todo el mundo quiere saber antes de empezar.",
- "Pause": "Pausar",
- "Play through the signs": "Recorrer los signos",
  "Terms": "Términos",
  "Privacy": "Privacidad",
  "Cookies": "Cookies",

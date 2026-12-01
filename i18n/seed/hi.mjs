@@ -1080,8 +1080,6 @@ export default {
  "No planets sit here. That is common: the sign it starts in sets its style.": "यहाँ कोई ग्रह नहीं है। यह आम बात है: जिस राशि से यह भाव शुरू होता है, वही इसका अंदाज़ तय करती है।",
  "OK": "ठीक है",
  "open, optimistic and freedom-loving": "खुला, आशावादी और आज़ादी पसंद",
- "Pause": "रोकें",
- "Play through the signs": "सभी राशियाँ बारी-बारी दिखाएँ",
  "Privacy": "गोपनीयता",
  "Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.": "किसी दोस्त या साथी का चार्ट सेव करें और देखें कि आप दोनों का मेल कैसा है, पश्चिमी या वैदिक ज्योतिष में।",
  "Short answers to what most people want to know before they start.": "शुरू करने से पहले ज़्यादातर लोग जो जानना चाहते हैं, उसके छोटे जवाब।",

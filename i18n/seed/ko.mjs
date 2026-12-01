@@ -149,8 +149,6 @@ export default {
  "Chart match: compare any two charts": "Chart match: 어떤 두 차트든 비교해 보세요",
  "Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.": "친구나 연인의 차트를 저장하고, 서양식이나 베다식으로 두 사람이 얼마나 맞는지 확인해 보세요.",
  "Short answers to what most people want to know before they start.": "시작하기 전에 많은 분이 궁금해하는 내용을 짧게 답해 드려요.",
- "Pause": "일시 중지",
- "Play through the signs": "별자리 차례로 보기",
  "Terms": "이용약관",
  "Privacy": "개인정보",
  "Cookies": "쿠키",

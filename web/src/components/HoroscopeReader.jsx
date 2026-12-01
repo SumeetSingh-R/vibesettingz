@@ -20,9 +20,9 @@ const ROTATE_MS = 6000;
 
 /**
  * The general reading for a sign: system switch, the twelve signs, and today's reading.
- * With `rotate`, it moves to the next sign every few seconds until the reader chooses one or presses
- * pause. It waits while the pointer or the keyboard focus is on it, and never starts for people who
- * have asked their device for less motion.
+ * With `rotate`, it moves to the next sign every few seconds until the reader chooses a sign or a
+ * system, which stops it for good. It waits while the pointer or the keyboard focus is on it, and
+ * never starts for people who have asked their device for less motion.
  */
 export default function HoroscopeReader({ rotate = false }) {
   const t = useT();
@@ -51,9 +51,8 @@ export default function HoroscopeReader({ rotate = false }) {
       <div className="pills" role="group" aria-label={t('Astrology system')}>
         {(system === 'vedic' ? [['vedic', t('Vedic, by Moon sign')], ['western', t('Western, by Sun sign')]] : [['western', t('Western, by Sun sign')], ['vedic', t('Vedic, by Moon sign')]]).map(([key, name]) => (
           <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'}
-            onClick={() => setSystem(key)}>{name}</button>
+            onClick={() => { setSystem(key); setTurning(false); }}>{name}</button>
         ))}
-        {rotate ? <button type="button" className="pill quiet" aria-pressed={turning} onClick={() => setTurning(!turning)}>{turning ? t('Pause') : t('Play through the signs')}</button> : null}
       </div>
 
       <div className="sign-grid" role="group" aria-label={system === 'vedic' ? t('Choose your Moon sign') : t('Choose your Sun sign')}>

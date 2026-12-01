@@ -149,8 +149,6 @@ export default {
  "Chart match: compare any two charts": "Chart match：どんな2つのチャートも比べられる",
  "Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.": "友人やパートナーのチャートを保存して、西洋式でもヴェーダ式でも二人の相性を確かめられます。",
  "Short answers to what most people want to know before they start.": "始める前に多くの方が知りたいことに、短くお答えします。",
- "Pause": "一時停止",
- "Play through the signs": "星座を順番に表示",
  "Terms": "利用規約",
  "Privacy": "プライバシー",
  "Cookies": "Cookie",

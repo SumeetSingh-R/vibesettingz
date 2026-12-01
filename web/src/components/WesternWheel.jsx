@@ -1,9 +1,11 @@
 import { SIGN_GLYPHS, PLANET_GLYPHS, SIGNS } from '../lib/format.js';
 import { useT } from '../lib/language.jsx';
 import { HOUSE_NAMES } from '../lib/kundli.js';
+import { spreadSymbols } from '../lib/wheel.js';
 
 const C = 200;
 const rad = Math.PI / 180;
+const SYMBOL_RING = 128;
 
 /**
  * The Western chart wheel. With `onSelect`, each house is a button: choosing one calls onSelect(house)
@@ -34,16 +36,9 @@ export default function WesternWheel({ western, label, selected = null, onSelect
   };
   const pick = onSelect && western.houses ? onSelect : null;
 
-  // Stagger planets that sit close together so their symbols don't overlap.
+  // Symbols are fanned out where planets sit close together, so they never overlap.
   const sorted = [...western.planets].sort((a, b) => a.longitude - b.longitude);
-  const radii = [];
-  sorted.forEach((p, i) => {
-    let level = 0;
-    for (let k = i - 1; k >= 0 && k >= i - 3; k--) {
-      if (p.longitude - sorted[k].longitude < 9 && radii[k] === level) level = (level + 1) % 3;
-    }
-    radii.push(level);
-  });
+  const drawn = spreadSymbols(sorted.map((p) => p.longitude));
 
   const summary = western.planets.map((p) => t('{0} in {1}', [t(p.name), t(p.sign)])).join(', ');
 
@@ -80,15 +75,26 @@ export default function WesternWheel({ western, label, selected = null, onSelect
           );
         })}
         {sorted.map((p, i) => {
-          const r = 138 - radii[i] * 22;
-          const [x, y] = point(p.longitude, r);
+          const [x, y] = point(drawn[i], SYMBOL_RING);
+          const [tx, ty] = point(p.longitude, 151);
+          const [lx, ly] = point(drawn[i], SYMBOL_RING + 13);
+          const moved = Math.abs(((drawn[i] - p.longitude + 540) % 360) - 180) > 0.5;
           return (
             <g key={p.name}>
-              <path d={line(p.longitude, 152, 158)} className="wheel-tick" />
-              <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="wheel-planet">
-                {PLANET_GLYPHS[p.name]}{'︎'}
-                <title>{t('{0} in {1}', [t(p.name), t(p.sign)])}{p.retrograde ? ` (${t('retrograde')})` : ''}</title>
-              </text>
+              <path d={line(p.longitude, 151, 158)} className="wheel-tick" />
+              {moved ? <path d={`M${tx.toFixed(1)} ${ty.toFixed(1)}L${lx.toFixed(1)} ${ly.toFixed(1)}`} className="wheel-leader" /> : null}
+              {p.name === 'Sun' ? (
+                // The Sun is drawn, not typed: a ring with a dot is the one symbol the symbol font lacks.
+                <g className="wheel-sun">
+                  <title>{t('{0} in {1}', [t(p.name), t(p.sign)])}</title>
+                  <circle cx={x} cy={y} r="8" /><circle cx={x} cy={y} r="7" /><circle cx={x} cy={y} r="1.8" />
+                </g>
+              ) : (
+                <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="wheel-planet">
+                  {PLANET_GLYPHS[p.name]}{'︎'}
+                  <title>{t('{0} in {1}', [t(p.name), t(p.sign)])}{p.retrograde ? ` (${t('retrograde')})` : ''}</title>
+                </text>
+              )}
             </g>
           );
         })}

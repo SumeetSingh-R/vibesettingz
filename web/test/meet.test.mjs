@@ -138,3 +138,31 @@ test('profiles for members anywhere: income by level and currency, halal, and wh
   assert.equal(completeness(full, 3, true).percent, 100);
   assert.ok(completeness(full, 3, false).percent < 100, 'a Vedic-first profile is still asked for background and family');
 });
+
+test('chart wheel symbols never overlap, however crowded the sky is', async () => {
+  const { spreadSymbols, SYMBOL_GAP } = await import('../src/lib/wheel.js');
+  const apart = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const check = (longitudes, name) => {
+    const sorted = [...longitudes].sort((a, b) => a - b);
+    const drawn = spreadSymbols(sorted);
+    const room = Math.min(SYMBOL_GAP, 360 / sorted.length);
+    for (let i = 0; i < drawn.length; i++) for (let j = i + 1; j < drawn.length; j++) assert.ok(apart(drawn[i], drawn[j]) >= room - 1e-6, `${name}: symbols ${i} and ${j} are ${apart(drawn[i], drawn[j]).toFixed(2)} degrees apart`);
+    // Order around the wheel is kept, starting from any symbol.
+    const turns = drawn.map((d, i) => (drawn[(i + 1) % drawn.length] - d + 360) % 360);
+    assert.ok(Math.abs(turns.reduce((a, b) => a + b, 0) - 360) < 1e-6, `${name}: order kept`);
+    return { sorted, drawn };
+  };
+  // Planets that are already well apart are drawn exactly where they are.
+  const clear = check([10, 40, 100, 170, 250, 320], 'spread out');
+  assert.deepEqual(clear.drawn.map((d) => Math.round(d)), clear.sorted);
+  check([250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 80], 'eleven bodies in ten degrees');
+  check([355, 357, 359, 1, 3, 5, 180], 'a group across 0 degrees');
+  check([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'everything on one point');
+  check([262.1, 263.4, 268.9, 271.2, 285.5, 12, 64.3, 150.8, 301.7, 331.2, 44.9, 224.9], 'a December sky');
+  // A group stays centred on where its planets really are.
+  const pair = spreadSymbols([100, 102]);
+  assert.ok(Math.abs((pair[0] + pair[1]) / 2 - 101) < 1e-6);
+  // Random skies.
+  let seed = 7; const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let k = 0; k < 400; k++) check(Array.from({ length: 12 }, () => (random() < 0.6 ? 200 + random() * 40 : random() * 360)), `random sky ${k}`);
+});

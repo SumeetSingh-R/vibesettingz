@@ -149,8 +149,6 @@ export default {
  "Chart match: compare any two charts": "Chart match : compare deux thèmes, quels qu'ils soient",
  "Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.": "Enregistre le thème d'un ami ou de ton partenaire et vois comment vous vous accordez, en astrologie occidentale ou védique.",
  "Short answers to what most people want to know before they start.": "Des réponses courtes à ce que la plupart des gens veulent savoir avant de commencer.",
- "Pause": "Pause",
- "Play through the signs": "Faire défiler les signes",
  "Terms": "Conditions",
  "Privacy": "Confidentialité",
  "Cookies": "Cookies",

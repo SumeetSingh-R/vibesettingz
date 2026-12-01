@@ -6,3 +6,5 @@
 @import '@fontsource/mukta/400.css';
 @import '@fontsource/mukta/500.css';
 @import '@fontsource/mukta/700.css';
+/* Planet and zodiac symbols, so every device draws the same shapes at the same size. */
+@import '@fontsource/noto-sans-symbols/500.css';
