@@ -104,7 +104,7 @@ export function Privacy() {
       <p className="lede">This page says what vibesettinz knows about you, why, who can see it, and what you can do about it.</p>
 
       <h2>1. Who is responsible</h2>
-      <p>The service is run under the name {LEGAL.operator} and is represented by {LEGAL.representative}, who decides how your information is used. Contact: <Contact />. People in the European Union and the United Kingdom can reach {LEGAL.euContact} at the same email address and phone number.</p>
+      <p>The service is run under the name {LEGAL.operator} and is represented by {LEGAL.representative}, who decides how your information is used. Contact: <Contact />.</p>
 
       <h2>2. What we hold</h2>
       <ul>

@@ -128,10 +128,10 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 - `/discover`: everyone the person can meet, as one card at a time (Swipe) or a list (Browse all), best fit first, with "Why you fit": the strongest of the eight tests, the one thing to talk about, and which preferences fit. `/matches` lists mutual likes.
 - Scores are real Ashtakoot results computed in the browser by the same engine (`scoreBetween` in `web/src/lib/meet.js`). Each person shares only "match keys" (`meet_keys`): the nakshatra quarter of the Moon and where Mars sits. A test proves the score from keys equals the score from full charts. A man and a woman take the groom and bride roles; any other pair is ordered by id so both see the same score.
 - Other people never read the profile tables. `discover_people()` returns a filtered copy: only discoverable profiles whose "show me" fits both ways, with religion, community and income removed where switched off.
-- Photos are `pending` until a reviewer approves them (`/admin/photos`, for accounts listed in `meet_admins`). Only approved photos of discoverable people can be fetched by others. People cannot change a photo's status themselves.
+- Photos are `pending` until a reviewer approves them (in the admin portal, for accounts listed in `meet_admins`). Only approved photos of discoverable people can be fetched by others. People cannot change a photo's status themselves.
 - Likes and passes are in `meet_likes`; a person can see who liked them.
 
-**Admin portal (built).** `/admin`, reached from the Profile page by admins only. Admins sign in like anyone else; a row in `meet_admins` (role `owner` or `reviewer`) is what the database checks on every admin action, so the page itself grants nothing.
+**Admin portal (built).** Reached from the Profile page by admins only; its address is not listed in `robots.txt` or the sitemap. Admins sign in like anyone else; a row in `meet_admins` (role `owner` or `reviewer`) is what the database checks on every admin action, so the page itself grants nothing.
 
 - Overview: counts of accounts, profiles, photos to review, likes, mutual matches and suspensions.
 - Photos: approve or reject.
