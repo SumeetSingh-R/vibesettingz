@@ -1,6 +1,7 @@
 import '../web/src/fonts.css';
 import '../web/src/styles.css';
-import ClientRoot from '../web/src/shell/ClientRoot.jsx';
+// '#app-root' is ClientRoot on the real site and the stand-in version in a DEMO build (next.config.mjs).
+import Root from '#app-root';
 import { SITE_URL, SITE_NAME, TAGLINE, DESCRIPTION } from '../web/src/lib/seo.mjs';
 
 export const metadata = {
@@ -20,9 +21,7 @@ export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#
 // them the page is kept out of sight until it has (see ClientRoot). Nothing here is sent anywhere.
 const BOOT = "try{var d=document.documentElement,l=localStorage.getItem('reading.language'),s=localStorage.getItem('astro.system'),z=Intl.DateTimeFormat().resolvedOptions().timeZone;if((l&&l!=='en')||s==='vedic'||(!s&&(z==='Asia/Kolkata'||z==='Asia/Calcutta'))){d.classList.add('boot');setTimeout(function(){d.classList.remove('boot')},4000)}}catch(e){}";
 
-export default async function RootLayout({ children }) {
-  // DEMO=1 builds the same site on the prototype's stand-in backend, for testing every screen without accounts.
-  const Root = process.env.DEMO === '1' ? (await import('../web/src/demo/NextDemoRoot.jsx')).default : ClientRoot;
+export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: BOOT }} /></head>
