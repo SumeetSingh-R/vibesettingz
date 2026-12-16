@@ -350,8 +350,33 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--raised
 .city-number { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .city-number strong { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.5rem, 9vw, 3.5rem); line-height: 1; color: var(--accent-text); }
 .city-number span { color: var(--muted); }
-.city-count .bar { height: 12px; border-radius: 999px; }
-.city-count .bar > span { border-radius: 999px; }
+/* The sky over the city: one star per member needed, lit as members join. */
+.sky-frame { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.city-sky { display: block; width: 100%; aspect-ratio: 480 / 236; border-radius: 16px; background: linear-gradient(180deg, #ddccf6 0%, #ecd9f1 55%, #fbdccd 100%); }
+.sky-off circle { fill: #fff; opacity: 0.9; }
+.sky-on path { fill: var(--accent); transform-box: fill-box; transform-origin: center; animation: star-in 0.5s ease-out backwards; }
+.sky-you circle { fill: rgba(255, 255, 255, 0.75); stroke: var(--accent); stroke-width: 2; }
+.sky-you path { fill: #d9633b; }
+.sky-far { fill: #b9a2e4; opacity: 0.55; }
+.sky-near { fill: #8f73d3; opacity: 0.7; }
+@keyframes star-in { from { opacity: 0; transform: scale(0.2); } }
+@media (prefers-reduced-motion: reduce) { .sky-on path { animation: none; } }
+.sky-frame figcaption { display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; color: var(--muted); }
+.sky-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8125rem; }
+.sky-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.sky-key i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; }
+.key-on { background: var(--accent); }
+.key-you { background: #d9633b; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent); }
+.key-off { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+/* The same count as a bar with a scale under it. */
+.goal { display: flex; flex-direction: column; gap: 6px; }
+.goal-bar { position: relative; display: block; height: 16px; border-radius: 999px; background: #e4d8f3; box-shadow: inset 0 1px 2px rgba(60, 36, 110, 0.12); overflow: hidden; }
+.goal-bar > span { display: block; height: 100%; min-width: 16px; border-radius: 999px; background: linear-gradient(90deg, var(--ring-1), var(--ring-2)) left center / 100% 100% no-repeat; transition: width 0.5s ease; }
+.goal-bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(25% - 0.5px), #fff calc(25% - 0.5px) calc(25% + 0.5px), transparent calc(25% + 0.5px) calc(50% - 0.5px), #fff calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px) calc(75% - 0.5px), #fff calc(75% - 0.5px) calc(75% + 0.5px), transparent calc(75% + 0.5px)); opacity: 0.8; pointer-events: none; }
+.goal-scale { position: relative; display: block; height: 1.25rem; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.goal-scale > span { position: absolute; top: 0; transform: translateX(-50%); }
+.goal-scale > span:first-child { transform: none; }
+.goal-scale > span:last-child { transform: translateX(-100%); }
 .city-rank { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 .city-actions { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .open-now { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

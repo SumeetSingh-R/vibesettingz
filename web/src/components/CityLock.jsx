@@ -5,6 +5,7 @@ import { useT } from '../lib/language.jsx';
 import { useSystem } from '../lib/system.jsx';
 import { siteOrigin } from '../lib/site.js';
 import Icon from './Icon.jsx';
+import CitySky from './CitySky.jsx';
 
 /**
  * Vibe match is not open where this person lives yet. Matching needs enough people in one place to be
@@ -30,6 +31,7 @@ export default function CityLock({ status, actingName = null }) {
   }
 
   const left = Math.max(0, needed - count);
+  const filled = Math.min(100, (count / needed) * 100);
   const share = async () => {
     setCopyError(false);
     try { await navigator.clipboard.writeText(siteOrigin()); setCopied(true); } catch { setCopyError(true); }
@@ -50,10 +52,27 @@ export default function CityLock({ status, actingName = null }) {
       </div>
 
       <div className="card city-count">
+        <figure className="sky-frame">
+          <CitySky city={city} count={count} needed={needed} rank={actingName ? null : rank} label={t('{0} of {1} members in {2}', [count, needed, city])} />
+          <figcaption>
+            <span>{t('Each star is one member in {0}. When all {1} are lit, Vibe match opens.', [city, needed])}</span>
+            <span className="sky-key" aria-hidden="true">
+              <span><i className="key-on" />{t('Joined')}</span>
+              {rank && !actingName ? <span><i className="key-you" />{t('You')}</span> : null}
+              <span><i className="key-off" />{t('Still to join')}</span>
+            </span>
+          </figcaption>
+        </figure>
         <p className="city-number"><strong>{count}</strong><span>{t('of {0} members in {1}', [needed, city])}</span></p>
-        <span className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={Math.min(count, needed)} aria-label={t('{0} of {1} members in {2}', [count, needed, city])}>
-          <span style={{ width: `${Math.min(100, (count / needed) * 100)}%` }} />
-        </span>
+        <div className="goal">
+          <span className="goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={Math.min(count, needed)} aria-label={t('{0} of {1} members in {2}', [count, needed, city])}>
+            {/* The colour runs across the whole track, so a short bar shows only the start of it. */}
+            <span style={{ width: `${filled}%`, backgroundSize: `${filled > 0 ? 10000 / filled : 100}% 100%` }} />
+          </span>
+          <span className="goal-scale" aria-hidden="true">
+            {[0, 0.25, 0.5, 0.75, 1].map((part) => <span key={part} style={{ left: `${part * 100}%` }}>{Math.round(needed * part)}</span>)}
+          </span>
+        </div>
         <p className="hint">{left === 1 ? t('1 more to go.') : t('{0} more to go.', [left])} {t('This is the real number of members, and it moves as people join.')}</p>
         {rank && !actingName ? <p className="city-rank"><span className="tag">{t('Founding member')}</span><span>{t('You are member number {0} in {1}.', [rank, city])}</span></p> : null}
       </div>
