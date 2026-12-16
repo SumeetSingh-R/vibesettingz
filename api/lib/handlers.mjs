@@ -8,7 +8,8 @@ import { ruleChartReading } from '../../engine/src/readingText.mjs';
 import { ApiError, json, errorResponse, requireMethod, bearerToken, readJson, requireUuid } from './http.mjs';
 import { searchPlaces } from './places.mjs';
 import { languageOf, LANGUAGE_CODES, isEnglishBased } from '../../config/languages.mjs';
-import { PUSH_KINDS, pushText } from './push.mjs';
+import { PUSH_KINDS, CITY_KIND, pushText } from './push.mjs';
+import { keysFromChart, scoreBetween, whyLines } from '../../web/src/lib/meet.js';
 import { chartReadingPrompt, dailyReadingPrompt, askPrompt, parseChartReading, parseDailyReading, tidy } from './prompts.mjs';
 
 // Daily allowances per signed-in person. Readings are stored, so they are only counted when first written.
@@ -72,23 +73,29 @@ export async function handleChart(req, deps) {
 }
 
 // POST /api/chart/preview  { date, time, timezone, latitude, longitude }   (public, nothing is saved)
+/** Birth details typed by someone with no account, checked before a chart is drawn from them. */
+function previewInput(body) {
+  const input = {
+    date: body.date,
+    time: body.time == null || body.time === '' ? null : body.time,
+    timezone: body.timezone,
+    latitude: Number(body.latitude),
+    longitude: Number(body.longitude),
+  };
+  if (typeof input.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(input.date) || +input.date.slice(0, 4) < 1800 || +input.date.slice(0, 4) > 2200) {
+    throw new ApiError(400, 'invalid_input', 'date must be YYYY-MM-DD between 1800 and 2200.');
+  }
+  if (input.time !== null && (typeof input.time !== 'string' || !/^\d{2}:\d{2}$/.test(input.time))) {
+    throw new ApiError(400, 'invalid_input', 'time must be HH:MM, or left empty if unknown.');
+  }
+  return input;
+}
+
 export async function handlePreview(req) {
   try {
     requireMethod(req, 'POST');
     const body = await readJson(req);
-    const input = {
-      date: body.date,
-      time: body.time == null || body.time === '' ? null : body.time,
-      timezone: body.timezone,
-      latitude: Number(body.latitude),
-      longitude: Number(body.longitude),
-    };
-    if (typeof input.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(input.date) || +input.date.slice(0, 4) < 1800 || +input.date.slice(0, 4) > 2200) {
-      throw new ApiError(400, 'invalid_input', 'date must be YYYY-MM-DD between 1800 and 2200.');
-    }
-    if (input.time !== null && (typeof input.time !== 'string' || !/^\d{2}:\d{2}$/.test(input.time))) {
-      throw new ApiError(400, 'invalid_input', 'time must be HH:MM, or left empty if unknown.');
-    }
+    const input = previewInput(body);
     let chart;
     try {
       chart = await computeChart(input);
@@ -390,6 +397,46 @@ export async function handleAsk(req, deps) {
 // GET  /api/push                 -> { configured, publicKey }   the key a browser needs to turn alerts on
 // POST /api/push { to, kind }    -> { configured, sent }        alert someone the caller just messaged, matched with, and so on
 // The database decides whether an alert is due (push_targets); this only sends what it allows.
+/**
+ * A city has just opened: alert every member there who has alerts on. The database answers once for
+ * each opening, so asking again (or asking about a city that has not just opened) sends nothing.
+ */
+async function pushCity(body, db, push) {
+  const city = typeof body.city === 'string' ? body.city.trim() : '';
+  if (!city || city.length > 120) throw new ApiError(400, 'invalid_input', 'city is required.');
+  if (!push?.configured) return json({ configured: false, sent: 0 });
+  const target = await db.pushTargetsCity(city);
+  if (!target?.subs?.length) return json({ configured: true, sent: 0 });
+  const results = await Promise.allSettled(target.subs.map((sub) => push.send(sub, pushText(CITY_KIND, { name: target.city, language: sub.language }))));
+  const gone = target.subs.filter((_, i) => results[i].status === 'rejected' && [404, 410].includes(results[i].reason?.statusCode)).map((sub) => sub.endpoint);
+  if (gone.length) await db.pushGone(gone);
+  return json({ configured: true, sent: results.filter((r) => r.status === 'fulfilled').length });
+}
+
+/**
+ * POST /api/vibe { code, system?, date, time?, timezone, latitude, longitude }
+ * A first look for someone with no account who was sent a vibe check link. Their chart is drawn from
+ * what they typed and scored against the sender's; the answer is the headline only (the score, its
+ * band, and how much more the full reading holds). The reasons are not sent, and nothing typed is kept.
+ */
+export async function handleVibe(req, deps) {
+  try {
+    requireMethod(req, 'POST');
+    const body = await readJson(req);
+    const code = typeof body.code === 'string' ? body.code.trim().toLowerCase() : '';
+    if (!/^[a-z0-9]{10,16}$/.test(code)) throw new ApiError(404, 'not_found', 'This link has expired.');
+    const input = previewInput(body);
+    let chart;
+    try { chart = await computeChart(input); } catch (e) { throw new ApiError(400, 'invalid_input', e.message); }
+    const sender = await deps.createDb(null).inviteTeaser(code);
+    if (!sender) throw new ApiError(404, 'not_found', 'This link has expired.');
+    if (!sender.keys) throw new ApiError(409, 'not_ready', 'Their chart is not ready yet. Ask them to open vibesettinz once, then try the link again.');
+    const match = scoreBetween({ user_id: 'visitor', gender: null, keys: keysFromChart(chart) }, { user_id: 'sender', gender: sender.gender ?? null, keys: sender.keys }, body.system === 'western' ? 'western' : 'vedic');
+    const { good, care } = whyLines(match);
+    return json({ name: sender.name, system: match.system, total: match.total, max: match.max, band: match.band, strengths: good.length, care: Boolean(care), tests: match.kootas.length }, 200, { 'cache-control': 'no-store' });
+  } catch (e) { return errorResponse(e); }
+}
+
 export async function handlePush(req, deps) {
   try {
     const push = deps.push;
@@ -398,6 +445,7 @@ export async function handlePush(req, deps) {
     const db = deps.createDb(bearerToken(req));
     await db.getUserId();
     const body = await readJson(req);
+    if (body.kind === CITY_KIND) return await pushCity(body, db, push);
     const to = requireUuid(body.to, 'to');
     if (!PUSH_KINDS.includes(body.kind)) throw new ApiError(400, 'invalid_input', 'kind is not one this endpoint knows.');
     if (!push?.configured) return json({ configured: false, sent: 0 });

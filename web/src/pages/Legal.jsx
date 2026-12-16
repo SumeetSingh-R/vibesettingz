@@ -113,6 +113,7 @@ export function Privacy() {
         <li><strong>Charts, readings and questions.</strong> The charts worked out from those details, the readings written for you, and the questions you ask with their answers.</li>
         <li><strong>Your Vibe match profile, if you make one.</strong> Your first name, year of birth, gender, who you are interested in, what you are looking for, city, and whatever else you choose to add, such as height, education, work, interests, diet, religion, community, mother tongue, family details and income range. Also your photos.</li>
         <li><strong>What you do.</strong> Likes and passes, matches, messages, blocks and reports, vibe-check links, your filters, and any family helpers with what they did for you.</li>
+        <li><strong>If you open a vibe check link without an account.</strong> The birth details you type are used once to work out your score and are not stored. They are saved only if you go on to create an account.</li>
         <li><strong>Settings.</strong> Your language, whether you see Western or Vedic astrology first, and, if you turn alerts on, the address your browser gives us for sending them.</li>
         <li><strong>Technical data.</strong> Our hosting providers process your IP address and basic request data to deliver the site and keep it secure.</li>
       </ul>
@@ -136,7 +137,8 @@ export function Privacy() {
       <ul>
         <li><strong>Other signed-in members</strong> see your Vibe match profile and your approved photos. To work out a score, the app also shares the signs of your Sun, Moon, Venus, Mars and rising sign and a few similar chart facts. They never see your date, time or place of birth. Taken together with your age, those signs can let someone who knows astrology estimate your birthday to within a day or two.</li>
         <li><strong>A person you match with</strong> sees the messages you send them.</li>
-        <li><strong>Someone you send a vibe check to</strong> sees the result and your first name.</li>
+        <li><strong>Someone you send a vibe check to</strong> sees your first name and your score together, and can see that score before they have an account. The same few chart facts are used to work it out, so send the link only to people you are happy to share that with.</li>
+        <li><strong>Members in your city</strong> see how many members live there, as a number only.</li>
         <li><strong>A family helper you invite</strong> sees the people you can meet. They can like or chat for you only if you allow it.</li>
         <li><strong>Our moderators</strong> see profiles, photos and reports. They do not see your birth details, charts, readings or conversations.</li>
       </ul>

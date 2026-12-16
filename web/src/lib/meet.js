@@ -158,14 +158,25 @@ export function chartFromKeys(k) {
   return { timeKnown: k.time_known, vedic: { planets: [{ name: 'Moon', longitude, rashiIndex: Math.floor(longitude / 30) + 1 }, { name: 'Mars', rashiIndex: k.mars_rashi, house: k.mars_house }] } };
 }
 /**
+ * Which of two people takes the first role when tradition does not say (any pair that is not a man and
+ * a woman). It is decided by the two charts, so the pair gets the same score from either side, and a
+ * visitor who has no account yet gets the score they will see once they have one. Two identical
+ * charts fall back to the ids.
+ */
+const chartOrder = (k) => [k.moon_pada, k.mars_rashi, k.mars_house ?? 0, k.lagna_rashi ?? 0].map((n) => String(n).padStart(3, '0')).join('.');
+function firstByChart(a, b) {
+  const [x, y] = [chartOrder(a.keys), chartOrder(b.keys)];
+  return x === y ? String(a.user_id) < String(b.user_id) : x < y;
+}
+/**
  * The match between two people in the chosen system, with the other system's match as `other`.
  * Vedic: the 36-point match. Tradition scores a groom and a bride, so a man and a woman take those
- * roles; any other pair is ordered by id, so both people see the same score.
+ * roles; any other pair is ordered by their charts, so both people see the same score.
  * Western: a score out of 100 from the two people's signs. When either person's signs are not saved
  * yet, the Vedic match is returned whatever was asked for (its `system` says which one it is).
  */
 export function scoreBetween(a, b, system = 'vedic') {
-  const aFirst = a.gender === 'man' && b.gender === 'woman' ? true : a.gender === 'woman' && b.gender === 'man' ? false : String(a.user_id) < String(b.user_id);
+  const aFirst = a.gender === 'man' && b.gender === 'woman' ? true : a.gender === 'woman' && b.gender === 'man' ? false : firstByChart(a, b);
   const [groom, bride] = aFirst ? [a, b] : [b, a];
   const vedic = { system: 'vedic', ...matchVedic(chartFromKeys(groom.keys), chartFromKeys(bride.keys)) };
   const sa = signsOf(a.keys);

@@ -77,6 +77,15 @@ export function sendPush(kind, to) {
 }
 
 /**
+ * Ask for the "your city is open" alert to go out to members in a city. Safe to call whenever a city may
+ * have just opened: the database answers once for each opening and ignores every other call.
+ */
+export function sendCityPush(city) {
+  if (!city) return;
+  api('/api/push', { method: 'POST', auth: true, body: { kind: 'city_open', city } }).catch(() => {});
+}
+
+/**
  * Make a push key pair on this device, for the site owner to copy into the server's settings.
  * Nothing is sent anywhere: the keys exist only on the screen until they are pasted.
  */

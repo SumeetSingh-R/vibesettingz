@@ -7,7 +7,7 @@ import { formatDate } from '../lib/format.js';
 import AdminPhotos from './AdminPhotos.jsx';
 import { deleteAccount } from '../lib/photos.js';
 import { api } from '../lib/api.js';
-import { makePushKeys } from '../lib/push.js';
+import { makePushKeys, sendCityPush } from '../lib/push.js';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { Segmented } from '../components/controls.jsx';
 
@@ -238,11 +238,12 @@ function Alerts() {
 }
 
 /**
- * Owners only: the cities where members live. Vibe match opens in a city by itself once enough members
- * live there; an owner can open one sooner, and take that back. Opening a city tells its members.
+ * Owners only: the cities where members live. With the city-by-city rule on, Vibe match opens in a city
+ * by itself once enough members live there; an owner can open one sooner, and take that back. Opening a
+ * city tells its members. With the rule off, Vibe match is open everywhere and the numbers are only a count.
  */
 function Cities() {
-  const cities = useRemembered('admin:cities', () => call('admin_cities'), { maxAge: 0 });
+  const board = useRemembered('admin:cities', () => call('admin_cities'), { maxAge: 0 });
   const [asking, setAsking] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -251,50 +252,91 @@ function Cities() {
     setBusy(true);
     setError(null);
     try {
-      await call('admin_open_city', { p_city: city.city, p_on: on });
-      cities.set((list) => list.map((c) => (c.city === city.city ? { ...c, early: on, opened_at: on ? new Date().toISOString() : null } : c)));
+      await call('admin_open_city', { p_city: city.key, p_on: on });
+      board.set((old) => ({ ...old, cities: old.cities.map((c) => (c.key === city.key ? { ...c, early: on, opened_at: on ? new Date().toISOString() : null } : c)) }));
       setAsking(null);
-      forget('cityStatus'); // an owner who lives there sees the change on their own Vibe match at once
+      forget('cityStatus', 'discover'); // an owner who lives there sees the change on their own Vibe match at once
+      if (on) sendCityPush(city.key);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  async function rule(on) {
+    setBusy(true);
+    setError(null);
+    try {
+      await call('admin_city_gate', { p_on: on });
+      board.set((old) => ({ ...old, gate_on: on }));
+      setAsking(null);
+      forget('cityStatus', 'discover');
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
 
-  if (cities.error) return <p className="error" role="alert">{cities.error}</p>;
-  if (!cities.data) return <ListSkeleton label="Loading…" />;
-  const needed = cities.data[0]?.needed ?? 200;
-  const open = cities.data.filter((c) => c.reached || c.early).length;
+  if (board.error) return <p className="error" role="alert">{board.error}</p>;
+  if (!board.data) return <ListSkeleton label="Loading…" />;
+  const { gate_on: ruleOn, needed, cities } = board.data;
+  const open = cities.filter((c) => c.reached || c.early).length;
   return (
     <>
-      <p className="muted">Vibe match opens in a city by itself when {needed} members live there. You can open a city sooner. Its members get an alert the moment it opens. {open} of {cities.data.length} cities are open.</p>
+      <div className="card admin-city">
+        <div className="admin-row">
+          <div>
+            <p><strong>{ruleOn ? 'City by city is on' : 'City by city is off'}</strong></p>
+            <p className="hint">{ruleOn
+              ? `Vibe match opens in a city by itself when ${needed} members live there. Members in a locked city see how close it is and are asked to invite people.`
+              : `Vibe match is open everywhere, whatever the numbers below. Turn this on to make each city wait for ${needed} members.`}</p>
+          </div>
+          {ruleOn ? <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking('rule:off'); setError(null); }}>Turn off</button>
+            : <button type="button" className="btn small" disabled={busy} onClick={() => { setAsking('rule:on'); setError(null); }}>Turn on</button>}
+        </div>
+        {asking === 'rule:on' ? (
+          <div className="admin-confirm" role="group" aria-label="Turn city by city on">
+            <p><strong>Turn city by city on?</strong> Members in every city below {needed} stop seeing new people until their city opens. {cities.length - open} of {cities.length} cities would be locked. Chats and matches stay. Open any city first if you want it ready.</p>
+            <div className="admin-actions">
+              <button type="button" className="btn small" disabled={busy} onClick={() => rule(true)}>{busy ? 'Turning on…' : 'Turn on'}</button>
+              <button type="button" className="link" onClick={() => setAsking(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : null}
+        {asking === 'rule:off' ? (
+          <div className="admin-confirm" role="group" aria-label="Turn city by city off">
+            <p><strong>Turn city by city off?</strong> Vibe match opens for everyone, everywhere. No alert is sent.</p>
+            <div className="admin-actions">
+              <button type="button" className="btn small danger" disabled={busy} onClick={() => rule(false)}>{busy ? 'Turning off…' : 'Turn off'}</button>
+              <button type="button" className="link" onClick={() => setAsking(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+      <p className="muted">{ruleOn ? `You can open a city sooner. Its members get an alert the moment it opens. ${open} of ${cities.length} cities are open.` : 'You can open cities ahead of time, so they are ready when you turn the rule on. No alert is sent while it is off.'}</p>
       {error ? <p className="error" role="alert">{error}</p> : null}
-      {cities.data.length === 0 ? <div className="empty card"><p>No member has said where they live yet.</p></div> : null}
+      {cities.length === 0 ? <div className="empty card"><p>No member has said where they live yet.</p></div> : null}
       <ul className="meet-list">
-        {cities.data.map((c) => {
+        {cities.map((c) => {
           const left = Math.max(0, c.needed - c.count);
           const members = `${c.count} ${c.count === 1 ? 'member' : 'members'}`;
           return (
-            <li key={c.city} className="card admin-city">
+            <li key={c.key} className="card admin-city">
               <div className="admin-row">
                 <div>
                   <p><strong>{c.city}</strong> <span className="hint">{members}</span></p>
-                  <p className="hint">{c.reached ? `Reached ${c.needed}, so it opened by itself.` : c.early ? `Opened by an owner on ${formatDate(c.opened_at)}, ${left} short of ${c.needed}.` : `Locked. ${left} more to reach ${c.needed}.`}</p>
+                  <p className="hint">{c.reached ? `Reached ${c.needed}, so it opened by itself.` : c.early ? `Opened by an owner on ${formatDate(c.opened_at)}, ${left} short of ${c.needed}.` : `${ruleOn ? 'Locked' : 'Not opened'}. ${left} more to reach ${c.needed}.`}</p>
                 </div>
                 {c.reached ? <span className="tag good-tag">Open</span>
-                  : c.early ? <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking(`lock:${c.city}`); setError(null); }}>Lock again</button>
-                    : <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking(`open:${c.city}`); setError(null); }}>Open now</button>}
+                  : c.early ? <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking(`lock:${c.key}`); setError(null); }}>Lock again</button>
+                    : <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking(`open:${c.key}`); setError(null); }}>Open now</button>}
               </div>
               <span className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.needed} aria-valuenow={Math.min(c.count, c.needed)} aria-label={`${c.count} of ${c.needed} members in ${c.city}`}><span style={{ width: `${Math.min(100, (c.count / c.needed) * 100)}%` }} /></span>
-              {asking === `open:${c.city}` ? (
+              {asking === `open:${c.key}` ? (
                 <div className="admin-confirm" role="group" aria-label={`Open ${c.city}`}>
-                  <p><strong>Open Vibe match in {c.city} now?</strong> It has {members}, {left} short of {c.needed}. Everyone there gets an alert and can start matching straight away.</p>
+                  <p><strong>Open Vibe match in {c.city} now?</strong> It has {members}, {left} short of {c.needed}. {ruleOn ? 'Everyone there gets an alert and can start matching straight away.' : 'It will be open from the moment you turn the rule on. No alert is sent now.'}</p>
                   <div className="admin-actions">
                     <button type="button" className="btn small" disabled={busy} onClick={() => put(c, true)}>{busy ? 'Opening…' : `Open ${c.city}`}</button>
                     <button type="button" className="link" onClick={() => setAsking(null)}>Cancel</button>
                   </div>
                 </div>
               ) : null}
-              {asking === `lock:${c.city}` ? (
+              {asking === `lock:${c.key}` ? (
                 <div className="admin-confirm" role="group" aria-label={`Lock ${c.city} again`}>
-                  <p><strong>Lock Vibe match in {c.city} again?</strong> Members there stop seeing new people until it reaches {c.needed}. Their chats and matches stay. No alert is sent.</p>
+                  <p><strong>Lock Vibe match in {c.city} again?</strong> {ruleOn ? `Members there stop seeing new people until it reaches ${c.needed}.` : `It will wait for ${c.needed} members once the rule is on.`} Their chats and matches stay. No alert is sent.</p>
                   <div className="admin-actions">
                     <button type="button" className="btn small danger" disabled={busy} onClick={() => put(c, false)}>{busy ? 'Locking…' : `Lock ${c.city}`}</button>
                     <button type="button" className="link" onClick={() => setAsking(null)}>Cancel</button>

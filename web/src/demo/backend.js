@@ -45,13 +45,16 @@ const livesIn = (name) => db.meet_profiles.filter((p) => sameCity(cityOf(p), nam
 const cityCount = (name) => (sameCity(name, 'Jaipur') ? CITY_MOMENTS[cityMoment()][0] : Math.max(livesIn(name).length, CITY_SAMPLE[Object.keys(CITY_SAMPLE).find((k) => sameCity(k, name))] ?? 0));
 // A city an owner opened before it reached the number: { 'surat': { at, by } }.
 const openedEarly = (name) => db.city_early?.[name.toLowerCase()] ?? null;
-const cityIsOpen = (name) => cityCount(name) >= CITY_GOAL || Boolean(openedEarly(name));
+// The rule itself can be switched off by an owner; then Vibe match is open everywhere. The prototype starts with it on.
+const ruleOn = () => db.city_rule !== false;
+const cityReached = (name) => cityCount(name) >= CITY_GOAL;
+const cityIsOpen = (name) => !ruleOn() || cityReached(name) || Boolean(openedEarly(name));
 /** A city has just opened: everyone who lives there is told, once. */
-function announceCity(name) { for (const person of livesIn(name)) notify(person.user_id, 'city_open', null, name); }
+function announceCity(name) { if (ruleOn()) for (const person of livesIn(name)) notify(person.user_id, 'city_open', null, name); }
 export function setCityMoment(moment) {
-  const was = cityIsOpen('Jaipur');
+  const was = cityReached('Jaipur') || Boolean(openedEarly('Jaipur'));
   db.city_moment = moment;
-  if (!was && cityIsOpen('Jaipur')) announceCity('Jaipur'); // the 200th member has just joined
+  if (!was && cityReached('Jaipur')) announceCity('Jaipur'); // the 200th member has just joined
   save();
 }
 const liveInvite = (code) => db.meet_invites.find((x) => x.code === String(code ?? '').toLowerCase() && Date.parse(x.expires_at) > Date.now());
@@ -344,28 +347,30 @@ const RPC = {
     const city = cityOf(me);
     if (!city) return { city: null, count: 0, needed: CITY_GOAL, open: false, rank: null };
     const count = cityCount(city);
-    return { city, count, needed: CITY_GOAL, open: cityIsOpen(city), rank: sameCity(city, 'Jaipur') ? CITY_MOMENTS[cityMoment()][1] : count };
+    return { city, count, needed: CITY_GOAL, open: cityIsOpen(city), rank: !ruleOn() ? null : sameCity(city, 'Jaipur') ? CITY_MOMENTS[cityMoment()][1] : count };
   },
   // Owners only: every city where members live, the number in each, and whether Vibe match is open there.
   admin_cities(uid) {
     admin(uid, true);
     const names = [...new Set([...db.meet_profiles.map(cityOf).filter(Boolean), ...Object.keys(CITY_SAMPLE)].map((n) => n.toLowerCase()))]
       .map((key) => Object.keys(CITY_SAMPLE).find((k) => k.toLowerCase() === key) ?? db.meet_profiles.map(cityOf).find((n) => n.toLowerCase() === key));
-    return names.map((city) => {
+    return { gate_on: ruleOn(), needed: CITY_GOAL, cities: names.map((city) => {
       const count = cityCount(city);
-      const reached = count >= CITY_GOAL;
-      return { city, count, needed: CITY_GOAL, reached, early: !reached && Boolean(openedEarly(city)), opened_at: openedEarly(city)?.at ?? null };
-    }).sort((x, y) => y.count - x.count || x.city.localeCompare(y.city));
+      const reached = cityReached(city);
+      return { key: city.toLowerCase(), city, count, needed: CITY_GOAL, reached, early: !reached && Boolean(openedEarly(city)), opened_at: openedEarly(city)?.at ?? null };
+    }).sort((x, y) => y.count - x.count || x.city.localeCompare(y.city)) };
   },
+  // Owners only: put the city-by-city rule in force, or lift it.
+  admin_city_gate(uid, { p_on }) { admin(uid, true); db.city_rule = Boolean(p_on); return null; },
   // Owners only: open Vibe match in a city before it reaches the number, or take that back.
   admin_open_city(uid, { p_city, p_on }) {
     admin(uid, true);
     const key = String(p_city ?? '').trim().toLowerCase();
     if (!key) throw refuse('Choose a city.', 'P0001', 400);
-    const was = cityIsOpen(p_city);
+    const was = cityReached(p_city) || Boolean(openedEarly(p_city));
     db.city_early = { ...(db.city_early ?? {}) };
     if (p_on) db.city_early[key] = { at: now(), by: uid }; else delete db.city_early[key];
-    if (!was && cityIsOpen(p_city)) announceCity(p_city);
+    if (!was && p_on) announceCity(Object.keys(CITY_SAMPLE).find((k) => k.toLowerCase() === key) ?? db.meet_profiles.map(cityOf).find((n) => n.toLowerCase() === key) ?? p_city);
     return null;
   },
   open_invite(uid, { p_code }) {

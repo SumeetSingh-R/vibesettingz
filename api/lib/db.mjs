@@ -7,8 +7,9 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../config/public.mjs'
 export function createDb(token, env = process.env) {
   const url = env.SUPABASE_URL || SUPABASE_URL;
   const key = env.SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY;
+  // Without a token the call is made as a visitor: only what the database lets anyone do will work.
   const supabase = createClient(url, key, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    global: token ? { headers: { Authorization: `Bearer ${token}` } } : {},
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 
@@ -100,6 +101,24 @@ export function createDb(token, env = process.env) {
     async pushTargets(to, kind) {
       const { data, error } = await supabase.rpc('push_targets', { p_to: to, p_kind: kind });
       if (error) fail(error, 'pushTargets');
+      return data;
+    },
+
+    /** The devices to alert when a city has just opened. Null unless it opened in the last few minutes and nobody has been told yet. */
+    async pushTargetsCity(city) {
+      const { data, error } = await supabase.rpc('push_targets_city', { p_city: city });
+      if (error) fail(error, 'pushTargetsCity');
+      return data;
+    },
+
+    /**
+     * The person behind a vibe check link, for scoring a visitor against them: first name, gender and
+     * match keys. Null when the link is unknown or has ended. Works without a signed-in user.
+     */
+    async inviteTeaser(code) {
+      const { data, error } = await supabase.rpc('invite_teaser', { p_code: code });
+      if (error?.message?.includes('teaser:limit')) throw new ApiError(429, 'limit_reached', 'This link has been opened too many times. Ask for a new one.');
+      if (error) fail(error, 'inviteTeaser');
       return data;
     },
 

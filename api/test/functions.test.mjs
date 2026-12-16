@@ -4,8 +4,8 @@ import { ROUTES, dispatch } from '../routes.mjs';
 
 // Every endpoint is one entry in api/routes.mjs. A mistake there (a missing import, a wrong name)
 // would otherwise only show once the site is live, so load the table and try each address.
-test('server endpoints: all ten are in the table and each answers a request', async () => {
-  assert.deepEqual(Object.keys(ROUTES).sort(), ['/api/ask', '/api/chart', '/api/chart/preview', '/api/horoscope', '/api/i18n', '/api/match', '/api/places', '/api/push', '/api/reading', '/api/today']);
+test('server endpoints: all eleven are in the table and each answers a request', async () => {
+  assert.deepEqual(Object.keys(ROUTES).sort(), ['/api/ask', '/api/chart', '/api/chart/preview', '/api/horoscope', '/api/i18n', '/api/match', '/api/places', '/api/push', '/api/reading', '/api/today', '/api/vibe']);
   for (const path of Object.keys(ROUTES)) {
     // The wrong method is refused by the handler itself, which shows the request reached it.
     const res = await dispatch(new Request(`http://localhost${path}`, { method: 'DELETE' }));

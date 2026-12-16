@@ -7,6 +7,8 @@ import hi from '../../i18n/seed/hi.mjs';
 import hg from '../../i18n/seed/hg.mjs';
 
 export const PUSH_KINDS = ['message', 'match', 'invite_accepted', 'family_joined', 'family_suggested', 'photo_approved', 'photo_rejected'];
+// Sent to everyone in a city at once, so it is asked for by city and not by person.
+export const CITY_KIND = 'city_open';
 
 // The words are the same ones the Notifications page uses, so Hindi comes from the same hand-written list.
 const TEXT = {
@@ -17,6 +19,7 @@ const TEXT = {
   family_suggested: ['{0} suggested someone for you', () => '/discover'],
   photo_approved: ['Your photo was approved', () => '/me'],
   photo_rejected: ['A photo was not approved', () => '/me'],
+  city_open: ['Vibe match is now open in {0}', () => '/discover'],
 };
 const WORDS = { hi, hg };
 const NOBODY = { en: 'Someone', hi: hi.Someone ?? 'Someone', hg: hg.Someone ?? 'Someone' };
@@ -29,7 +32,8 @@ export function pushText(kind, { name = '', actor = null, language = 'en' } = {}
   const [english, path] = TEXT[kind];
   const lang = WORDS[language] ? language : 'en';
   const template = WORDS[lang]?.[english] ?? english;
-  return { title: 'vibesettinz', body: template.replace('{0}', name || NOBODY[lang]), url: actor ? path(actor) : '/notifications', tag: `${kind}:${actor ?? ''}` };
+  const url = kind === CITY_KIND ? path() : actor ? path(actor) : '/notifications';
+  return { title: 'vibesettinz', body: template.replace('{0}', name || NOBODY[lang]), url, tag: `${kind}:${actor ?? ''}` };
 }
 
 /** The sender. `configured` is false until the owner has added both keys. */

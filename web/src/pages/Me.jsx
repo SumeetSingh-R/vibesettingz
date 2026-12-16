@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
-import { useRemembered, store } from '../lib/cache.js';
+import { useRemembered, store, forget } from '../lib/cache.js';
+import { sendCityPush } from '../lib/push.js';
 import { useAuth } from '../shell/Shell.jsx';
 import { useAccount } from '../lib/account.jsx';
 import { useInbox } from '../lib/inbox.jsx';
@@ -150,6 +151,9 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey, refresh })
     // Matching reads a few facts from the chart; save them so other people can be matched with this profile.
     saveOwnKeys(userId, self.id).catch(() => {});
     forgetDiscover(userId);
+    // Where the person lives decides whether Vibe match is open for them, and their joining may be what opens their city.
+    forget('cityStatus');
+    sendCityPush(row.city);
     store(cacheKey, { profile: row, photos });
   }
 
