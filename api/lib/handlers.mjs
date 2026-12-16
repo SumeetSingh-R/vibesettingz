@@ -217,7 +217,9 @@ export async function handleI18n(req, deps) {
     const lang = new URL(req.url).searchParams.get('lang');
     if (!LANGUAGE_CODES.includes(lang) || isEnglishBased(lang)) throw new ApiError(400, 'invalid_input', 'lang must be one of the supported languages.');
     const { catalog, seed } = await deps.loadCatalog(lang);
-    const translator = await translatorOf(deps);
+    // A language whose bundled file covers every line (Hindi) needs neither storage nor the model.
+    const bundled = catalog.every((s) => seed[s] || !/\p{L}/u.test(s));
+    const translator = bundled ? null : await translatorOf(deps);
     let strings = {};
     let complete = false;
     if (translator) {
@@ -226,7 +228,7 @@ export async function handleI18n(req, deps) {
       for (const s of catalog) if (seed[s]) strings[s] = seed[s];
       complete = catalog.every((s) => seed[s] || !/\p{L}/u.test(s));
     }
-    // A finished language can sit in the CDN and the browser; an unfinished one is asked for again.
+    // A finished language is kept by the visitor's browser; an unfinished one is asked for again.
     const cache = complete ? { 'cache-control': 'private, max-age=3600' } : { 'cache-control': 'no-store' };
     return json({ lang, complete, strings }, 200, cache);
   } catch (e) { return errorResponse(e); }
