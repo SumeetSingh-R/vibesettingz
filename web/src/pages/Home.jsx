@@ -66,7 +66,7 @@ const FAQS = [
   [msg('What if I don\'t know my birth time?'), msg('Tick "I don\'t know my birth time". Your chart is still drawn from your Moon sign. A few details that depend on the exact time are left out.')],
   [msg('How does "Ask your chart" work?'), msg('The app first works out the facts of your chart. An AI model then writes the answer in plain words from those facts only. Timing is given as ranges of months, never as a date or a promise.')],
   [msg('Why is my Vedic sign different from my Western sign?'), msg('Vedic astrology measures the zodiac against the stars and Western astrology against the seasons. The two are about 24 degrees apart today, so many people have a different sign in each.')],
-  [msg('Is it free?'), msg('Yes. vibesettinz is free to use, and its code is open source.')],
+  [msg('Is it free?'), msg('Yes. vibesettinz is free to use.')],
 ];
 
 // The same page for a reader who sees Western astrology first: these lines replace the Vedic ones

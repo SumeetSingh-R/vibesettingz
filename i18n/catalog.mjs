@@ -1146,7 +1146,7 @@ export default [
  "Year",
  "Yes, if you invite them. You make your profile yourself, then send a parent a link and choose what they can do. You can change that, or remove them, at any time.",
  "Yes. The app opens in the system most people use where you are: Vedic in India, Western elsewhere. Switch at any time: your charts, horoscope and vibe score follow your choice.",
- "Yes. vibesettinz is free to use, and its code is open source.",
+ "Yes. vibesettinz is free to use.",
  "Yoni",
  "you",
  "You",

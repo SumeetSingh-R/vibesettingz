@@ -48,7 +48,7 @@ export default {
  "Why is my Vedic sign different from my Western sign?": "ヴェーダ占星術の星座が西洋占星術と違うのはなぜですか？",
  "Vedic astrology measures the zodiac against the stars and Western astrology against the seasons. The two are about 24 degrees apart today, so many people have a different sign in each.": "ヴェーダ占星術は星を基準に、西洋占星術は季節を基準に黄道を測ります。現在その差は約24度あるため、多くの人は二つの方式で星座が異なります。",
  "Is it free?": "無料ですか？",
- "Yes. vibesettinz is free to use, and its code is open source.": "はい。vibesettinzは無料で使え、コードはオープンソースです。",
+ "Yes. vibesettinz is free to use.": "はい。vibesettinzは無料で使えます。",
  "Read your kundli. Meet people who fit it.": "クンドリを読む。合う人に出会う。",
  "vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours. Your family can join in when you say so.": "vibesettinzはあなたの出生チャートを作り、やさしい言葉で解説し、チャートの相性が良い人を紹介します。あなたが望めば、家族も参加できます。",
  "Read my day": "今日を読む",

@@ -48,7 +48,7 @@ export default {
  "Why is my Vedic sign different from my Western sign?": "베다 별자리가 서양 별자리와 다른 이유는 무엇인가요?",
  "Vedic astrology measures the zodiac against the stars and Western astrology against the seasons. The two are about 24 degrees apart today, so many people have a different sign in each.": "베다 점성술은 별을 기준으로, 서양 점성술은 계절을 기준으로 황도대를 측정해요. 지금은 둘 사이에 약 24도 차이가 있어서, 두 방식의 별자리가 다른 사람이 많아요.",
  "Is it free?": "무료인가요?",
- "Yes. vibesettinz is free to use, and its code is open source.": "네. vibesettinz는 무료이고 코드는 오픈 소스예요.",
+ "Yes. vibesettinz is free to use.": "네. vibesettinz는 무료예요.",
  "Read your kundli. Meet people who fit it.": "내 쿤들리를 읽고, 잘 맞는 사람을 만나세요.",
  "vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours. Your family can join in when you say so.": "vibesettinz는 내 출생 차트를 그리고, 쉬운 말로 설명하고, 차트가 잘 맞는 사람들을 보여 줘요. 내가 원할 때 가족도 함께할 수 있어요.",
  "Read my day": "오늘 하루 읽기",

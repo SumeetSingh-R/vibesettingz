@@ -48,7 +48,7 @@ export default {
  "Why is my Vedic sign different from my Western sign?": "¿Por qué mi signo védico es distinto de mi signo occidental?",
  "Vedic astrology measures the zodiac against the stars and Western astrology against the seasons. The two are about 24 degrees apart today, so many people have a different sign in each.": "La astrología védica mide el zodiaco respecto a las estrellas y la occidental respecto a las estaciones. Hoy las separan unos 24 grados, así que muchas personas tienen un signo distinto en cada una.",
  "Is it free?": "¿Es gratis?",
- "Yes. vibesettinz is free to use, and its code is open source.": "Sí. vibesettinz es gratis y su código es abierto.",
+ "Yes. vibesettinz is free to use.": "Sí. vibesettinz es gratis.",
  "Read your kundli. Meet people who fit it.": "Lee tu kundli. Conoce a quien encaja con él.",
  "vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours. Your family can join in when you say so.": "vibesettinz dibuja tu carta natal, la explica en palabras sencillas y te muestra personas cuyas cartas encajan con la tuya. Tu familia puede sumarse cuando tú lo digas.",
  "Read my day": "Leer mi día",

@@ -178,7 +178,7 @@ export default {
  "Who can see my profile and photos?": "Meri profile aur photos kaun dekh sakta hai?",
  "Why today reads this way": "Aaj aisa kyun hai",
  "Widen your filters to meet more people, or browse the full list.": "Aur logon se milne ke liye filters thode khol do, ya poori list dekho.",
- "Yes. vibesettinz is free to use, and its code is open source.": "Haan. vibesettinz bilkul free hai, aur iska code open source hai.",
+ "Yes. vibesettinz is free to use.": "Haan. vibesettinz bilkul free hai.",
  "You": "Tum",
  "You and {0}": "Tum aur {0}",
  "You and {0} matched": "Tum aur {0} match ho gaye",

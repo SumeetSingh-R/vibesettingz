@@ -942,7 +942,7 @@ export default {
  "Write a line or two about yourself": "अपने बारे में एक-दो पंक्तियाँ लिखें",
  "Writing the reading for this chart…": "इस कुंडली का फल लिखा जा रहा है…",
  "Yes, if you invite them. You make your profile yourself, then send a parent a link and choose what they can do. You can change that, or remove them, at any time.": "हाँ, अगर आप उन्हें बुलाएँ। प्रोफ़ाइल आप ख़ुद बनाते हैं, फिर माता-पिता को लिंक भेजते हैं और चुनते हैं कि वे क्या कर सकते हैं। आप इसे कभी भी बदल सकते हैं या उन्हें हटा सकते हैं।",
- "Yes. vibesettinz is free to use, and its code is open source.": "हाँ। vibesettinz इस्तेमाल करने के लिए मुफ़्त है, और इसका कोड ओपन सोर्स है।",
+ "Yes. vibesettinz is free to use.": "हाँ। vibesettinz इस्तेमाल करने के लिए मुफ़्त है।",
  "Yoni": "योनि",
  "you": "आप",
  "You": "आप",
