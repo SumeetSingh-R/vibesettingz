@@ -9,11 +9,6 @@ import { clearDevice } from '../lib/consent.js';
 // Terms, Privacy Policy and the Cookie page. They are written in English and are not machine-translated:
 // a legal text has to say one thing, so every language reads the same wording.
 
-/** A fact from config/legal.mjs, or a clear marker when it has not been filled in yet. */
-function Fact({ value, what }) {
-  return value ? <>{value}</> : <mark className="todo">[{what}: to be added before launch]</mark>;
-}
-
 /** How to reach the people behind the service: the same two ways everywhere they are named. */
 function Contact() {
   return <><a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> or <a href={`tel:${LEGAL.phone.replace(/\s/g, '')}`}>{LEGAL.phone}</a></>;
@@ -95,7 +90,7 @@ export function Terms() {
       <p>Planet positions are calculated with <a href="https://www.astro.com/swisseph/">Swiss Ephemeris</a>. Place names and coordinates come from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
 
       <h2>13. The law that applies</h2>
-      <p>These terms are governed by <Fact value={LEGAL.governingLaw} what="governing law" />. If you live in the European Union or the United Kingdom, you also keep the protection of the consumer laws of your own country, and you may bring a claim in its courts.</p>
+      <p>If you live in the European Union or the United Kingdom, you keep the protection of the consumer laws of your own country, and you may bring a claim in its courts.</p>
 
       <h2>14. Changes to these terms</h2>
       <p>When we change these terms in a way that matters, we change the version date above and tell you in the app. If you keep using vibesettinz after that, you accept the new terms. If you do not agree, you can delete your account.</p>
@@ -109,7 +104,7 @@ export function Privacy() {
       <p className="lede">This page says what vibesettinz knows about you, why, who can see it, and what you can do about it.</p>
 
       <h2>1. Who is responsible</h2>
-      <p>The service is run under the name {LEGAL.operator} and is represented by {LEGAL.representative}, who decides how your information is used. Contact: <Contact />. Representative in the European Union: <Fact value={LEGAL.euRepresentative} what="EU representative, if one is required" />.</p>
+      <p>The service is run under the name {LEGAL.operator} and is represented by {LEGAL.representative}, who decides how your information is used. Contact: <Contact />. People in the European Union and the United Kingdom can reach {LEGAL.euContact} at the same email address and phone number.</p>
 
       <h2>2. What we hold</h2>
       <ul>
@@ -154,13 +149,13 @@ export function Privacy() {
         <li><strong>Google</strong>, only if you sign in with Google, or choose a language whose letters are loaded from Google Fonts (see the Cookies page).</li>
         <li><strong>Your browser's notification service</strong> (run by Apple, Google or Mozilla), only if you turn alerts on.</li>
       </ul>
-      <p>This means your information is stored in India and handled in the United States. Safeguards for transfers from the European Union and the United Kingdom: <mark className="todo">[to be confirmed with each provider before launch]</mark>.</p>
+      <p>This means your information is stored in India and handled in the United States. If you live in the European Union or the United Kingdom, you can ask us for details of the safeguards used when your information is moved: write to <Contact />.</p>
 
       <h2>8. How long we keep it</h2>
       <p>We keep your information while you have an account. Deleting your account removes your profile, charts, readings, photos, likes and messages. Copies in our providers' backups can take some further time to clear.</p>
 
       <h2>9. Your rights</h2>
-      <p>You can see and correct most of your information in the app, and delete your account from your account page. You can also ask us for a copy of your information, ask us to correct or delete it, ask us to stop or limit a use of it, and withdraw a consent you gave. Write to <Fact value={LEGAL.email} what="contact email" />. If you are unhappy with our answer, you can complain to the data protection authority where you live.</p>
+      <p>You can see and correct most of your information in the app, and delete your account from your account page. You can also ask us for a copy of your information, ask us to correct or delete it, ask us to stop or limit a use of it, and withdraw a consent you gave. Write to <Contact />. If you are unhappy with our answer, you can complain to the data protection authority where you live.</p>
 
       <h2>10. Age</h2>
       <p>vibesettinz is for adults aged 18 and over. We remove accounts that we learn belong to someone younger.</p>

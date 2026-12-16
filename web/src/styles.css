@@ -898,7 +898,6 @@ table.meanings td.meaning { color: var(--muted); font-size: 0.875rem; min-width:
 /* ---------- Legal pages, first-visit notice ---------- */
 .legal h2 { font-size: 1.25rem; margin-top: 12px; }
 .legal ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
-.legal mark.todo { background: var(--tint); color: var(--ink); border-radius: 4px; padding: 0 4px; }
 .legal-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 16px; border-top: 1px solid var(--line); margin-top: 12px; }
 .legal-line { text-align: center; }
 .first-visit { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 40; max-width: 760px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--lift, var(--shadow)); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
