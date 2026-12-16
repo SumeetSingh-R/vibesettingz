@@ -51,7 +51,7 @@ export default function App({ Router = BrowserRouter, overlay = null }) {
               <Route path="/profile" element={<Private><NeedsProfile><Profile /></NeedsProfile></Private>} />
               <Route path="/discover" element={<Private><NeedsProfile><Discover /></NeedsProfile></Private>} />
               <Route path="/invite" element={<Private><NeedsProfile><Invite /></NeedsProfile></Private>} />
-              <Route path="/m/:code" element={<Private><InviteLink /></Private>} />
+              <Route path="/m/:code" element={<InviteLink />} />
               <Route path="/family" element={<Private><Family /></Private>} />
               <Route path="/f/:code" element={<Private><FamilyLink /></Private>} />
               <Route path="/family/:person/discover" element={<Private><Acting><Discover /></Acting></Private>} />

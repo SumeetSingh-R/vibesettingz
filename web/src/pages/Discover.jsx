@@ -7,7 +7,7 @@ import { useT } from '../lib/language.jsx';
 import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, CUISINES, foods, labelOf, feetInches, whyLines, PAIRING_ABOUT, incomeLabel } from '../lib/meet.js';
 import { currentLocale } from '../lib/format.js';
 import { SystemSwitch } from '../lib/system.jsx';
-import { useDiscover, decide, setSuggestion } from '../lib/meetData.js';
+import { useDiscover, useCityStatus, decide, setSuggestion } from '../lib/meetData.js';
 import { useActor } from '../lib/acting.jsx';
 import { photoLinks } from '../lib/photos.js';
 import { useMeetProfile } from './Me.jsx';
@@ -15,6 +15,7 @@ import { KOOTA_ABOUT, Ring } from './Match.jsx';
 import Icon from '../components/Icon.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { Segmented } from '../components/controls.jsx';
+import CityLock from '../components/CityLock.jsx';
 
 /** A person's approved main photo, or their initial when there is none yet. */
 export function Face({ person, className = 'face' }) {
@@ -208,6 +209,8 @@ export default function Discover() {
   const { userId, acting } = useActor();
   const { self } = useAccount();
   const meet = useMeetProfile(userId);
+  // Asked only once there is a profile: the city comes from it.
+  const city = useCityStatus(meet.data?.profile ? userId : null, Boolean(acting));
   if (meet.error) return <p className="error" role="alert">{t(meet.error)}</p>;
   if (!meet.data) return <ListSkeleton label={t('Loading…')} />;
   if (!meet.data.profile && acting) {
@@ -228,5 +231,9 @@ export default function Discover() {
       </div>
     );
   }
+  if (city.error) return <p className="error" role="alert">{t(city.error)}</p>;
+  if (!city.data) return <ListSkeleton label={t('Loading…')} />;
+  // Finding new people waits until enough members live in the person's city.
+  if (!city.data.open) return <CityLock status={city.data} actingName={acting?.name ?? null} />;
   return <Deck userId={userId} me={meet.data.profile} selfId={self?.id ?? null} />;
 }

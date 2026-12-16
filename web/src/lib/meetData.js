@@ -50,6 +50,19 @@ export function useDiscover(userId, me, selfId, acting = false) {
   }, { maxAge: 30 * 1000 });
 }
 
+/**
+ * Whether Vibe match is open where the person lives: the city, how many members live there, how many
+ * are needed, and the person's own place in that count. Matching opens for a city once enough people
+ * there have joined. The database does the counting, so the numbers shown are the real ones.
+ */
+export function useCityStatus(userId, acting = false) {
+  return useRemembered(userId ? `cityStatus:${userId}` : null, async () => {
+    const { data, error } = await supabase.rpc('city_status', acting ? { p_as: userId } : {});
+    if (error || !data) throw new Error('Vibe match could not be loaded. Refresh the page to try again.');
+    return data;
+  }, { maxAge: 60 * 1000 });
+}
+
 /** Record a like or a pass. Returns true when it was a like and they had already liked you. */
 export async function decide(userId, person, kind) {
   const { error } = await supabase.from('meet_likes').upsert({ liker: userId, liked: person.user_id, kind }, { onConflict: 'liker,liked' });

@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
-import { Link, useLocation, useParams } from '../lib/router.jsx';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
+import { api } from '../lib/api.js';
 import { useRemembered } from '../lib/cache.js';
 import { useAuth } from '../shell/Shell.jsx';
 import { useAccount } from '../lib/account.jsx';
@@ -16,6 +17,7 @@ import { careSentence } from './Discover.jsx';
 import { KOOTA_ABOUT, Ring } from './Match.jsx';
 import Icon from '../components/Icon.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
+import BirthForm from '../components/BirthForm.jsx';
 import { siteOrigin } from '../lib/site.js';
 
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -99,6 +101,7 @@ export default function Invite() {
               <p className="link-text">{link}</p>
               <button type="button" className="btn" onClick={copy}><Icon name="match" size={20} />{copied ? t('Link copied') : t('Copy my link')}</button>
               <p className="hint" aria-live="polite">{t('The link works until {0}.', [formatDate(active.expires_at, { day: 'numeric', month: 'long' })])}</p>
+              <p className="hint">{t('Anyone you send it to can see your vibe score together without an account. You see the match once they sign up and accept.')}</p>
             </>
           ) : (
             <>
@@ -138,13 +141,111 @@ export default function Invite() {
   );
 }
 
-/** Someone opened an invite link. */
+/** Someone opened an invite link. With an account they accept it; without one they get a first look. */
 export function InviteLink() {
+  const t = useT();
+  const { session, loading } = useAuth();
+  if (loading) return <ListSkeleton label={t('Loading…')} />;
+  return session ? <InviteForMember /> : <InviteTeaser />;
+}
+
+/**
+ * The link, opened by someone with no account. They type their birth details and see the real score
+ * with the person who sent it. The reasons behind the score stay locked until they create an account.
+ * The server works the score out and sends back the headline only; it keeps nothing they typed.
+ */
+function InviteTeaser() {
+  const [system] = useSystem();
+  const t = useT();
+  const { code } = useParams();
+  const navigate = useNavigate();
+  const clean = String(code).toLowerCase();
+  const invite = useRemembered(`invitePeek:${clean}`, async () => {
+    const { data, error } = await supabase.rpc('peek_invite', { p_code: clean });
+    if (error) throw new Error('This link could not be opened. Try again.');
+    return data ?? false;
+  }, { maxAge: 0 });
+  const [birth, setBirth] = useState(null);
+  const [teaser, setTeaser] = useState(null);
+
+  const ask = (values, sys) => api('/api/vibe', {
+    method: 'POST',
+    body: { code: clean, system: sys, date: values.date, time: values.time, timezone: values.place.timezone, latitude: values.place.latitude, longitude: values.place.longitude },
+  });
+  async function see(values) {
+    const data = await ask(values, system);
+    setBirth(values);
+    setTeaser(data);
+    window.scrollTo(0, 0);
+  }
+  // Switching between Western and Vedic after the score is shown works it out again in the other system.
+  useEffect(() => {
+    if (!birth || !teaser || teaser.system === system) return undefined;
+    let live = true;
+    ask(birth, system).then((data) => { if (live) setTeaser(data); }).catch(() => { /* the score already on screen stays */ });
+    return () => { live = false; };
+  }, [system]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function unlock() {
+    // The details typed here fill the profile step, and the link is where the new member lands afterwards.
+    try { sessionStorage.setItem('pendingBirth', JSON.stringify(birth)); sessionStorage.setItem('postProfilePath', `/m/${clean}`); } catch { /* storage unavailable */ }
+    navigate('/sign-in', { state: { from: `/m/${clean}`, mode: 'sign-up' } });
+  }
+
+  if (invite.error) return <p className="error" role="alert">{t(invite.error)}</p>;
+  if (invite.data === null) return <ListSkeleton label={t('Loading…')} />;
+  if (!invite.data) return <div className="sheet"><h1>{t('This link has expired')}</h1><p className="muted">{t('Invite links work for 7 days. Ask for a new one.')}</p><Link className="btn" to="/">{t('See what vibesettinz does')}</Link></div>;
+  const { name } = invite.data;
+
+  if (!teaser) {
+    return (
+      <div className="sheet meet">
+        <div>
+          <h1>{t('{0} sent you a vibe check', [name])}</h1>
+          <p className="muted">{t('Add your birth details to see how your two charts fit. You do not need an account to see your score.')}</p>
+        </div>
+        <BirthForm kind="self" submitLabel={t('See our vibe score')} busyLabel={t('Working it out…')} onSubmit={see}>
+          <p className="private"><Icon name="lock" size={18} />{t('Used only to work out your score. Nothing is saved unless you create an account, and {0} never sees your birth details.', [name])}</p>
+        </BirthForm>
+      </div>
+    );
+  }
+
+  const western = teaser.system === 'western';
+  return (
+    <div className="sheet meet">
+      <h1>{t('You and {0}', [name])}</h1>
+      <div className="banner deck-score teaser-score" aria-live="polite">
+        <Ring total={teaser.total} max={teaser.max} />
+        <div>
+          <p><strong>{t('Vibe score {0}/{1}', [teaser.total, teaser.max])} · {t(teaser.band)}</strong></p>
+          <p className="hint">{western ? t('Out of 100, from the signs of the Sun, Moon, Venus, Mars and rising sign in both charts.') : <>{t('Out of 36 kundli points.')} {t('18 is the traditional pass mark.')}</>}</p>
+        </div>
+      </div>
+      <div className="card locked-card">
+        <p><strong>{t('The full reading is ready')}</strong></p>
+        <ul className="locked-list">
+          {teaser.strengths > 0 ? <li><Icon name="lock" size={18} />{teaser.strengths === 1 ? t('The strongest point between you, in plain words') : t('The {0} strongest points between you, in plain words', [teaser.strengths])}</li> : null}
+          {teaser.care ? <li><Icon name="lock" size={18} />{t('The one thing worth talking about')}</li> : null}
+          <li><Icon name="lock" size={18} />{t('All {0} tests, with your score on each', [teaser.tests])}</li>
+          <li><Icon name="lock" size={18} />{t('Your own chart and a reading for each day')}</li>
+        </ul>
+        <button type="button" className="btn" onClick={unlock}>{t('Create a free account to unlock')}<Icon name="go" size={20} /></button>
+        <p className="hint">{t('Your birth details are carried over, so you will not type them again.')}</p>
+      </div>
+      <p className="private"><Icon name="lock" size={18} />{t('Nothing you typed has been saved. {0} sees the result and your first name only after you create an account and accept.', [name])}</p>
+    </div>
+  );
+}
+
+/** The link, opened by a member. */
+function InviteForMember() {
   const [system] = useSystem();
   const t = useT();
   const { code } = useParams();
   const location = useLocation();
   const { userId, self, me } = useMe();
+  const account = useAccount();
   const invite = useRemembered(`invite:${code}`, async () => {
     const { data, error } = await supabase.rpc('open_invite', { p_code: String(code).toLowerCase() });
     if (error) throw new Error('This link could not be opened. Try again.');
@@ -152,9 +253,17 @@ export function InviteLink() {
   }, { maxAge: 0 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Arrived with a profile: the note that says "come back to this link" has done its job.
+  useEffect(() => {
+    if (self) { try { sessionStorage.removeItem('postProfilePath'); } catch { /* storage unavailable */ } }
+  }, [self]);
 
+  if (account.loading) return <ListSkeleton label={t('Loading…')} />;
   if (!self) {
-    try { sessionStorage.setItem('postProfilePath', location.pathname); } catch { /* storage unavailable */ }
+    let typed = false;
+    try { sessionStorage.setItem('postProfilePath', location.pathname); typed = Boolean(sessionStorage.getItem('pendingBirth')); } catch { /* storage unavailable */ }
+    // Someone who typed their details for the first look goes straight to the profile step, where they are filled in.
+    if (typed) return <Navigate to="/welcome" replace />;
     return (
       <div className="sheet">
         <h1>{t('Someone sent you a vibe check')}</h1>

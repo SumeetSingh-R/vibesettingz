@@ -15,12 +15,16 @@ function pendingBirth() {
   try { return JSON.parse(sessionStorage.getItem('pendingBirth')); } catch { return null; }
 }
 
-/** First sign-in: the person's own birth details, asked once and kept as their profile. */
-/** Where to go once the profile exists: back to an invite link if that is what brought the person here. */
+/**
+ * Where to go once the profile exists: back to an invite link if that is what brought the person here.
+ * The note is left in place (the invite page clears it on arrival), so every way out of this page agrees.
+ */
 function nextPath() {
-  try { const p = sessionStorage.getItem('postProfilePath'); sessionStorage.removeItem('postProfilePath'); if (p && p.startsWith('/m/')) return p; } catch { /* storage unavailable */ }
+  try { const p = sessionStorage.getItem('postProfilePath'); if (p && p.startsWith('/m/')) return p; } catch { /* storage unavailable */ }
   return '/today';
 }
+
+/** First sign-in: the person's own birth details, asked once and kept as their profile. */
 
 export default function Welcome() {
   const t = useT();
@@ -29,7 +33,9 @@ export default function Welcome() {
   const navigate = useNavigate();
   const [initial] = useState(() => {
     const meta = session.user.user_metadata ?? {};
-    return { ...(pendingBirth() ?? {}), name: meta.full_name ?? meta.name ?? '' };
+    const typed = pendingBirth() ?? {};
+    // A name from the sign-in (Google gives one) comes first; otherwise the one typed before signing up.
+    return { ...typed, name: meta.full_name ?? meta.name ?? typed.name ?? '' };
   });
 
   // Someone who saved their own chart before profiles existed can simply point to it.
@@ -47,7 +53,7 @@ export default function Welcome() {
     navigate(nextPath(), { replace: true });
   }
 
-  if (!loading && self) return <Navigate to="/today" replace />;
+  if (!loading && self) return <Navigate to={nextPath()} replace />;
 
   async function save(values) {
     const { error } = await supabase.from('birth_profiles').insert({ user_id: session.user.id, ...toRow(values), is_self: true });

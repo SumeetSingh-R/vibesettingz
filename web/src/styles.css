@@ -345,6 +345,26 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--raised
 .complete { display: flex; flex-direction: column; gap: 10px; }
 .bar { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .bar > span { display: block; height: 100%; border-radius: 4px; background: var(--btn); transition: width 0.3s ease; }
+/* Vibe match waiting for a city to fill, and the first look a visitor gets from an invite link. */
+.city-count { display: flex; flex-direction: column; gap: 12px; }
+.city-number { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.city-number strong { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.5rem, 9vw, 3.5rem); line-height: 1; color: var(--accent-text); }
+.city-number span { color: var(--muted); }
+.city-count .bar { height: 12px; border-radius: 999px; }
+.city-count .bar > span { border-radius: 999px; }
+.city-rank { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.city-actions { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.open-now { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.open-now a { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 0.18s ease, background 0.18s ease; }
+.open-now a:hover, .open-now a:focus-visible { border-color: var(--accent); background: var(--raised); }
+.open-now a > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.open-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: var(--grad); color: var(--accent-text); }
+.teaser-score { align-items: center; }
+.teaser-score .ring { width: 96px; height: 96px; }
+.locked-card { display: flex; flex-direction: column; gap: 14px; }
+.locked-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.locked-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); }
+.locked-list .icon { flex: none; margin-top: 3px; color: var(--accent-text); }
 .photo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .photo-grid > li { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; }
 .photo { background: var(--grad); }

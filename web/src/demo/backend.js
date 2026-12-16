@@ -5,7 +5,7 @@
 // what, what a family helper may do, message limits, and notifications.
 import fixtures from './fixtures.json';
 import generated from './generated.json';
-import { keysFromChart } from '../lib/meet.js';
+import { keysFromChart, scoreBetween, whyLines } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, REPLIES, REPLIES_EN } from './data.js';
 
@@ -31,6 +31,13 @@ function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ ...db, meet_photos: [] })); } catch { /* fine without it */ }
 }
 export function reset() { db = seed(); uploads.clear(); save(); }
+// Vibe match opens for a city once this many members live there. The live app keeps the number in the database.
+const CITY_GOAL = 200;
+// The sample world has a dozen people, so the prototype stands in for a city at three moments. [members, the viewer's own number]
+const CITY_MOMENTS = { early: [12, 9], close: [187, 9], open: [214, 9] };
+export const cityMoment = () => (CITY_MOMENTS[db.city_moment] ? db.city_moment : 'close');
+export function setCityMoment(moment) { db.city_moment = moment; save(); }
+const liveInvite = (code) => db.meet_invites.find((x) => x.code === String(code ?? '').toLowerCase() && Date.parse(x.expires_at) > Date.now());
 const ownKeys = () => keysFromChart(fixtures.chart.chart);
 function keysOf(userId) {
   const row = db.meet_keys.find((k) => k.user_id === userId);
@@ -304,6 +311,21 @@ const RPC = {
     return db.meet_invites.filter((i) => i.inviter === uid).sort((a, b) => b.created_at.localeCompare(a.created_at)).map((i) => ({ code: i.code, created_at: i.created_at, expires_at: i.expires_at, active: Date.parse(i.expires_at) > Date.now(),
       accepts: db.meet_invite_accepts.filter((a) => a.code === i.code).map((a) => ({ ...invitePerson(a.invitee), accepted_at: a.created_at })) }));
   },
+  // Anyone holding the link may see who sent it: their first name and nothing else.
+  peek_invite(_uid, { p_code }) {
+    const i = liveInvite(p_code);
+    return i ? { name: nameOf(i.inviter), expires_at: i.expires_at } : null;
+  },
+  // Whether Vibe match is open where the person lives.
+  city_status(uid, { p_as } = {}) {
+    const meId = p_as ?? uid;
+    const me = db.meet_profiles.find((p) => p.user_id === meId);
+    if (!me || !actsFor(uid, meId)) return null;
+    const city = String(me.city ?? '').split(',')[0].trim();
+    if (!city) return { city: null, count: 0, needed: CITY_GOAL, open: false, rank: null };
+    const [count, rank] = CITY_MOMENTS[cityMoment()];
+    return { city, count, needed: CITY_GOAL, open: count >= CITY_GOAL, rank };
+  },
   open_invite(uid, { p_code }) {
     const i = db.meet_invites.find((x) => x.code === p_code && Date.parse(x.expires_at) > Date.now());
     return i ? { code: i.code, mine: i.inviter === uid, expires_at: i.expires_at, accepted: db.meet_invite_accepts.some((a) => a.code === i.code && a.invitee === uid), inviter: invitePerson(i.inviter) } : null;
@@ -406,6 +428,18 @@ async function api(path, method, url, headers, body) {
   const needUser = () => { if (!uid) throw Object.assign(new Error('Sign in to use this feature.'), { status: 401, code: 'not_signed_in' }); };
   const profileName = (pid) => db.birth_profiles.find((b) => b.id === pid && b.user_id === uid);
   if (path === '/api/chart/preview') return { chart: fixtures.chart.chart };
+  if (path === '/api/vibe') {
+    // A visitor with no account, holding an invite link. The live app draws their chart from the details they
+    // typed, scores it against the sender's, and sends back the headline only: the reasons stay on the server
+    // until there is an account, and nothing typed is kept. Here the visitor's chart is the sample one.
+    const i = liveInvite(body.code);
+    if (!i) throw Object.assign(new Error('This link has expired.'), { status: 404, code: 'not_found' });
+    const sender = invitePerson(i.inviter);
+    await new Promise((r) => setTimeout(r, 700));
+    const match = scoreBetween({ user_id: 'visitor', gender: null, keys: ownKeys() }, sender, body.system === 'western' ? 'western' : 'vedic');
+    const { good, care } = whyLines(match);
+    return { name: sender.name, system: match.system, total: match.total, max: match.max, band: match.band, strengths: good.length, care: Boolean(care), tests: match.kootas.length };
+  }
   if (path === '/api/horoscope') {
     const system = url.searchParams.get('system') === 'western' ? 'western' : 'vedic';
     const sign = Number(url.searchParams.get('sign'));
