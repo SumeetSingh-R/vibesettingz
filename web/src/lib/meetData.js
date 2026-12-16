@@ -60,7 +60,8 @@ export function useCityStatus(userId, acting = false) {
     const { data, error } = await supabase.rpc('city_status', acting ? { p_as: userId } : {});
     if (error || !data) throw new Error('Vibe match could not be loaded. Refresh the page to try again.');
     return data;
-  }, { maxAge: 60 * 1000 });
+    // Asked afresh on every visit: a city can open at any moment, and the alert that says so leads straight here.
+  }, { maxAge: 0 });
 }
 
 /** Record a like or a pass. Returns true when it was a like and they had already liked you. */

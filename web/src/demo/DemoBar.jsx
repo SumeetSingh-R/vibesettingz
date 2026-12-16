@@ -19,6 +19,8 @@ const SCREENS = [
     ['u', '/discover', 'Vibe match while Asha\'s city has just started (12 of 200)', { city: 'early' }],
     ['u', '/discover', 'Vibe match once Asha\'s city is open', { city: 'open' }],
     ['h1', '/family/u/discover', 'Mum looking for Asha while the city is locked', { city: 'close' }],
+    ['u', '/admin', 'Admin: open the Cities tab to see every city and open one early'],
+    ['u', '/notifications', 'The alert Asha gets when her city opens'],
   ]],
   ['Start here', [
     [null, '/', 'Landing page'], [null, '/sign-in', 'Sign in or create an account'], [null, '/horoscope', 'Horoscope by sign'], [null, '/about', 'About'],
@@ -127,7 +129,7 @@ export default function DemoBar() {
             <div className="proto-people">
               <button type="button" disabled={busy} className={moment === 'early' ? 'on' : undefined} onClick={() => city('early')}><strong>12 of 200</strong><span>Just started. Vibe match is locked.</span></button>
               <button type="button" disabled={busy} className={moment === 'close' ? 'on' : undefined} onClick={() => city('close')}><strong>187 of 200</strong><span>Nearly there. Vibe match is still locked.</span></button>
-              <button type="button" disabled={busy} className={moment === 'open' ? 'on' : undefined} onClick={() => city('open')}><strong>214 of 200</strong><span>Open. Vibe match works as before.</span></button>
+              <button type="button" disabled={busy} className={moment === 'open' ? 'on' : undefined} onClick={() => city('open')}><strong>214 of 200</strong><span>The 200th member has joined. It opens and Asha gets an alert.</span></button>
             </div>
             <p>The live site counts real members in each city. Here you choose the moment, so you can see each state.</p>
           </section>

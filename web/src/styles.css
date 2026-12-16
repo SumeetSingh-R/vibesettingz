@@ -359,6 +359,9 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--raised
 .open-now a:hover, .open-now a:focus-visible { border-color: var(--accent); background: var(--raised); }
 .open-now a > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .open-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: var(--grad); color: var(--accent-text); }
+.admin-city { display: flex; flex-direction: column; gap: 12px; }
+.admin-city .admin-row { align-items: center; }
+.tag.good-tag { background: var(--good); color: #fff; }
 .teaser-score { align-items: center; }
 .teaser-score .ring { width: 96px; height: 96px; }
 .locked-card { display: flex; flex-direction: column; gap: 14px; }

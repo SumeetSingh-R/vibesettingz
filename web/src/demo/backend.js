@@ -33,10 +33,27 @@ function save() {
 export function reset() { db = seed(); uploads.clear(); save(); }
 // Vibe match opens for a city once this many members live there. The live app keeps the number in the database.
 const CITY_GOAL = 200;
-// The sample world has a dozen people, so the prototype stands in for a city at three moments. [members, the viewer's own number]
+// The sample world has a dozen people, so the prototype stands in for Asha's city (Jaipur) at three moments
+// [members, the viewer's own number], and for a few other cities at one fixed size each. The live app counts
+// the members who really live in each city: one account counts once.
 const CITY_MOMENTS = { early: [12, 9], close: [187, 9], open: [214, 9] };
+const CITY_SAMPLE = { Bengaluru: 204, Surat: 143, Mumbai: 96, Berlin: 61, Pune: 38, Ahmedabad: 27 };
 export const cityMoment = () => (CITY_MOMENTS[db.city_moment] ? db.city_moment : 'close');
-export function setCityMoment(moment) { db.city_moment = moment; save(); }
+const cityOf = (profile) => String(profile?.city ?? '').split(',')[0].trim();
+const sameCity = (a, b) => a.toLowerCase() === b.toLowerCase();
+const livesIn = (name) => db.meet_profiles.filter((p) => sameCity(cityOf(p), name) && !suspended(p.user_id));
+const cityCount = (name) => (sameCity(name, 'Jaipur') ? CITY_MOMENTS[cityMoment()][0] : Math.max(livesIn(name).length, CITY_SAMPLE[Object.keys(CITY_SAMPLE).find((k) => sameCity(k, name))] ?? 0));
+// A city an owner opened before it reached the number: { 'surat': { at, by } }.
+const openedEarly = (name) => db.city_early?.[name.toLowerCase()] ?? null;
+const cityIsOpen = (name) => cityCount(name) >= CITY_GOAL || Boolean(openedEarly(name));
+/** A city has just opened: everyone who lives there is told, once. */
+function announceCity(name) { for (const person of livesIn(name)) notify(person.user_id, 'city_open', null, name); }
+export function setCityMoment(moment) {
+  const was = cityIsOpen('Jaipur');
+  db.city_moment = moment;
+  if (!was && cityIsOpen('Jaipur')) announceCity('Jaipur'); // the 200th member has just joined
+  save();
+}
 const liveInvite = (code) => db.meet_invites.find((x) => x.code === String(code ?? '').toLowerCase() && Date.parse(x.expires_at) > Date.now());
 const ownKeys = () => keysFromChart(fixtures.chart.chart);
 function keysOf(userId) {
@@ -109,10 +126,13 @@ const SEE = {
 const KEY = { profiles: ['id'], meet_profiles: ['user_id'], meet_preferences: ['user_id'], meet_keys: ['user_id'], meet_likes: ['liker', 'liked'], meet_blocks: ['blocker', 'blocked'], family_links: ['person', 'helper'], family_suggestions: ['person', 'suggested'], meet_invites: ['code'], family_invites: ['code'] };
 
 // ---------- things that happen as a result ----------
-function notify(userId, kind, actor = null) {
+function notify(userId, kind, actor = null, detail = null) {
   if (!db.users.some((u) => u.id === userId)) return;
-  let row = actor ? db.meet_notifications.find((n) => n.user_id === userId && n.kind === kind && n.actor === actor) : db.meet_notifications.find((n) => n.user_id === userId && n.kind === kind && !n.read_at);
-  if (row) { row.created_at = now(); row.read_at = null; } else { row = { id: id(), user_id: userId, kind, actor, created_at: now(), read_at: null }; db.meet_notifications.push(row); }
+  // One row per person and thing: the same person liking again, or the same city opening again, renews its row.
+  let row = actor ? db.meet_notifications.find((n) => n.user_id === userId && n.kind === kind && n.actor === actor)
+    : detail ? db.meet_notifications.find((n) => n.user_id === userId && n.kind === kind && n.detail === detail)
+      : db.meet_notifications.find((n) => n.user_id === userId && n.kind === kind && !n.read_at);
+  if (row) { row.created_at = now(); row.read_at = null; } else { row = { id: id(), user_id: userId, kind, actor, detail, created_at: now(), read_at: null }; db.meet_notifications.push(row); }
   emit({ kind: 'pg', table: 'meet_notifications', type: 'INSERT', new: row });
 }
 function refuse(message, code = '42501', status = 403) { const e = new Error(message); e.pg = { code, message, details: null, hint: null }; e.status = status; return e; }
@@ -299,7 +319,7 @@ const RPC = {
     return {
       unread_messages: unread,
       notifications: db.meet_notifications.filter((n) => n.user_id === uid).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 30).map((n) => ({
-        id: n.id, kind: n.kind, created_at: n.created_at, read: Boolean(n.read_at), actor_id: n.actor,
+        id: n.id, kind: n.kind, created_at: n.created_at, read: Boolean(n.read_at), actor_id: n.actor, detail: n.detail ?? null,
         actor_name: !n.actor ? null : n.kind.startsWith('family') ? (db.family_links.find((g) => g.person === uid && g.helper === n.actor)?.label ?? null) : nameOf(n.actor) })),
       review: adminRole(uid) ? { photos: db.meet_photos.filter((p) => p.status === 'pending').length, reports: db.meet_reports.filter((r) => r.status === 'open').length } : null,
       online: mine?.show_online ? db.online.filter((o) => canChat(uid, o)) : [],
@@ -321,10 +341,32 @@ const RPC = {
     const meId = p_as ?? uid;
     const me = db.meet_profiles.find((p) => p.user_id === meId);
     if (!me || !actsFor(uid, meId)) return null;
-    const city = String(me.city ?? '').split(',')[0].trim();
+    const city = cityOf(me);
     if (!city) return { city: null, count: 0, needed: CITY_GOAL, open: false, rank: null };
-    const [count, rank] = CITY_MOMENTS[cityMoment()];
-    return { city, count, needed: CITY_GOAL, open: count >= CITY_GOAL, rank };
+    const count = cityCount(city);
+    return { city, count, needed: CITY_GOAL, open: cityIsOpen(city), rank: sameCity(city, 'Jaipur') ? CITY_MOMENTS[cityMoment()][1] : count };
+  },
+  // Owners only: every city where members live, the number in each, and whether Vibe match is open there.
+  admin_cities(uid) {
+    admin(uid, true);
+    const names = [...new Set([...db.meet_profiles.map(cityOf).filter(Boolean), ...Object.keys(CITY_SAMPLE)].map((n) => n.toLowerCase()))]
+      .map((key) => Object.keys(CITY_SAMPLE).find((k) => k.toLowerCase() === key) ?? db.meet_profiles.map(cityOf).find((n) => n.toLowerCase() === key));
+    return names.map((city) => {
+      const count = cityCount(city);
+      const reached = count >= CITY_GOAL;
+      return { city, count, needed: CITY_GOAL, reached, early: !reached && Boolean(openedEarly(city)), opened_at: openedEarly(city)?.at ?? null };
+    }).sort((x, y) => y.count - x.count || x.city.localeCompare(y.city));
+  },
+  // Owners only: open Vibe match in a city before it reaches the number, or take that back.
+  admin_open_city(uid, { p_city, p_on }) {
+    admin(uid, true);
+    const key = String(p_city ?? '').trim().toLowerCase();
+    if (!key) throw refuse('Choose a city.', 'P0001', 400);
+    const was = cityIsOpen(p_city);
+    db.city_early = { ...(db.city_early ?? {}) };
+    if (p_on) db.city_early[key] = { at: now(), by: uid }; else delete db.city_early[key];
+    if (!was && cityIsOpen(p_city)) announceCity(p_city);
+    return null;
   },
   open_invite(uid, { p_code }) {
     const i = db.meet_invites.find((x) => x.code === p_code && Date.parse(x.expires_at) > Date.now());

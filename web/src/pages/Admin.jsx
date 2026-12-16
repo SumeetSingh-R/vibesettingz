@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { useRemembered } from '../lib/cache.js';
+import { useRemembered, forget } from '../lib/cache.js';
 import { useAuth } from '../shell/Shell.jsx';
 import { formatDate } from '../lib/format.js';
 import AdminPhotos from './AdminPhotos.jsx';
@@ -237,7 +237,79 @@ function Alerts() {
   );
 }
 
-/** The admin portal: overview, photo review, people, and the admin team. */
+/**
+ * Owners only: the cities where members live. Vibe match opens in a city by itself once enough members
+ * live there; an owner can open one sooner, and take that back. Opening a city tells its members.
+ */
+function Cities() {
+  const cities = useRemembered('admin:cities', () => call('admin_cities'), { maxAge: 0 });
+  const [asking, setAsking] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function put(city, on) {
+    setBusy(true);
+    setError(null);
+    try {
+      await call('admin_open_city', { p_city: city.city, p_on: on });
+      cities.set((list) => list.map((c) => (c.city === city.city ? { ...c, early: on, opened_at: on ? new Date().toISOString() : null } : c)));
+      setAsking(null);
+      forget('cityStatus'); // an owner who lives there sees the change on their own Vibe match at once
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+
+  if (cities.error) return <p className="error" role="alert">{cities.error}</p>;
+  if (!cities.data) return <ListSkeleton label="Loading…" />;
+  const needed = cities.data[0]?.needed ?? 200;
+  const open = cities.data.filter((c) => c.reached || c.early).length;
+  return (
+    <>
+      <p className="muted">Vibe match opens in a city by itself when {needed} members live there. You can open a city sooner. Its members get an alert the moment it opens. {open} of {cities.data.length} cities are open.</p>
+      {error ? <p className="error" role="alert">{error}</p> : null}
+      {cities.data.length === 0 ? <div className="empty card"><p>No member has said where they live yet.</p></div> : null}
+      <ul className="meet-list">
+        {cities.data.map((c) => {
+          const left = Math.max(0, c.needed - c.count);
+          const members = `${c.count} ${c.count === 1 ? 'member' : 'members'}`;
+          return (
+            <li key={c.city} className="card admin-city">
+              <div className="admin-row">
+                <div>
+                  <p><strong>{c.city}</strong> <span className="hint">{members}</span></p>
+                  <p className="hint">{c.reached ? `Reached ${c.needed}, so it opened by itself.` : c.early ? `Opened by an owner on ${formatDate(c.opened_at)}, ${left} short of ${c.needed}.` : `Locked. ${left} more to reach ${c.needed}.`}</p>
+                </div>
+                {c.reached ? <span className="tag good-tag">Open</span>
+                  : c.early ? <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking(`lock:${c.city}`); setError(null); }}>Lock again</button>
+                    : <button type="button" className="btn small outline" disabled={busy} onClick={() => { setAsking(`open:${c.city}`); setError(null); }}>Open now</button>}
+              </div>
+              <span className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.needed} aria-valuenow={Math.min(c.count, c.needed)} aria-label={`${c.count} of ${c.needed} members in ${c.city}`}><span style={{ width: `${Math.min(100, (c.count / c.needed) * 100)}%` }} /></span>
+              {asking === `open:${c.city}` ? (
+                <div className="admin-confirm" role="group" aria-label={`Open ${c.city}`}>
+                  <p><strong>Open Vibe match in {c.city} now?</strong> It has {members}, {left} short of {c.needed}. Everyone there gets an alert and can start matching straight away.</p>
+                  <div className="admin-actions">
+                    <button type="button" className="btn small" disabled={busy} onClick={() => put(c, true)}>{busy ? 'Opening…' : `Open ${c.city}`}</button>
+                    <button type="button" className="link" onClick={() => setAsking(null)}>Cancel</button>
+                  </div>
+                </div>
+              ) : null}
+              {asking === `lock:${c.city}` ? (
+                <div className="admin-confirm" role="group" aria-label={`Lock ${c.city} again`}>
+                  <p><strong>Lock Vibe match in {c.city} again?</strong> Members there stop seeing new people until it reaches {c.needed}. Their chats and matches stay. No alert is sent.</p>
+                  <div className="admin-actions">
+                    <button type="button" className="btn small danger" disabled={busy} onClick={() => put(c, false)}>{busy ? 'Locking…' : `Lock ${c.city}`}</button>
+                    <button type="button" className="link" onClick={() => setAsking(null)}>Cancel</button>
+                  </div>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+/** The admin portal: overview, photo review, people, cities, and the admin team. */
 export default function Admin() {
   const { session } = useAuth();
   const userId = session.user.id;
@@ -245,7 +317,7 @@ export default function Admin() {
   const [tab, setTab] = useState('overview');
   if (role === null) return <ListSkeleton label="Loading…" />;
   if (!role) return <div className="sheet"><h1>Page not found</h1></div>;
-  const tabs = [['overview', 'Overview'], ['photos', 'Photos'], ['reports', 'Reports'], ['people', 'People'], ...(role === 'owner' ? [['team', 'Team'], ['alerts', 'Alerts']] : [])];
+  const tabs = [['overview', 'Overview'], ['photos', 'Photos'], ['reports', 'Reports'], ['people', 'People'], ...(role === 'owner' ? [['cities', 'Cities'], ['team', 'Team'], ['alerts', 'Alerts']] : [])];
   return (
     <>
       <div className="title-row">
@@ -258,6 +330,7 @@ export default function Admin() {
       {tab === 'photos' ? <AdminPhotos embedded /> : null}
       {tab === 'reports' ? <Reports /> : null}
       {tab === 'people' ? <People owner={role === 'owner'} /> : null}
+      {tab === 'cities' && role === 'owner' ? <Cities /> : null}
       {tab === 'team' && role === 'owner' ? <Team userId={userId} /> : null}
       {tab === 'alerts' && role === 'owner' ? <Alerts /> : null}
     </>
