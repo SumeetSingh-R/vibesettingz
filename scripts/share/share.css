@@ -1,0 +1,16 @@
+/* The pictures shown when a vibesettinz link is shared. 1200 x 630, with everything that matters inside
+   the middle 630 x 630, because many apps crop the picture to a square. */
+@font-face { font-family: Quicksand; font-weight: 500; src: url('../../node_modules/@fontsource/quicksand/files/quicksand-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Quicksand; font-weight: 600; src: url('../../node_modules/@fontsource/quicksand/files/quicksand-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: Quicksand; font-weight: 700; src: url('../../node_modules/@fontsource/quicksand/files/quicksand-latin-700-normal.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; }
+body { position: relative; overflow: hidden; font-family: Quicksand, sans-serif; color: #2a1f3d; background: linear-gradient(135deg, #dccbf7 0%, #ecd8f1 48%, #fbd9c9 100%); }
+svg.sky { position: absolute; inset: 0; width: 1200px; height: 630px; }
+.wheel { fill: none; stroke: #fff; opacity: 0.55; }
+.dot { fill: #fff; opacity: 0.9; }
+.spark { fill: #6a48c6; }
+.spark.warm { fill: #d9633b; }
+.middle { position: absolute; left: 285px; top: 0; width: 630px; height: 630px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.name { font-weight: 600; letter-spacing: -0.01em; }
+.line { font-weight: 500; color: #45375e; }

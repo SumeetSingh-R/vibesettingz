@@ -111,6 +111,13 @@ export function createDb(token, env = process.env) {
       return data;
     },
 
+    /** Who sent a vibe check link: their first name and when the link ends. Null when it is unknown or has ended. Works without a signed-in user. */
+    async peekInvite(code) {
+      const { data, error } = await supabase.rpc('peek_invite', { p_code: code });
+      if (error) fail(error, 'peekInvite');
+      return data;
+    },
+
     /**
      * The person behind a vibe check link, for scoring a visitor against them: first name, gender and
      * match keys. Null when the link is unknown or has ended. Works without a signed-in user.
