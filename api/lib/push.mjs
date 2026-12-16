@@ -36,7 +36,7 @@ export function pushText(kind, { name = '', actor = null, language = 'en' } = {}
 export function createPush(env = process.env) {
   const publicKey = (env.VAPID_PUBLIC_KEY ?? '').trim();
   const privateKey = (env.VAPID_PRIVATE_KEY ?? '').trim();
-  const subject = (env.VAPID_SUBJECT ?? env.URL ?? 'https://astro-book-app.netlify.app').trim();
+  const subject = (env.VAPID_SUBJECT ?? env.URL ?? 'https://vibesettingz.netlify.app').trim();
   const configured = Boolean(publicKey && privateKey);
   return {
     configured,

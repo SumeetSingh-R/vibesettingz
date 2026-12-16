@@ -68,7 +68,7 @@ World languages: `config/languages.mjs` marks Spanish, Portuguese, French, Russi
 
 ## Stack
 
-- **Frontend:** React on Next.js (App Router), deployed on Netlify (`astro-book-app`), live at https://astro-book-app.netlify.app
+- **Frontend:** React on Next.js (App Router), deployed on Netlify (project `vibesettingz`), live at https://vibesettingz.netlify.app
 - **Backend:** Node.js. The API is one Next.js route (`app/api/[...path]/route.js`) that hands each request to a handler in `api/`. Data, sign-in, photo storage and the live socket are Supabase (project `astro-book-app`, Mumbai region)
 - **Calculations:** own engine built on Swiss Ephemeris (no external astrology API)
 - **Readings and answers:** an AI model (Claude Haiku, through the Anthropic API) writes plain-language text from facts the engine has already calculated

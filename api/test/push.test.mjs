@@ -94,7 +94,7 @@ test('push keys: a pair made in the browser, the way the admin page makes it, is
   // A stand-in browser subscription, then build (not send) a real, signed, encrypted request for it.
   const device = await webcrypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
   const sub = { endpoint: 'https://push.example.test/device', keys: { p256dh: b64url(await webcrypto.subtle.exportKey('raw', device.publicKey)), auth: b64url(webcrypto.getRandomValues(new Uint8Array(16))) } };
-  const details = webpush.generateRequestDetails(sub, JSON.stringify(pushText('match', { name: 'Dev', actor: ACTOR })), { vapidDetails: { subject: 'https://astro-book-app.netlify.app', publicKey, privateKey } });
+  const details = webpush.generateRequestDetails(sub, JSON.stringify(pushText('match', { name: 'Dev', actor: ACTOR })), { vapidDetails: { subject: 'https://vibesettingz.netlify.app', publicKey, privateKey } });
   assert.match(details.headers.Authorization, /^vapid t=.+, k=/);
   assert.equal(details.headers['Content-Encoding'], 'aes128gcm');
   assert.ok(details.body.length > 50);
