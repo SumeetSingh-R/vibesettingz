@@ -220,7 +220,7 @@ Output goes to `web/dist-prototype/` (`index.html` plus `assets/` and `brand/`),
 Everything from "ten languages" onward is saved here and in the database but not yet deployed. One deploy publishes all of it. A checklist for that day:
 
 1. In Netlify, add `ANTHROPIC_API_KEY` (readings, answers, and every language other than English, Hinglish and Hindi; the six world languages show their first screens without it) and, for alerts, `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
-2. Deploy once. Commit messages carry `[skip netlify]`, so a deploy has to be started by hand or by a commit without that tag. The Next.js app is on the `nextjs` branch: merge it into `main` first if that is the version to go live, and after the first deploy open `/api/horoscope?system=western` to confirm the chart engine runs there.
+2. Deploy once, from `main` (the Next.js app; the `nextjs` branch is an older copy of the same work and can be deleted). Commit messages carry `[skip netlify]`, so a deploy has to be started by hand in Netlify (Deploys, Trigger deploy) or by a commit without that tag. After it, open `/api/horoscope?system=western` on the live site: twelve readings back means the chart engine's files travelled with the build.
 3. With two real accounts: save a meet profile, upload a photo, approve it as admin, like each other, send a message (it should arrive at once, with "typing" and "Seen"), open an invite link, invite a family helper and act as them, turn alerts on and close the tab, delete the test account.
 4. In Supabase, check Realtime is on for the project (Database, Publications: `meet_messages` and `meet_notifications` are in `supabase_realtime`).
 
