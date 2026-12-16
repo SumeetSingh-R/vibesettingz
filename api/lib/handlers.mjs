@@ -175,11 +175,15 @@ export async function handleHoroscope(req, deps = {}) {
       const translator = await translatorOf(deps);
       translated = translator ? await translator.localize(lang, readings, ['title', 'text', 'focus', 'highlights']) : false;
     }
-    // A given date never changes, so it can be cached by the CDN. "Today" must stay fresh,
+    // A given date never changes, so it can be kept for longer. "Today" must stay fresh,
     // and a reading still waiting for its translation must be asked for again.
+    // "private": kept by the visitor's own browser only. Netlify's shared cache ignores the question
+    // mark part of an address for a Next.js site, so a shared copy of ?system=western would also be
+    // handed to someone asking for ?system=vedic. The same goes for every answer below that depends
+    // on what follows the question mark.
     const cache = !translated ? { 'cache-control': 'no-store' }
-      : url.searchParams.has('date') ? { 'cache-control': 'public, max-age=3600, s-maxage=86400' }
-        : { 'cache-control': 'public, max-age=300' };
+      : url.searchParams.has('date') ? { 'cache-control': 'private, max-age=3600' }
+        : { 'cache-control': 'private, max-age=300' };
     return json({ date, system, language: translated ? lang : 'en', readings }, 200, cache);
   } catch (e) { return errorResponse(e); }
 }
@@ -195,7 +199,7 @@ export async function handlePlaces(req, deps) {
       throw new ApiError(400, 'invalid_input', 'country must be a two-letter code.');
     }
     const places = searchPlaces(await deps.loadPlaces(), q, { country });
-    return json({ places }, 200, { 'cache-control': 'public, max-age=86400' });
+    return json({ places }, 200, { 'cache-control': 'private, max-age=86400' });
   } catch (e) { return errorResponse(e); }
 }
 
@@ -223,7 +227,7 @@ export async function handleI18n(req, deps) {
       complete = catalog.every((s) => seed[s] || !/\p{L}/u.test(s));
     }
     // A finished language can sit in the CDN and the browser; an unfinished one is asked for again.
-    const cache = complete ? { 'cache-control': 'public, max-age=3600, s-maxage=86400' } : { 'cache-control': 'no-store' };
+    const cache = complete ? { 'cache-control': 'private, max-age=3600' } : { 'cache-control': 'no-store' };
     return json({ lang, complete, strings }, 200, cache);
   } catch (e) { return errorResponse(e); }
 }

@@ -114,7 +114,8 @@ test('match: validation', async () => {
 test('horoscope: all signs, one sign, defaults and validation', async () => {
   const all = await handleHoroscope(get('/api/horoscope?system=western&date=2026-11-26'));
   assert.equal(all.status, 200);
-  assert.match(all.headers.get('cache-control'), /s-maxage=86400/);
+  // kept by the visitor's browser only: a shared cache would mix up ?system= and ?language=
+  assert.match(all.headers.get('cache-control'), /^private, max-age=3600$/);
   assert.equal((await all.json()).readings.length, 12);
 
   const one = await (await handleHoroscope(get('/api/horoscope?system=vedic&sign=3&date=2026-11-26'))).json();
@@ -202,4 +203,13 @@ test('preview: public chart from raw birth details, with validation', async () =
   assert.equal(await bad({ date: '1996-02-19', time: '10:00', timezone: 'Asia/Kolkata', latitude: 126, longitude: 84 }), 400);
   assert.equal(await bad({ date: '1996-02-19', time: '10:00', timezone: 'Asia/Kolkata' }), 400);
   assert.equal((await handlePreview(get('/api/chart/preview'))).status, 405);
+});
+
+test('no answer that depends on the query string may be kept by a shared cache', async () => {
+  // Netlify's cache ignores the query string for a Next.js site. A "public" answer to ?q=Lisb was
+  // handed to someone searching ?q=Surat on the first day the site was live.
+  const source = await import('node:fs').then((fs) => fs.readFileSync(new URL('../lib/handlers.mjs', import.meta.url), 'utf8'));
+  const shared = source.split('\n').filter((line) => /'cache-control': 'public/.test(line));
+  assert.equal(shared.length, 1, 'only the alerts setting, which takes no query string, may be public');
+  assert.match(shared[0], /configured: Boolean\(push\?\.configured\)/);
 });

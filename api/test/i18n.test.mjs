@@ -75,7 +75,8 @@ test('GET /api/i18n: Hindi comes complete from the bundled file, with no AI call
   assert.equal(body.complete, true);
   assert.equal(Object.keys(body.strings).length, catalog.length, 'every catalogue string has a Hindi translation');
   assert.equal(body.strings['My charts'], 'मेरी कुंडलियाँ');
-  assert.match(res.headers.get('cache-control'), /s-maxage/);
+  // kept by the visitor's browser only: a shared cache would hand one language's words to another
+  assert.match(res.headers.get('cache-control'), /^private, max-age=3600$/);
 });
 
 test('GET /api/i18n: another language is filled by the translator and kept', async () => {
