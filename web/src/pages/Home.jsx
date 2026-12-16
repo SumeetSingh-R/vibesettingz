@@ -13,6 +13,7 @@ import { useSystem, SystemSwitch } from '../lib/system.jsx';
 import HoroscopeReader from '../components/HoroscopeReader.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg } from '../lib/language.jsx';
+import { Swap } from '../components/controls.jsx';
 
 // Ujjain: the traditional prime meridian of Indian astronomy.
 const UJJAIN = { latitude: 23.1765, longitude: 75.7885, timezone: 'Asia/Kolkata' };
@@ -95,6 +96,9 @@ export default function Home({ horoscope = null }) {
   const [system] = useSystem();
   const western = system === 'western';
   const t = (text, vars) => plain(western ? WESTERN[text] ?? text : text, vars);
+  // The same line as the other system words it, to hold its space (see Swap).
+  const other = (text) => plain(western ? text : WESTERN[text] ?? text);
+  const both = (text) => <Swap show={t(text)} other={other(text)} />;
   const features = western ? FEATURES.map((f) => (f[1] === FAMILY_CARD ? CHART_MATCH_CARD : f)) : FEATURES;
   const faqs = [...FAQS.slice(0, 2), SWITCH_FAQ, ...FAQS.slice(2)].filter(([q]) => !(western && q === PARENTS_FAQ));
   const { session } = useAuth();
@@ -126,8 +130,8 @@ export default function Home({ horoscope = null }) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <h1>{t('Read your kundli. Meet people who fit it.')}</h1>
-          <p className="lede">{t('vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours. Your family can join in when you say so.')}</p>
+          <h1>{both(msg('Read your kundli. Meet people who fit it.'))}</h1>
+          <p className="lede">{both(msg('vibesettinz draws your birth chart, explains it in plain words, and shows you people whose charts fit yours. Your family can join in when you say so.'))}</p>
           <div className="cta-row">
             {session
               ? <Link className="btn" to="/today">{t('Read my day')}<Icon name="go" size={20} /></Link>
@@ -142,12 +146,14 @@ export default function Home({ horoscope = null }) {
             <li><Icon name="lock" size={18} />{t('Birth details never shown to others')}</li>
           </ul>
         </div>
-        <div className="hero-arch float">
+        <div className="hero-arch">
+          <div className="hero-chart">
           {!sky ? <div className="kundli-placeholder" aria-hidden="true" />
             : western ? <WesternWheel western={sky.western} label={t('Western chart of the sky right now')} />
               : <Kundli vedic={sky.vedic} reader={false} animate label={t('Kundli of the sky over Ujjain right now')} />}
-          <p>{sky === false ? t('The live sky chart could not load.') : western ? t('The sky right now. Yours is drawn from your own birth details.') : t('The sky over Ujjain right now. Yours is drawn from your own birth details.')}</p>
-          <SystemSwitch className="pills hero-switch" />
+          </div>
+          <p>{sky === false ? t('The live sky chart could not load.') : <Swap show={western ? t('The sky right now. Yours is drawn from your own birth details.') : t('The sky over Ujjain right now. Yours is drawn from your own birth details.')} other={western ? plain(msg('The sky over Ujjain right now. Yours is drawn from your own birth details.')) : plain(msg('The sky right now. Yours is drawn from your own birth details.'))} />}</p>
+          <SystemSwitch className="light" />
           <p className="hint">{t('Western or Vedic first: switch at any time. Your charts, horoscope and vibe score follow.')}</p>
         </div>
       </section>

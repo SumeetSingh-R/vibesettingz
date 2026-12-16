@@ -9,6 +9,7 @@ import { deleteAccount } from '../lib/photos.js';
 import { api } from '../lib/api.js';
 import { makePushKeys } from '../lib/push.js';
 import { ListSkeleton } from '../components/Skeleton.jsx';
+import { Segmented } from '../components/controls.jsx';
 
 // The admin portal is a staff tool, so its own text is in English only.
 // Access is decided by the database (the meet_admins table), not by this page.
@@ -189,8 +190,7 @@ function Team({ userId }) {
         <div className="admin-search">
           <label className="visually-hidden" htmlFor="admin-email">Their email</label>
           <input id="admin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Their email" />
-          <label className="visually-hidden" htmlFor="admin-role">Role</label>
-          <select id="admin-role" value={role} onChange={(e) => setRole(e.target.value)}><option value="reviewer">Reviewer</option><option value="owner">Owner</option></select>
+          <Segmented label="Role" options={[['reviewer', 'Reviewer'], ['owner', 'Owner']]} value={role} onChange={setRole} />
           <button type="submit" className="btn small">Add</button>
         </div>
         {note ? <p className="error" role="alert">{note}</p> : null}

@@ -6,7 +6,8 @@ import { NavLink, Link, Navigate, useLocation, useNavigate } from '../lib/router
 import { supabase } from '../lib/supabase.js';
 import { setCacheScope, clearCache, pruneCache } from '../lib/cache.js';
 import { AccountProvider, useAccount } from '../lib/account.jsx';
-import { LanguageProvider, LanguageSwitch, useT, msg } from '../lib/language.jsx';
+import { LanguageProvider, useT, msg } from '../lib/language.jsx';
+import LanguageSwitch from '../components/LanguageSwitch.jsx';
 import { SystemProvider, useSystem } from '../lib/system.jsx';
 import { InboxProvider, useInbox, Badge } from '../lib/inbox.jsx';
 import Icon from '../components/Icon.jsx';
@@ -15,6 +16,7 @@ import { DaySkeleton } from '../components/Skeleton.jsx';
 import { Acting, useFamily } from '../lib/acting.jsx';
 import { noticeSeen, markNoticeSeen, recordAcceptance } from '../lib/consent.js';
 import { firstPass } from '../lib/hydration.js';
+import { Swap } from '../components/controls.jsx';
 
 const AuthContext = createContext({ session: null, loading: true });
 export const useAuth = () => useContext(AuthContext);
@@ -109,11 +111,15 @@ export function Shell({ children, overlay = null }) {
   const { unread, fresh } = useInbox();
   const location = useLocation();
   const bare = location.pathname === '/sign-in' || location.pathname === '/welcome';
+  // A conversation fills the screen: no website footer under it.
+  const chatting = /\/chats(\/|$)/.test(location.pathname);
+  // One open conversation: on a phone it takes the whole screen, with the message box at the bottom.
+  const inThread = /\/chats\/[^/]+/.test(location.pathname);
   const signedInId = session?.user?.id ?? null;
   useEffect(() => { recordAcceptance(signedInId); }, [signedInId]);
   const initial = (self?.name || session?.user?.email || 'A').trim().charAt(0).toUpperCase();
   return (
-    <div className={`site${session ? ' signed-in' : ''}${bare ? ' bare' : ''}`}>
+    <div className={`site${session ? ' signed-in' : ''}${bare ? ' bare' : ''}${chatting ? ' chatting' : ''}${inThread ? ' in-thread' : ''}`}>
       {overlay}
       <FirstVisit />
       <header className="top">
@@ -127,11 +133,12 @@ export function Shell({ children, overlay = null }) {
             <NavLink to="/discover">{t('Vibe match')}</NavLink>
             <NavLink to="/chats" aria-label={unread ? t('Chats, {0} new messages', [unread]) : undefined}>{t('Chats')}<Badge count={unread} /></NavLink>
             <NavLink to="/charts">{t('My charts')}</NavLink>
-            <NavLink to="/match">{system === 'vedic' ? t('Kundli match') : t('Chart match')}</NavLink>
+            <NavLink to="/match"><Swap show={system === 'vedic' ? t('Kundli match') : t('Chart match')} other={system === 'vedic' ? t('Chart match') : t('Kundli match')} /></NavLink>
           </nav>
         ) : null}
         <div className="top-actions">
-          <LanguageSwitch compact />
+          {/* Signed in, the language is a setting on the profile page: it is chosen once, so it does not sit in the header. */}
+          {session ? null : <LanguageSwitch compact />}
           {session && !bare ? (
             <NavLink to="/notifications" className="bell" aria-label={fresh ? t('Notifications, {0} new', [fresh]) : t('Notifications')}><Icon name="bell" size={22} /><Badge count={fresh} /></NavLink>
           ) : null}
@@ -154,7 +161,7 @@ export function Shell({ children, overlay = null }) {
         {authError && !session ? <p className="error" role="alert">{t('Sign-in did not complete: {0}. Try again from the sign-in page.', [authError])}</p> : null}
         {children}
       </main>
-      {bare ? null : (
+      {bare || chatting ? null : (
         <footer className="foot">
           <div>
             <span>{t('Readings and answers are for reflection and guidance, not predictions or professional advice.')}</span>

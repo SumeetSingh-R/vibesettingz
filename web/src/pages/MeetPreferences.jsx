@@ -13,6 +13,7 @@ import Toggle from '../components/Toggle.jsx';
 import Icon from '../components/Icon.jsx';
 import { useSystem } from '../lib/system.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
+import { Segmented, Select } from '../components/controls.jsx';
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 const KEYS = Object.keys(blankPreferences());
@@ -100,11 +101,11 @@ function PreferencesForm({ userId, profile, photos, saved }) {
       <section aria-labelledby="pref-who">
         <h2 id="pref-who">{t('The basics')}</h2>
         <div className="fields">
-          <label>{t('Youngest age')}<select value={f.age_min} onChange={(e) => set({ age_min: Number(e.target.value) })}>{AGES.map((a) => <option key={a} value={a}>{a}</option>)}</select></label>
-          <label>{t('Oldest age')}<select value={f.age_max} onChange={(e) => set({ age_max: Number(e.target.value) })}>{AGES.map((a) => <option key={a} value={a}>{a}</option>)}</select></label>
-          <label>{t('Height, at least')}<select value={f.height_min_cm ?? ''} onChange={(e) => set({ height_min_cm: e.target.value ? Number(e.target.value) : null })}><option value="">{t('Open to all')}</option>{HEIGHTS.map(([cm, name]) => <option key={cm} value={cm}>{name}</option>)}</select></label>
-          <label>{t('Income, at least')}<select value={f.income_min ?? ''} onChange={(e) => set({ income_min: e.target.value || null })}><option value="">{t('Open to all')}</option>{incomeOptions(currency, t, currentLocale()).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select>
-            <span className="hint">{t('Shown in your currency. People who use another currency are matched by level.')}</span></label>
+          <Select label={t('Youngest age')} options={AGES.map((a) => [a, String(a)])} value={f.age_min} onChange={(v) => set({ age_min: v })} search={false} />
+          <Select label={t('Oldest age')} options={AGES.map((a) => [a, String(a)])} value={f.age_max} onChange={(v) => set({ age_max: v })} search={false} />
+          <Select label={t('Height, at least')} options={HEIGHTS} value={f.height_min_cm} onChange={(v) => set({ height_min_cm: v })} emptyLabel={t('Open to all')} placeholder={t('Open to all')} search={false} />
+          <Select label={t('Income, at least')} options={incomeOptions(currency, t, currentLocale())} value={f.income_min} onChange={(v) => set({ income_min: v })} emptyLabel={t('Open to all')} placeholder={t('Open to all')}
+            hint={t('Shown in your currency. People who use another currency are matched by level.')} />
         </div>
         <Many t={t} label={t('Looking for')} options={LOOKING_FOR} values={f.looking_for} onChange={(v) => set({ looking_for: v })} />
         <Many t={t} label={t('Marital status')} options={MARITAL} values={f.marital_statuses} onChange={(v) => set({ marital_statuses: v })} />
@@ -130,9 +131,7 @@ function PreferencesForm({ userId, profile, photos, saved }) {
         {/* A Vedic filter: shown to people reading in Vedic, and to anyone who has already set it. */}
         <fieldset className="plain-fieldset" hidden={western && f.manglik === 'any'}>
           <legend>{t('Manglik')}</legend>
-          <div className="switch three" role="group" aria-label={t('Manglik')}>
-            {MANGLIK.map(([key, name]) => <button key={key} type="button" aria-pressed={f.manglik === key} className={f.manglik === key ? 'on' : undefined} onClick={() => set({ manglik: key })}>{t(name)}</button>)}
-          </div>
+          <Segmented className="wide" label={t('Manglik')} options={MANGLIK.map(([key, name]) => [key, t(name)])} value={f.manglik} onChange={(key) => set({ manglik: key })} />
         </fieldset>
       </section>
 

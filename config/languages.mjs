@@ -35,5 +35,18 @@ export const DEFAULT_LANGUAGE = 'en';
 export const isEnglishBased = (code) => code === 'en' || languageInfo(code).base === 'en';
 /** A supported language code, or English for anything else. */
 export const languageOf = (value) => (LANGUAGE_CODES.includes(value) ? value : 'en');
+/**
+ * The first of a browser's preferred languages that vibesettinz is written in, or English.
+ * `tags` is navigator.languages, most wanted first ('hi-IN', 'pt-BR', 'en'). Only the language part
+ * counts, so Portuguese from Portugal and from Brazil both read in Portuguese. Hinglish is never
+ * guessed: no browser asks for it, it is only ever chosen.
+ */
+export function detectLanguage(tags) {
+  for (const tag of tags ?? []) {
+    const base = String(tag ?? '').toLowerCase().split(/[-_]/)[0];
+    if (base !== 'hg' && LANGUAGE_CODES.includes(base)) return base;
+  }
+  return DEFAULT_LANGUAGE;
+}
 /** The languages with a hand-written starter set of lines (the first screens), in i18n/seed/<code>.mjs. */
 export const STARTER_SEEDS = ['es', 'pt', 'fr', 'ru', 'ja', 'ko'];

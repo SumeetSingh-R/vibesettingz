@@ -14,6 +14,13 @@ const never = () => () => {};
 /** True on the server, and in the browser until the server's HTML has been taken over. */
 export const firstPass = () => typeof window === 'undefined' || first;
 
+/**
+ * No server wrote this page, so there is no first pass to match: read the device from the start.
+ * The clickable prototype calls this before it draws anything. Without it nothing remembered is ever
+ * shown there, and a page whose answer is already remembered waits on its loading state for good.
+ */
+export function drawnInBrowser() { first = false; }
+
 /** False while the server's HTML is being taken over, true from then on. */
 export function useHydrated() {
   const hydrated = useSyncExternalStore(never, () => true, () => false);

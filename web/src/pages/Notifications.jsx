@@ -80,8 +80,8 @@ export default function Notifications() {
       {empty ? <div className="empty card"><p>{t('Nothing new yet. When someone likes you back or accepts your invite, you will see it here.')}</p><Link className="btn" to="/discover">{t('Go to Vibe match')}</Link></div> : (
         <ul className="meet-list">
           {review?.photos ? <Row to="/admin" icon="camera" title={`${review.photos} photos waiting for review`} hint="Open the admin portal to approve or reject them." fresh /> : null}
-          {review?.reports ? <Row to="/admin" icon="lock" title={`${review.reports} open reports`} hint="Open the admin portal to read them." fresh /> : null}
-          {unread ? <Row to="/chats" icon="chat" title={t('{0} new messages', [unread])} hint={t('Open your chats to read them.')} fresh /> : null}
+          {review?.reports ? <Row to="/admin" icon="lock" title={review.reports === 1 ? '1 open report' : `${review.reports} open reports`} hint="Open the admin portal to read them." fresh /> : null}
+          {unread ? <Row to="/chats" icon="chat" title={unread === 1 ? t('1 new message') : t('{0} new messages', [unread])} hint={t('Open your chats to read them.')} fresh /> : null}
           {notifications.map((n) => {
             const kind = KINDS[n.kind];
             if (!kind) return null;

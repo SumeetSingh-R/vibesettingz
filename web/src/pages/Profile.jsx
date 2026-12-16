@@ -5,7 +5,8 @@ import { supabase } from '../lib/supabase.js';
 import { forget } from '../lib/cache.js';
 import { useAuth } from '../shell/Shell.jsx';
 import { useAccount, toFormValues, toRow } from '../lib/account.jsx';
-import { LanguageSwitch, useT } from '../lib/language.jsx';
+import { useT } from '../lib/language.jsx';
+import LanguageSwitch from '../components/LanguageSwitch.jsx';
 import { SystemSwitch } from '../lib/system.jsx';
 import BirthForm from '../components/BirthForm.jsx';
 import Icon from '../components/Icon.jsx';
@@ -121,6 +122,12 @@ export default function Profile() {
         <button type="button" className="link quiet" onClick={() => setDeleting(true)}>{t('Delete my account')}</button>
       </div>
       {deleting ? <DeleteAccount onCancel={() => setDeleting(false)} /> : null}
+      <nav className="foot-links profile-links" aria-label={t('About and legal')}>
+        <Link to="/about">{t('About vibesettinz')}</Link>
+        <Link to="/terms">{t('Terms')}</Link>
+        <Link to="/privacy">{t('Privacy')}</Link>
+        <Link to="/cookies">{t('Cookies')}</Link>
+      </nav>
     </div>
   );
 }

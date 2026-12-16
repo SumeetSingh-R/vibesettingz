@@ -56,7 +56,7 @@ function uidOf(headers) {
 function userByEmail(email) {
   const clean = String(email ?? '').trim().toLowerCase() || 'guest@example.com';
   let user = db.users.find((u) => u.email === clean);
-  if (!user) { user = { id: id(), email: clean, created_at: now() }; db.users.push(user); db.profiles.push({ id: user.id, language: 'en' }); save(); }
+  if (!user) { user = { id: id(), email: clean, created_at: now() }; db.users.push(user); db.profiles.push({ id: user.id, language: null }); save(); }
   return user;
 }
 

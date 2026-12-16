@@ -4,9 +4,10 @@ import { useRemembered } from '../lib/cache.js';
 import { SIGNS, RASHIS, SIGN_GLYPHS, todayISO } from '../lib/format.js';
 import { ReadingCardSkeleton } from './Skeleton.jsx';
 import { useT, useLanguage, msg } from '../lib/language.jsx';
-import { useSystem } from '../lib/system.jsx';
+import { useSystem, useSystemOrder } from '../lib/system.jsx';
 import { firstPass } from '../lib/hydration.js';
 import { isEnglishBased } from '../../../config/languages.mjs';
+import { Segmented } from './controls.jsx';
 
 const TONE_LABELS = { supportive: msg('A supportive day'), demanding: msg('A demanding day'), steady: msg('A steady day') };
 
@@ -32,6 +33,7 @@ export default function HoroscopeReader({ rotate = false, initial = null, startS
   const t = useT();
   const [language] = useLanguage();
   const [system, setSystem] = useSystem();
+  const order = useSystemOrder(); // fixed: the names stay put and only the highlight moves
   const [sign, setSign] = useState(() => startSign ?? remembered('horoscope.sign', 1));
   const [turning, setTurning] = useState(() => rotate && !startSign && !firstPass() && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
   const [held, setHeld] = useState(false);
@@ -56,12 +58,7 @@ export default function HoroscopeReader({ rotate = false, initial = null, startS
 
   return (
     <div className="horoscope-reader" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-      <div className="pills" role="group" aria-label={t('Astrology system')}>
-        {(system === 'vedic' ? [['vedic', t('Vedic, by Moon sign')], ['western', t('Western, by Sun sign')]] : [['western', t('Western, by Sun sign')], ['vedic', t('Vedic, by Moon sign')]]).map(([key, name]) => (
-          <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'}
-            onClick={() => { setSystem(key); setTurning(false); }}>{name}</button>
-        ))}
-      </div>
+      <Segmented label={t('Astrology system')} options={order.map((key) => [key, key === 'vedic' ? t('Vedic, by Moon sign') : t('Western, by Sun sign')])} value={system} onChange={(key) => { setSystem(key); setTurning(false); }} />
 
       <div className="sign-grid" role="group" aria-label={system === 'vedic' ? t('Choose your Moon sign') : t('Choose your Sun sign')}>
         {names.map((name, i) => (

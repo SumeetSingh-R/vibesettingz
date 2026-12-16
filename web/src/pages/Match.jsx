@@ -7,7 +7,8 @@ import { dms } from '../lib/format.js';
 import { useProfiles } from './Profiles.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg, useLanguage } from '../lib/language.jsx';
-import { useSystem } from '../lib/system.jsx';
+import { useSystem, useSystemOrder } from '../lib/system.jsx';
+import { Segmented, Select } from '../components/controls.jsx';
 
 export const KOOTA_ABOUT = {
   Varna: msg('Outlook and values: whether the two see work and duty in a similar way.'),
@@ -143,6 +144,7 @@ export default function Match() {
   const [language] = useLanguage();
   const { profiles, error: loadError } = useProfiles();
   const [system, setSystem] = useSystem();
+  const order = useSystemOrder(); // fixed: the names stay put and only the highlight moves
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
   const [busy, setBusy] = useState(false);
@@ -169,7 +171,7 @@ export default function Match() {
     }
   }
 
-  const options = profiles?.map((p) => <option key={p.id} value={p.id}>{p.name}{p.is_self ? ` (${t('you')})` : p.relation ? ` (${p.relation})` : ''}</option>);
+  const options = (profiles ?? []).map((p) => [p.id, `${p.name}${p.is_self ? ` (${t('you')})` : p.relation ? ` (${p.relation})` : ''}`]);
 
   return (
     <>
@@ -185,21 +187,14 @@ export default function Match() {
         </div>
       ) : null}
       {profiles && profiles.length >= 2 ? (
-        <form className="match-form" onSubmit={run}>
-          <div className="switch" role="group" aria-label={t('Astrology system')}>
-            {(system === 'vedic' ? [['vedic', t('Vedic, 36 points')], ['western', t('Western synastry')]] : [['western', t('Western synastry')], ['vedic', t('Vedic, 36 points')]]).map(([key, name]) => (
-              <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'on' : undefined} onClick={() => { setSystem(key); setOutcome(null); }}>{name}</button>
-            ))}
-          </div>
+        <form className="match-form" onSubmit={run} noValidate>
+          <Segmented className="wide" label={t('Astrology system')} options={order.map((key) => [key, key === 'vedic' ? t('Vedic, 36 points') : t('Western synastry')])} value={system} onChange={(key) => { setSystem(key); setOutcome(null); }} />
           <div className="two">
-            <label>{system === 'vedic' ? t('Groom') : t('First person')}
-              <select value={first} onChange={(e) => setFirst(e.target.value)} required><option value="">{t('Choose…')}</option>{options}</select>
-            </label>
-            <label>{system === 'vedic' ? t('Bride') : t('Second person')}
-              <select value={second} onChange={(e) => setSecond(e.target.value)} required><option value="">{t('Choose…')}</option>{options}</select>
-            </label>
+            <Select label={system === 'vedic' ? t('Groom') : t('First person')} options={options} value={first} onChange={setFirst} />
+            <Select label={system === 'vedic' ? t('Bride') : t('Second person')} options={options} value={second} onChange={setSecond} />
           </div>
-          {system === 'vedic' ? <p className="hint">{t('The traditional method scores some tests differently for the groom and the bride, so the roles matter.')}</p> : null}
+          {/* Always takes its space, so the button below does not move when the system is switched. */}
+          <p className="hint" style={system === 'vedic' ? undefined : { visibility: 'hidden' }} aria-hidden={system === 'vedic' ? undefined : true}>{t('The traditional method scores some tests differently for the groom and the bride, so the roles matter.')}</p>
           {error ? <p className="error" role="alert">{t(error)}</p> : null}
           <button type="submit" className="btn" disabled={busy}>{busy ? t('Matching…') : t('Match these two')}<Icon name="go" size={20} /></button>
         </form>

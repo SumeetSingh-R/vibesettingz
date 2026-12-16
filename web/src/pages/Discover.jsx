@@ -4,7 +4,7 @@ import { Link } from '../lib/router.jsx';
 import { useAccount } from '../lib/account.jsx';
 import { useRemembered } from '../lib/cache.js';
 import { useT } from '../lib/language.jsx';
-import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, CUISINES, labelOf, feetInches, whyLines, PAIRING_ABOUT, incomeLabel } from '../lib/meet.js';
+import { LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, CUISINES, foods, labelOf, feetInches, whyLines, PAIRING_ABOUT, incomeLabel } from '../lib/meet.js';
 import { currentLocale } from '../lib/format.js';
 import { SystemSwitch } from '../lib/system.jsx';
 import { useDiscover, decide, setSuggestion } from '../lib/meetData.js';
@@ -14,6 +14,7 @@ import { useMeetProfile } from './Me.jsx';
 import { KOOTA_ABOUT, Ring } from './Match.jsx';
 import Icon from '../components/Icon.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
+import { Segmented } from '../components/controls.jsx';
 
 /** A person's approved main photo, or their initial when there is none yet. */
 export function Face({ person, className = 'face' }) {
@@ -21,7 +22,7 @@ export function Face({ person, className = 'face' }) {
   const link = useRemembered(path ? `photoLink:${path}` : null, () => photoLinks([path]).then((l) => l[path] ?? false), { maxAge: 50 * 60 * 1000 });
   return link.data
     ? <img className={className} src={link.data} alt="" />
-    : <span className={`${className} initial`} aria-hidden="true">{person.display_name.trim().charAt(0).toUpperCase()}</span>;
+    : <span className={`${className} initial`} aria-hidden="true"><span>{person.display_name.trim().charAt(0).toUpperCase()}</span></span>;
 }
 
 const line = (parts) => parts.filter(Boolean).join(' · ');
@@ -46,7 +47,7 @@ export function Why({ person, link = false, base = '', forName = null }) {
   const careText = careSentence(care, t);
   const facts = [
     [t('Looking for'), t(labelOf(LOOKING_FOR, person.looking_for) ?? '')], [t('Education'), person.education], [t('Marital status'), t(labelOf(MARITAL, person.marital_status) ?? '')],
-    [t('Favourite food'), t(labelOf(CUISINES, person.favourite_food) ?? '')],
+    [t('Favourite food'), foods(person.favourite_food).map((key) => t(labelOf(CUISINES, key))).join(', ')],
     [t('Income'), person.income_range ? incomeLabel(person.income_range, person.income_currency, t, currentLocale()) : ''], [t('Family'), t(labelOf(FAMILY_TYPES, person.family_type) ?? '')], [t('Parents'), person.parents], [t('Siblings'), person.siblings],
     [t('More about me'), person.other_info],
   ].filter(([, v]) => v);
@@ -54,7 +55,7 @@ export function Why({ person, link = false, base = '', forName = null }) {
   return (
     <section className="why-fit" aria-labelledby="why-fit-title" aria-live="polite">
       <h2 id="why-fit-title">{forName ? t('Green flags for {0} and {1}', [forName, person.display_name]) : t('Green flags with {0}', [person.display_name])}</h2>
-      <div className="banner"><div><p><strong>{t('Vibe score {0}/{1}', [match.total, match.max])} · {t(match.band)}</strong></p><p className="hint">{match.system === 'western' ? t('Out of 100, from the signs of the Sun, Moon, Venus, Mars and rising sign in both charts.') : <>{t('Out of 36 kundli points, worked out from both birth charts.')} {t('18 is the traditional pass mark.')}</>}</p>{match.other ? <SystemSwitch className="pills score-switch" /> : null}</div></div>
+      <div className="banner"><div><p><strong>{t('Vibe score {0}/{1}', [match.total, match.max])} · {t(match.band)}</strong></p><p className="hint">{match.system === 'western' ? t('Out of 100, from the signs of the Sun, Moon, Venus, Mars and rising sign in both charts.') : <>{t('Out of 36 kundli points, worked out from both birth charts.')} {t('18 is the traditional pass mark.')}</>}</p>{match.other ? <SystemSwitch className="light score-switch" /> : null}</div></div>
       {person.family_helps ? <p className="hint family-note"><Icon name="match" size={16} />{t('A family member helps {0} with this profile.', [person.display_name])}</p> : null}
       {good.map((k) => (
         <p key={k.name} className="why-line"><span className="why-mark good"><Icon name="check" size={18} /></span><span><strong>{t(k.name)} {k.score} / {k.max}.</strong> <span className="muted">{t(KOOTA_ABOUT[k.name] ?? PAIRING_ABOUT[k.name])}</span></span></p>
@@ -123,10 +124,7 @@ function Deck({ userId, me, selfId }) {
     <>
       <h1 className="visually-hidden">{t('Vibe match')}</h1>
       <div className="title-row">
-        <div className="switch" role="group" aria-label={t('View')}>
-          <button type="button" aria-pressed={view === 'swipe'} className={view === 'swipe' ? 'on' : undefined} onClick={() => setView('swipe')}>{t('Swipe')}</button>
-          <button type="button" aria-pressed={view === 'browse'} className={view === 'browse' ? 'on' : undefined} onClick={() => setView('browse')}>{t('Browse all')}</button>
-        </div>
+        <Segmented label={t('View')} options={[['swipe', t('Swipe')], ['browse', t('Browse all')]]} value={view} onChange={setView} />
         <p className="hint">
           {everyone ? t('{0} people', [people.length]) : t('{0} people fit your filters', [shown.length])}
           {hidden > 0 || everyone ? <>{' · '}<button type="button" className="link" onClick={() => setEveryone(!everyone)}>{everyone ? t('Only my filters') : t('Show everyone')}</button></> : null}
@@ -150,18 +148,17 @@ function Deck({ userId, me, selfId }) {
                     {suggestedTag(current)}
                   </div>
                 </article>
-                <div className="card deck-score"><Ring total={current.match.total} max={current.match.max} /><div><p><strong>{t(current.match.band)}</strong></p><p className="hint">{t('Fits {0} of your {1} preferences', [current.fit.passed, current.fit.checks.length])}</p></div></div>
-                {canLike ? (
-                  <div className="deck-actions">
-                    <button type="button" className="round" aria-label={t('Pass on {0}', [current.display_name])} onClick={() => act(current, 'pass')}><Icon name="x" size={28} /></button>
-                    <button type="button" className="round like" aria-label={t('Like {0}', [current.display_name])} onClick={() => act(current, 'like')}><Icon name="heart" size={28} /></button>
-                  </div>
-                ) : (
-                  <div className="deck-actions">
-                    <button type="button" className="round" aria-label={t('Skip {0}', [current.display_name])} onClick={() => setSkipped((old) => new Set(old).add(current.user_id))}><Icon name="x" size={28} /></button>
-                    <button type="button" className="btn" onClick={() => suggest(current)}><Icon name="star" size={20} />{t('Suggest to {0}', [acting.name])}</button>
-                  </div>
-                )}
+                {/* One row under the photo: pass on the left, the score in the middle, like on the right. It stays
+                    on screen with the photo, so nobody has to scroll to answer. */}
+                <div className="deck-bar">
+                  {canLike
+                    ? <button type="button" className="round" aria-label={t('Pass on {0}', [current.display_name])} onClick={() => act(current, 'pass')}><Icon name="x" size={26} /></button>
+                    : <button type="button" className="round" aria-label={t('Skip {0}', [current.display_name])} onClick={() => setSkipped((old) => new Set(old).add(current.user_id))}><Icon name="x" size={26} /></button>}
+                  <div className="deck-score"><Ring total={current.match.total} max={current.match.max} /><div><p><strong>{t(current.match.band)}</strong></p><p className="hint">{t('Fits {0} of your {1} preferences', [current.fit.passed, current.fit.checks.length])}</p></div></div>
+                  {canLike
+                    ? <button type="button" className="round like" aria-label={t('Like {0}', [current.display_name])} onClick={() => act(current, 'like')}><Icon name="heart" size={26} /></button>
+                    : <button type="button" className="round like" aria-label={t('Suggest {0} to {1}', [current.display_name, acting.name])} title={t('Suggest to {0}', [acting.name])} onClick={() => suggest(current)}><Icon name="star" size={26} /></button>}
+                </div>
               </>
             ) : (
               <div className="empty card">

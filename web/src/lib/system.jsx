@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { firstPass } from './hydration.js';
 import { supabase } from './supabase.js';
 import { useT } from './language.jsx';
+import { Segmented } from '../components/controls.jsx';
 
 // Which astrology the app shows first: 'western' or 'vedic'. Both are always there; this only decides
 // the order. Until a person chooses, it follows where they are: Vedic in India, Western everywhere else.
@@ -19,9 +20,15 @@ export function regionSystem() {
 }
 function stored() { if (firstPass()) return null; try { return valid(localStorage.getItem(KEY)); } catch { return null; } }
 
-const SystemContext = createContext({ system: 'western', chosen: false, setSystem: () => {} });
+const SystemContext = createContext({ system: 'western', first: 'western', chosen: false, setSystem: () => {} });
 /** [system, setSystem] */
 export const useSystem = () => { const c = useContext(SystemContext); return [c.system, c.setSystem]; };
+/**
+ * The two systems in the order every switch shows them. The order never changes when the switch is
+ * used: the names stay where they are and only the highlight moves. Which one comes first follows
+ * where the visitor is (Vedic in India, Western elsewhere), not what they picked.
+ */
+export const useSystemOrder = () => (useContext(SystemContext).first === 'vedic' ? ['vedic', 'western'] : ['western', 'vedic']);
 
 export function SystemProvider({ userId, children }) {
   const [chosen, setChosen] = useState(stored);
@@ -54,20 +61,14 @@ export function SystemProvider({ userId, children }) {
     if (userId) supabase.from('profiles').update({ system: next }).eq('id', userId).then(() => {});
   }, [userId]);
 
-  const value = useMemo(() => ({ system: chosen ?? region, chosen: Boolean(chosen), setSystem }), [chosen, region, setSystem]);
+  const value = useMemo(() => ({ system: chosen ?? region, first: region, chosen: Boolean(chosen), setSystem }), [chosen, region, setSystem]);
   return <SystemContext.Provider value={value}>{children}</SystemContext.Provider>;
 }
 
 /** The two-way switch. Changing it anywhere changes it everywhere. */
-export function SystemSwitch({ className = 'pills' }) {
+export function SystemSwitch({ className = '' }) {
   const t = useT();
   const [system, setSystem] = useSystem();
-  const order = system === 'vedic' ? [['vedic', t('Vedic')], ['western', t('Western')]] : [['western', t('Western')], ['vedic', t('Vedic')]];
-  return (
-    <div className={className} role="group" aria-label={t('Astrology system')}>
-      {order.map(([key, name]) => (
-        <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'} onClick={() => setSystem(key)}>{name}</button>
-      ))}
-    </div>
-  );
+  const names = { western: t('Western'), vedic: t('Vedic') };
+  return <Segmented className={className} label={t('Astrology system')} options={useSystemOrder().map((key) => [key, names[key]])} value={system} onChange={setSystem} />;
 }

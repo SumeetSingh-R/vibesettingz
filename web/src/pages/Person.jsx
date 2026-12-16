@@ -86,7 +86,7 @@ export default function Person() {
       <div className="discover">
         <div className="discover-main">
           <div className="deck-card">
-            {url ? <img className="deck-photo" src={url} alt={t('Photo {0} of {1}', [shown + 1, paths.length])} /> : <span className="deck-photo initial" aria-hidden="true">{person.display_name.trim().charAt(0).toUpperCase()}</span>}
+            {url ? <img className="deck-photo" src={url} alt={t('Photo {0} of {1}', [shown + 1, paths.length])} /> : <span className="deck-photo initial" aria-hidden="true"><span>{person.display_name.trim().charAt(0).toUpperCase()}</span></span>}
             <div className="deck-text">
               <h1 className="deck-name">{person.display_name}, {person.age}</h1>
               {summaryLines(person, t).map((x) => <p key={x}>{x}</p>)}

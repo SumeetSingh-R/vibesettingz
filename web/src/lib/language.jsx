@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { firstPass } from './hydration.js';
 import { supabase } from './supabase.js';
-import { LANGUAGES, languageInfo, languageOf, DEFAULT_LANGUAGE, isEnglishBased } from '../../../config/languages.mjs';
+import { LANGUAGES, languageInfo, languageOf, detectLanguage, DEFAULT_LANGUAGE, isEnglishBased } from '../../../config/languages.mjs';
+export { LANGUAGES };
 import hinglish from '../../../i18n/seed/hg.mjs';
 import { CATALOG_VERSION } from '../../../i18n/version.mjs';
 import { setLocale } from './format.js';
-import Icon from '../components/Icon.jsx';
 
 // The language the whole app is read in: the interface, the readings and the answers.
 // English text is the key. `t('Save')` gives the same words in the chosen language, or English
@@ -30,9 +30,16 @@ export const useLanguage = () => { const c = useContext(LanguageContext); return
 export const useT = () => useContext(LanguageContext).t;
 export { msg } from './msg.js';
 
+/** The language this browser is set to read in, if it is one of ours: what a new visitor gets without asking. */
+function browserLanguage() {
+  if (typeof navigator === 'undefined') return DEFAULT_LANGUAGE;
+  return detectLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
+}
+// The order of say: the language chosen on the account, then the one chosen on this device, then the
+// browser's own language. Only a choice is ever saved, so until someone chooses, the app follows their browser.
 function stored() {
   if (firstPass()) return DEFAULT_LANGUAGE;
-  try { const saved = localStorage.getItem('reading.language'); return saved ? languageOf(saved) : DEFAULT_LANGUAGE; } catch { return DEFAULT_LANGUAGE; }
+  try { const saved = localStorage.getItem('reading.language'); return saved ? languageOf(saved) : browserLanguage(); } catch { return browserLanguage(); }
 }
 const dictKey = (language) => `ab.i18n.${language}`;
 function storedDict(language) {
@@ -118,19 +125,4 @@ export function LanguageProvider({ userId, children }) {
     return { language, setLanguage, t, ready: !needsServer(language) || Boolean(dict) };
   }, [language, dict, setLanguage]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
-}
-
-/** The language picker: each language under its own name. */
-export function LanguageSwitch({ compact = false }) {
-  const [language, setLanguage] = useLanguage();
-  const t = useT();
-  return (
-    <label className={compact ? 'lang-select compact' : 'lang-select'}>
-      <Icon name="globe" size={18} />
-      <span className="visually-hidden">{t('Language')}</span>
-      <select value={language} onChange={(e) => setLanguage(e.target.value)} aria-label={t('Language')}>
-        {LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.base ? l.locale : l.code}>{l.native}</option>)}
-      </select>
-    </label>
-  );
 }

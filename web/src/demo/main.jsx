@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
 import DemoBar from './DemoBar.jsx';
+import { drawnInBrowser } from '../lib/hydration.js';
 import '../fonts.css';
 import '../styles.css';
 
@@ -15,4 +16,5 @@ let start = '/';
 try { start = sessionStorage.getItem('astrobook.prototype.at') || '/'; } catch { /* start at the landing page */ }
 function Router({ children }) { return <MemoryRouter initialEntries={[start]}>{children}</MemoryRouter>; }
 
+drawnInBrowser(); // nothing was drawn by a server, so remembered answers show from the first draw
 createRoot(document.getElementById('root')).render(<StrictMode><App Router={Router} overlay={<DemoBar />} /></StrictMode>);

@@ -60,7 +60,10 @@ export default function PhotoGrid({ userId, photos, onChange }) {
     } catch { setError(t('The order could not be saved. Try again.')); }
   }
 
-  const empty = Array.from({ length: MAX_PHOTOS - photos.length });
+  // Empty places: enough to finish the first row of three, then one at a time. Six dashed boxes for six
+  // missing photos made the page look unfinished.
+  const room = MAX_PHOTOS - photos.length;
+  const empty = Array.from({ length: Math.min(room, photos.length < 3 ? 3 - photos.length : 1) });
   return (
     <div className="photos">
       <ul className="photo-grid">

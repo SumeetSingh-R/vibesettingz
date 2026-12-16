@@ -9,13 +9,14 @@ import { useT } from '../lib/language.jsx';
 import { useSystem } from '../lib/system.jsx';
 import { SIGNS, currentLocale } from '../lib/format.js';
 import CityField from '../components/CityField.jsx';
-import { GENDERS, INTERESTED_IN, LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, RELIGIONS, TONGUES, CUISINES, CURRENCIES, HEIGHTS, ageOn, blankProfile, completeness, toList, incomeOptions, regionCurrency } from '../lib/meet.js';
+import { GENDERS, INTERESTED_IN, LOOKING_FOR, MARITAL, DIETS, DRINKING, SMOKING, FAMILY_TYPES, RELIGIONS, TONGUES, CUISINES, MAX_CUISINES, foods, CURRENCIES, HEIGHTS, ageOn, blankProfile, completeness, toList, incomeOptions, regionCurrency } from '../lib/meet.js';
 import { photoLinks } from '../lib/photos.js';
 import { saveOwnKeys, forgetDiscover } from '../lib/meetData.js';
 import PhotoGrid from '../components/PhotoGrid.jsx';
 import Toggle from '../components/Toggle.jsx';
 import Icon from '../components/Icon.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
+import { Select, Chips, ManyChips } from '../components/controls.jsx';
 
 const FIELDS = Object.keys(blankProfile(null));
 
@@ -37,6 +38,7 @@ function Fold({ folded, title, children }) {
   return <details className="fold"><summary>{title}<Icon name="plus" size={18} /></summary>{children}</details>;
 }
 
+// One of a short list, as chips. Unlike the shared Chips, a choice here cannot be cleared: who you are and who you want to meet are required.
 function Choice({ label, options, value, onChange, t }) {
   return (
     <fieldset className="plain-fieldset">
@@ -47,15 +49,14 @@ function Choice({ label, options, value, onChange, t }) {
     </fieldset>
   );
 }
-function Pick({ label, options, value, onChange, t, empty }) {
-  return (
-    <label>{label}
-      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-        <option value="">{empty ?? t('Choose…')}</option>
-        {options.map(([key, name]) => <option key={key} value={key}>{typeof name === 'string' && typeof key === 'string' ? t(name) : name}</option>)}
-      </select>
-    </label>
-  );
+const named = (options, t) => options.map(([key, name]) => [key, typeof name === 'string' && typeof key === 'string' ? t(name) : name]);
+/** A longer list, as the site's dropdown. */
+function Pick({ label, options, value, onChange, t }) {
+  return <Select label={label} options={named(options, t)} value={value} onChange={onChange} emptyLabel={t('Choose…')} />;
+}
+/** A short list (five choices or fewer), as chips that can be tapped again to clear. */
+function Few({ label, options, value, onChange, t }) {
+  return <Chips label={label} options={named(options, t)} value={value} onChange={onChange} />;
 }
 
 function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
@@ -71,7 +72,8 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(false);
-  const set = (patch) => { setP((old) => ({ ...old, ...patch })); setDone(false); };
+  const [dirty, setDirty] = useState(false);
+  const set = (patch) => { setP((old) => ({ ...old, ...patch })); setDone(false); setDirty(true); };
   const text = (key, max) => ({ value: p[key], maxLength: max, onChange: (e) => set({ [key]: e.target.value }) });
 
   const main = useRemembered(photos[0] ? `photoLink:${photos[0].path}` : null, () => photoLinks([photos[0].path]).then((l) => l[photos[0].path] ?? null), { maxAge: 50 * 60 * 1000 });
@@ -95,19 +97,11 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
     if (!photos.length) grid?.parentElement?.querySelector('input[type=file]')?.click();
   };
   const withOwn = (list, own) => (own && !list.includes(own) ? [...list, own] : list);
+  // Currency first: the income ranges that follow are written in it.
   const income = (
     <div className="income-field">
-      <label>{t('Income')}
-        <select value={p.income_range ?? ''} onChange={(e) => set({ income_range: e.target.value || null })}>
-          <option value="">{t('Choose…')}</option>
-          {incomeOptions(p.income_currency, t, currentLocale()).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-        </select>
-      </label>
-      <label>{t('Currency')}
-        <select value={p.income_currency} onChange={(e) => set({ income_currency: e.target.value, income_range: null })}>
-          {CURRENCIES.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-        </select>
-      </label>
+      <Select label={t('Currency')} options={CURRENCIES} value={p.income_currency} onChange={(v) => set({ income_currency: v, income_range: null })} />
+      <Select label={t('Income')} options={incomeOptions(p.income_currency, t, currentLocale())} value={p.income_range} onChange={(v) => set({ income_range: v })} emptyLabel={t('Choose…')} />
     </div>
   );
   const age = ageOn(self.birth_date);
@@ -130,6 +124,7 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
     if (err) { setError(t('Your profile could not be saved. Check the details and try again.')); return; }
     setExists(true);
     setDone(true);
+    setDirty(false);
     // Matching reads a few facts from the chart; save them so other people can be matched with this profile.
     saveOwnKeys(userId, self.id).catch(() => {});
     forgetDiscover(userId);
@@ -175,23 +170,23 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
       <section aria-labelledby="me-basics">
         <h2 id="me-basics">{t('The basics')}</h2>
         <div className="fields">
-          <Pick t={t} label={t('Height')} options={HEIGHTS} value={p.height_cm} onChange={(v) => set({ height_cm: v ? Number(v) : null })} />
+          <Pick t={t} label={t('Height')} options={HEIGHTS} value={p.height_cm} onChange={(v) => set({ height_cm: v })} />
           <CityField label={t('Lives in')} value={p.city} onChange={(v) => set({ city: v })} />
           <label>{t('Education')}<input {...text('education', 80)} placeholder={t('Highest degree')} /></label>
           <label>{t('Work')}<input {...text('work', 80)} placeholder={t('What you do')} /></label>
-          <Pick t={t} label={t('Marital status')} options={MARITAL} value={p.marital_status} onChange={(v) => set({ marital_status: v })} />
           <Pick t={t} label={t('Food')} options={DIETS} value={p.diet} onChange={(v) => set({ diet: v })} />
-          <Pick t={t} label={t('Drinking')} options={DRINKING} value={p.drinking} onChange={(v) => set({ drinking: v })} />
-          <Pick t={t} label={t('Smoking')} options={SMOKING} value={p.smoking} onChange={(v) => set({ smoking: v })} />
-          <Pick t={t} label={t('Favourite food')} options={CUISINES} value={p.favourite_food} onChange={(v) => set({ favourite_food: v })} />
           {western ? income : null}
         </div>
+        <ManyChips label={t('Favourite food')} options={named(CUISINES, t)} max={MAX_CUISINES} values={foods(p.favourite_food)} onChange={(v) => set({ favourite_food: v.length ? v.join(',') : null })} />
+        <Few t={t} label={t('Marital status')} options={MARITAL} value={p.marital_status} onChange={(v) => set({ marital_status: v })} />
+        <Few t={t} label={t('Drinking')} options={DRINKING} value={p.drinking} onChange={(v) => set({ drinking: v })} />
+        <Few t={t} label={t('Smoking')} options={SMOKING} value={p.smoking} onChange={(v) => set({ smoking: v })} />
         {western ? (
           <div className="toggles">
             <Toggle label={t('Show my income')} hint={t('Only ever shown as a range')} checked={p.show_income} onChange={(v) => set({ show_income: v })} />
           </div>
         ) : null}
-        <label>{t('Interests')}<input value={interestText} onChange={(e) => { setInterestText(e.target.value); setDone(false); }} placeholder={t('Trekking, indie music, cricket')} />
+        <label>{t('Interests')}<input value={interestText} onChange={(e) => { setInterestText(e.target.value); setDone(false); setDirty(true); }} placeholder={t('Trekking, indie music, cricket')} />
           <span className="hint">{t('Separate them with commas. Up to 10.')}</span></label>
         {interests.length ? <ul className="chip-list" aria-label={t('Interests')}>{interests.map((x) => <li key={x}>{x}</li>)}</ul> : null}
         <label>{t('Anything else you would like people to know')}
@@ -210,11 +205,11 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
               <label>{t('Community')}<input {...text('community', 60)} placeholder={t('For example Rajput, Patel, Iyer')} /></label>
               <Pick t={t} label={t('Mother tongue')} options={withOwn(TONGUES, p.mother_tongue).map((x) => [x, x])} value={p.mother_tongue} onChange={(v) => set({ mother_tongue: v ?? '' })} />
               <label>{t('Gotra (optional)')}<input {...text('gotra', 40)} /></label>
-              <Pick t={t} label={t('Family')} options={FAMILY_TYPES} value={p.family_type} onChange={(v) => set({ family_type: v })} />
               {western ? null : income}
               <label>{t('Parents')}<input {...text('parents', 120)} placeholder={t('For example: father runs a shop, mother teaches')} /></label>
               <label>{t('Siblings')}<input {...text('siblings', 120)} placeholder={t('For example: one elder sister')} /></label>
             </div>
+            <Few t={t} label={t('Family')} options={FAMILY_TYPES} value={p.family_type} onChange={(v) => set({ family_type: v })} />
             <div className="toggles">
               <Toggle label={t('Show my religion')} checked={p.show_religion} onChange={(v) => set({ show_religion: v })} />
               <Toggle label={t('Show my community')} checked={p.show_community} onChange={(v) => set({ show_community: v })} />
@@ -251,6 +246,13 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
       {done ? <p className="notice" role="status">{t('Saved.')}</p> : null}
       <p className="hint">{t('By saving, you agree that what you add here, including who you are interested in and any religion or community you choose to show, is stored and shown to other signed-in members, as the Privacy Policy describes.')}{' '}<Link to="/privacy">{t('Privacy')}</Link></p>
       <button type="submit" className="btn" disabled={busy}>{busy ? t('Saving…') : t('Save my profile')}</button>
+      {/* The form is long, so once something has changed the Save button follows the reader down the page. */}
+      {dirty ? (
+        <div className="save-bar" role="region" aria-label={t('Save my profile')}>
+          <span>{t('You have changes that are not saved yet.')}</span>
+          <button type="submit" className="btn small" disabled={busy}>{busy ? t('Saving…') : t('Save')}</button>
+        </div>
+      ) : null}
       {exists ? <Link className="btn outline" to="/me/preferences"><Icon name="sliders" size={20} />{t('Who I want to meet')}</Link> : null}
     </form>
   );

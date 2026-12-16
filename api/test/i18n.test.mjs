@@ -184,3 +184,15 @@ test('world languages: each has a hand-written starter set for the first screens
   assert.equal(es.strings['Sign in'], 'Iniciar sesión');
   assert.equal(es.strings['Save'], '«Save»');
 });
+
+test('a new visitor reads in their browser\'s language when it is one of ours, and in English otherwise', async () => {
+  const { detectLanguage } = await import('../../config/languages.mjs');
+  assert.equal(detectLanguage(['hi-IN', 'en']), 'hi');
+  assert.equal(detectLanguage(['pt-PT']), 'pt', 'only the language part counts');
+  assert.equal(detectLanguage(['en-IN', 'hi']), 'en', 'the first language wanted wins');
+  assert.equal(detectLanguage(['de-DE', 'fr']), 'fr', 'a language we do not have is passed over');
+  assert.equal(detectLanguage(['de', 'nl']), 'en');
+  assert.equal(detectLanguage(['hg']), 'en', 'Hinglish is only ever chosen');
+  assert.equal(detectLanguage([]), 'en');
+  assert.equal(detectLanguage(undefined), 'en');
+});

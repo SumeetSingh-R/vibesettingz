@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Kundli from './Kundli.jsx';
 import WesternWheel from './WesternWheel.jsx';
-import { useSystem } from '../lib/system.jsx';
+import { useSystem, useSystemOrder } from '../lib/system.jsx';
 import Icon from './Icon.jsx';
 import { dms, formatDate, PLANET_GLYPHS, SIGNS } from '../lib/format.js';
 import { HOUSE_NAMES, HOUSE_MEANINGS, PLANET_MEANINGS, SIGN_STYLES, ASPECT_MEANINGS } from '../lib/kundli.js';
 import { useT } from '../lib/language.jsx';
+import { Segmented } from './controls.jsx';
 
 function Fold({ title, children, open: initial = false }) {
   const [open, setOpen] = useState(initial);
@@ -195,13 +196,10 @@ function WesternPanel({ chart, whose }) {
 export default function ChartView({ chart, compact = false, whose = null }) {
   const t = useT();
   const [system, setSystem] = useSystem();
+  const order = useSystemOrder(); // fixed: the names stay put and only the highlight moves
   return (
     <div>
-      <div className="pills" role="group" aria-label={t('Astrology system')}>
-        {(system === 'vedic' ? [['vedic', t('Vedic')], ['western', t('Western')]] : [['western', t('Western')], ['vedic', t('Vedic')]]).map(([key, name]) => (
-          <button key={key} type="button" aria-pressed={system === key} className={system === key ? 'pill on' : 'pill'} onClick={() => setSystem(key)}>{name}</button>
-        ))}
-      </div>
+      <Segmented label={t('Astrology system')} options={order.map((key) => [key, key === 'vedic' ? t('Vedic') : t('Western')])} value={system} onChange={setSystem} />
       {chart.notes?.map((n) => <p key={n} className="notice">{n}</p>)}
       {system === 'vedic' ? <VedicPanel chart={chart} compact={compact} whose={whose} /> : <WesternPanel chart={chart} whose={whose} />}
     </div>

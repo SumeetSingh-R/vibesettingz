@@ -20,6 +20,10 @@ export const TONGUES = [msg('Hindi'), msg('Gujarati'), msg('Marathi'), msg('Beng
 export const CUISINES = [['indian', msg('Indian')], ['italian', msg('Italian')], ['japanese', msg('Japanese')], ['chinese', msg('Chinese')], ['thai', msg('Thai')], ['korean', msg('Korean')],
   ['mexican', msg('Mexican')], ['middle_eastern', msg('Middle Eastern')], ['mediterranean', msg('Mediterranean')], ['french', msg('French')], ['spanish', msg('Spanish')], ['american', msg('American')], ['other', msg('Something else')]];
 
+/** Favourite food holds up to five cuisines, kept as one comma-separated value ('indian,thai'). */
+export const MAX_CUISINES = 5;
+export const foods = (value) => String(value ?? '').split(',').map((x) => x.trim()).filter((x) => CUISINES.some(([key]) => key === x)).slice(0, MAX_CUISINES);
+
 // Income is kept as one of seven levels plus the currency the person thinks in. A filter compares
 // levels, so "at least the fourth level" means the same step up the ladder in any currency; it is
 // not a currency conversion. Each list holds the six amounts that separate the seven levels.

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import TimePicker from './TimePicker.jsx';
+import { DateField } from './controls.jsx';
 import Icon from './Icon.jsx';
 import { useT } from '../lib/language.jsx';
 
@@ -106,6 +107,14 @@ export default function BirthForm({ kind = 'quick', initial, submitLabel, busyLa
   async function submit(e) {
     e.preventDefault();
     setError(null);
+    if (kind !== 'quick' && !name.trim()) {
+      setError(kind === 'person' ? t('Enter their name.') : t('Enter your name.'));
+      return;
+    }
+    if (!date) {
+      setError(t('Enter the date of birth as day, month and year.'));
+      return;
+    }
     if (!place || place.latitude === '' || place.longitude === '' || !place.timezone) {
       setError(t('Choose a birth place from the list, or enter its coordinates.'));
       return;
@@ -128,7 +137,7 @@ export default function BirthForm({ kind = 'quick', initial, submitLabel, busyLa
   }
 
   return (
-    <form className="birth-form" onSubmit={submit}>
+    <form className="birth-form" onSubmit={submit} noValidate>
       <div className="fields">
         {kind === 'self' ? (
           <label>{t('Your name')}<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoComplete="name" placeholder={t('What should we call you?')} /></label>
@@ -139,7 +148,7 @@ export default function BirthForm({ kind = 'quick', initial, submitLabel, busyLa
             <label>{t('How you know them (optional)')}<input value={relation} onChange={(e) => setRelation(e.target.value)} maxLength={40} placeholder={t('Husband, mother, friend…')} /></label>
           </>
         ) : null}
-        <label>{t('Date of birth')}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required min="1800-01-01" max="2200-12-31" /></label>
+        <DateField label={t('Date of birth')} value={date} onChange={setDate} />
         <div>
           <TimePicker value={time} onChange={setTime} disabled={timeUnknown} whose={whose} />
           <label className="check"><input type="checkbox" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} />{' '}{kind === 'person' ? t('I don\'t know their birth time') : t('I don\'t know my birth time')}</label>

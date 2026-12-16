@@ -3,6 +3,7 @@ import { RASHIS, SIGNS, SIGN_GLYPHS, dms } from '../lib/format.js';
 import { HOUSE_SHAPES, HOUSE_MEANINGS, HOUSE_NAMES, GRAHA_MEANINGS, VIEW_LABELS, availableViews, buildKundli, readHouse, periodAt } from '../lib/kundli.js';
 import { msg } from '../lib/msg.js';
 import { useT } from '../lib/language.jsx';
+import Icon from './Icon.jsx';
 
 const VIEW_NOTES = {
   moon: msg('The Moon chart counts the houses from the Moon sign. Astrologers read it beside the birth chart, especially for the mind, feelings and daily life.'),
@@ -173,6 +174,16 @@ export default function Kundli({ vedic, views = false, reader = true, whose = nu
               <div className="note">
                 <p className="note-label">{whose === 'your' ? t('Right now for you') : t('Right now for them')}</p>
                 <p>{reading.nowLine}</p>
+                {reading.guide ? (
+                  <div className="now-guide" data-tone={reading.guide.tone}>
+                    <p className="now-tone">{reading.guide.toneLine}</p>
+                    <dl>
+                      <div className="good"><dt><Icon name="check" size={16} /> {t('A good time for')}</dt><dd>{reading.guide.good}</dd></div>
+                      <div className="care"><dt><Icon name="alert" size={16} /> {t('Go easy on')}</dt><dd>{reading.guide.care}</dd></div>
+                    </dl>
+                    <p className="hint">{reading.guide.way}</p>
+                  </div>
+                ) : null}
               </div>
             ) : null}
             {view !== 'lagna' && VIEW_NOTES[view] ? <p className="hint">{t(VIEW_NOTES[view])}</p> : null}

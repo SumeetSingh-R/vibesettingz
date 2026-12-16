@@ -138,6 +138,45 @@ const FOCUS_LINES = {
   },
 };
 
+// What a house in focus means in practice: what the period is a good time for, and what to go easy on.
+// Written as plain lists, so they read the same for "you" and for someone else. Index 0 is the 1st house.
+export const HOUSE_ADVICE = [
+  { good: msg('Starting a new routine, fitness, a fresh look, interviews and taking the lead.'), care: msg('Taking on too much at once, and hasty decisions about big life changes.') },
+  { good: msg('Saving, budgeting, asking for a raise, a second income and family matters.'), care: msg('Lending money, impulse buying and harsh words at home.') },
+  { good: msg('Learning a skill, a side project, writing, sales and marketing, and short trips.'), care: msg('Spreading effort over too many things, and quarrels with siblings or neighbours.') },
+  { good: msg('Buying, renting or doing up a home, a vehicle, study and time with family.'), care: msg('Moving without a plan, and disputes over property.') },
+  { good: msg('Study and exams, creative work, dating and romance, planning for children, and teaching.'), care: msg('Speculation, gambling and promises made in a hurry.') },
+  { good: msg('A job search or a job change, a health routine, clearing debts, exams and competitions.'), care: msg('New loans, court cases and ignoring small health signs.') },
+  { good: msg('Marriage talks, committing to a partner, a business partnership, contracts and client work.'), care: msg('Signing in a hurry, and ego clashes with a partner.') },
+  { good: msg('Research, healing, insurance, tax and inheritance paperwork, and sorting out shared money.'), care: msg('Risky investments, risky adventures and keeping secrets.') },
+  { good: msg('Higher study, long journeys, finding a mentor, teaching, publishing and applying abroad.'), care: msg('Leaving things to luck, and lecturing others.') },
+  { good: msg('Going for a promotion, changing jobs, starting a business and taking on responsibility.'), care: msg('Shortcuts, clashes with seniors and neglecting home.') },
+  { good: msg('Asking for a raise, growing a network, launching to more people, and collecting money owed.'), care: msg('Too many commitments, and leaning on friends for money.') },
+  { good: msg('Travel or work abroad, rest, a retreat, finishing old matters and giving.'), care: msg('Big purchases, lending money, starting on borrowed money and poor sleep.') },
+];
+// How the period reads for the area, from two classical rules of thumb: the gentle and the demanding
+// planets, and the three demanding houses (6th, 8th, 12th).
+const TONE_LINES = {
+  supportive: msg('A supportive period for this area: it favours new starts here.'),
+  effort: msg('A working period for this area: results come through steady effort, not luck.'),
+  clearing: msg('A gentle period for a demanding area: better for sorting things out than for big new starts.'),
+  demanding: msg('A demanding period for this area: keep plans simple and avoid big risks here.'),
+};
+const GENTLE = ['Jupiter', 'Venus', 'Mercury', 'Moon'];
+const DEMANDING_HOUSES = [6, 8, 12];
+// The manner each period lord asks for.
+const PERIOD_WAYS = {
+  Sun: msg('How to go about it: take the lead, be visible and own the decision.'),
+  Moon: msg('How to go about it: go by what feels right, and lean on family and close friends.'),
+  Mars: msg('How to go about it: act quickly and directly, and keep the temper in check.'),
+  Mercury: msg('How to go about it: talk, write, learn and negotiate. Skills and contacts do the work.'),
+  Jupiter: msg('How to go about it: learn, ask for good advice and think long term.'),
+  Venus: msg('How to go about it: work through relationships, and make things pleasant and well presented.'),
+  Saturn: msg('How to go about it: go slowly and steadily. Results come late, but they last.'),
+  Rahu: msg('How to go about it: be open to unusual openings, and check the facts before jumping.'),
+  Ketu: msg('How to go about it: simplify, and let go of what no longer fits instead of forcing it.'),
+};
+
 function dignity(name, sign) {
   const ex = EXALTED_IN[name];
   if (!ex) return null;
@@ -169,8 +208,9 @@ export function readHouse(houses, number, period, whose = 'your', t = (text, var
   const lordHouse = houses.find((h) => h.planets.some((p) => p.name === lord));
 
   let lordLine = null;
+  let strength = null;
   if (lordHouse) {
-    const strength = dignity(lord, lordHouse.sign);
+    strength = dignity(lord, lordHouse.sign);
     const key = lordHouse.house === house.house ? 'here' : strength ?? 'plain';
     lordLine = t(LORD_LINES[key], [t(lord), t(HOUSE_NAMES[lordHouse.house - 1]), t(HOUSE_TOPICS[lordHouse.house - 1])]);
   }
@@ -189,24 +229,33 @@ export function readHouse(houses, number, period, whose = 'your', t = (text, var
 
   let status = names.length ? 'Active' : 'Quiet';
   let nowLine = null;
+  let guide = null;
   if (period) {
     const lines = FOCUS_LINES[whose === 'their' ? 'their' : 'your'];
     const focus = [];
+    let driver = null; // the period lord that lights this house up: the main one if both do
     let until = period.mahaEnd;
     for (const [graha, which] of [[period.maha, 'main'], [period.antar, 'sub']]) {
       let hit = false;
       if (lord === graha) { focus.push(t(lines[which].rules, [t(graha)])); hit = true; }
       if (names.includes(graha)) { focus.push(t(lines[which].sits, [t(graha)])); hit = true; }
       if (hit && which === 'sub') until = period.antarEnd;
+      if (hit && !driver) driver = graha;
     }
     if (focus.length) {
       status = 'In focus now';
       const when = new Date(until).toLocaleDateString(currentLocale(), { month: 'long', year: 'numeric' });
       const text = list(focus);
       nowLine = t('{0}, so these themes are in focus until {1}.', [`${text[0].toUpperCase()}${text.slice(1)}`, when]);
+      // In practice: a gentle lord on an ordinary house is a green light; a weak house lord asks for more effort.
+      const gentle = GENTLE.includes(driver);
+      const hard = DEMANDING_HOUSES.includes(house.house);
+      const tone = hard ? (gentle ? 'clearing' : 'demanding') : (gentle && strength !== 'debilitated' ? 'supportive' : 'effort');
+      const advice = HOUSE_ADVICE[house.house - 1];
+      guide = { tone, toneLine: t(TONE_LINES[tone]), good: t(advice.good), care: t(advice.care), way: t(PERIOD_WAYS[driver]) };
     } else {
       nowLine = t(lines.none);
     }
   }
-  return { status, lord, lordLine, aspectLine, nowLine };
+  return { status, lord, lordLine, aspectLine, nowLine, guide };
 }

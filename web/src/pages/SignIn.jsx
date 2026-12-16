@@ -6,6 +6,7 @@ import { useAuth } from '../shell/Shell.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg } from '../lib/language.jsx';
 import { asset, siteOrigin } from '../lib/site.js';
+import { Segmented, Swap } from '../components/controls.jsx';
 
 const BENEFITS = [['sun', msg('A reading for each day, made from your own chart')], ['chat', msg('Answers to your questions, in plain words')], ['lock', msg('Your birth details saved once, private to you')]];
 
@@ -73,14 +74,12 @@ export default function SignIn() {
         ) : (
           <>
             <div>
-              <h1>{up ? t('Create your account') : t('Welcome back')}</h1>
-              <p className="muted">{up ? t('It takes a minute. Next, we ask for your birth details once.') : t('Sign in to see your day and your charts.')}</p>
+              {/* Both wordings take the same space, so the card is the same size on Sign in and on Create account. */}
+              <h1><Swap show={up ? t('Create your account') : t('Welcome back')} other={up ? t('Welcome back') : t('Create your account')} /></h1>
+              <p className="muted"><Swap show={up ? t('It takes a minute. Next, we ask for your birth details once.') : t('Sign in to see your day and your charts.')} other={up ? t('Sign in to see your day and your charts.') : t('It takes a minute. Next, we ask for your birth details once.')} /></p>
             </div>
-            <div className="switch" role="group" aria-label={t('Account')}>
-              <button type="button" aria-pressed={!up} className={!up ? 'on' : undefined} onClick={() => setMode('sign-in')}>{t('Sign in')}</button>
-              <button type="button" aria-pressed={up} className={up ? 'on' : undefined} onClick={() => setMode('sign-up')}>{t('Create account')}</button>
-            </div>
-            <button type="button" className="btn outline" onClick={google}><span className="g" aria-hidden="true">G</span>{up ? t('Sign up with Google') : t('Continue with Google')}</button>
+            <Segmented className="wide" label={t('Account')} options={[['sign-in', t('Sign in')], ['sign-up', t('Create account')]]} value={up ? 'sign-up' : 'sign-in'} onChange={setMode} />
+            <button type="button" className="btn outline" onClick={google}><span className="g" aria-hidden="true">G</span><Swap show={up ? t('Sign up with Google') : t('Continue with Google')} other={up ? t('Continue with Google') : t('Sign up with Google')} /></button>
             <p className="or"><span>{t('or use your email')}</span></p>
             <form onSubmit={submit} className="auth-form">
               <label>{t('Email')}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com" /></label>
