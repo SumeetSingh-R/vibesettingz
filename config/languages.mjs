@@ -48,5 +48,5 @@ export function detectLanguage(tags) {
   }
   return DEFAULT_LANGUAGE;
 }
-/** The languages with a hand-written starter set of lines (the first screens), in i18n/seed/<code>.mjs. */
-export const STARTER_SEEDS = ['es', 'pt', 'fr', 'ru', 'ja', 'ko'];
+/** The languages whose interface text ships with the site, complete, in i18n/seed/<code>.mjs: every one that is not English underneath. */
+export const BUNDLED_LANGUAGES = LANGUAGE_CODES.filter((code) => !isEnglishBased(code));

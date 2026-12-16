@@ -5,11 +5,12 @@
 export const LEGAL = {
   product: 'vibesettinz',
   // Bump `version` whenever the Terms or the Privacy Policy change in a way people should see again.
-  version: '2026-11-30',
-  effective: '30 November 2026',
-  operator: null,          // legal name of the person or company that runs the service
-  address: null,           // postal address of the operator
-  email: null,             // where privacy and support requests go
+  version: '2026-12-16',
+  effective: '16 December 2026',
+  operator: 'vibesettinz',          // the name the service is run under (no company name is given)
+  representative: 'Sumeet Singh',   // the person who answers for the service
+  email: 'sumeet3303@gmail.com',    // where privacy and support requests go
+  phone: '+91 96625 73303',
   governingLaw: null,      // for example "the laws of India"
   euRepresentative: null,  // an EU representative is usually needed when a service outside the EU is offered to people in the EU
 };

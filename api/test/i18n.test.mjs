@@ -79,22 +79,26 @@ test('GET /api/i18n: Hindi comes complete from the bundled file, with no AI call
   assert.match(res.headers.get('cache-control'), /^private, max-age=3600$/);
 });
 
-test('GET /api/i18n: another language is filled by the translator and kept', async () => {
+// Every language has its own complete file today. A language added later without one would fall back to
+// the translator, so that path is still tested, with a catalogue that has no file behind it.
+const unwritten = async () => ({ catalog: (await loadCatalog('hi')).catalog, seed: {} });
+
+test('GET /api/i18n: a language with no file of its own is filled by the translator and kept', async () => {
   const ai = fakeAi();
   const store = memoryStore(new Map());
   const translator = async () => createTranslator({ ai, store });
-  const one = await (await handleI18n(get('/api/i18n?lang=gu'), { loadCatalog, translator })).json();
+  const one = await (await handleI18n(get('/api/i18n?lang=gu'), { loadCatalog: unwritten, translator })).json();
   assert.equal(one.complete, true);
   assert.equal(one.strings.Chats, '«Chats»');
   const callsAfterFirst = ai.calls.length;
   assert.ok(callsAfterFirst > 1, 'the catalogue is sent in several small requests');
-  const two = await (await handleI18n(get('/api/i18n?lang=gu'), { loadCatalog, translator: async () => createTranslator({ ai, store }) })).json();
+  const two = await (await handleI18n(get('/api/i18n?lang=gu'), { loadCatalog: unwritten, translator: async () => createTranslator({ ai, store }) })).json();
   assert.equal(two.strings.Chats, '«Chats»');
   assert.equal(ai.calls.length, callsAfterFirst, 'the second visitor costs nothing');
 });
 
 test('GET /api/i18n: without AI an unseeded language is incomplete and not cached; bad codes are refused', async () => {
-  const res = await handleI18n(get('/api/i18n?lang=ta'), { loadCatalog });
+  const res = await handleI18n(get('/api/i18n?lang=ta'), { loadCatalog: unwritten });
   const body = await res.json();
   assert.equal(body.complete, false);
   assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -159,30 +163,33 @@ test('Hinglish: nothing is machine-translated for it, and readings are asked for
   assert.match(chartReadingPrompt({ language: 'hg', factsText: 'x' }).system, /Write in Hinglish/);
 });
 
-test('world languages: each has a hand-written starter set for the first screens, and the server serves it', async () => {
-  const { STARTER_SEEDS } = await import('../../config/languages.mjs');
+test('every language ships complete: each line of the catalogue, in its own script, served with no AI call', async () => {
+  const { BUNDLED_LANGUAGES } = await import('../../config/languages.mjs');
   const catalog = (await import('../../i18n/catalog.mjs')).default;
   const placeholders = (x) => (x.match(/\{[A-Za-z0-9_]+\}/g) ?? []).sort().join(',');
-  assert.deepEqual(STARTER_SEEDS, ['es', 'pt', 'fr', 'ru', 'ja', 'ko']);
-  for (const code of STARTER_SEEDS) {
+  const SCRIPT = { hi: /\p{Script=Devanagari}/u, mr: /\p{Script=Devanagari}/u, gu: /\p{Script=Gujarati}/u, bn: /\p{Script=Bengali}/u, ta: /\p{Script=Tamil}/u, te: /\p{Script=Telugu}/u, kn: /\p{Script=Kannada}/u, ml: /\p{Script=Malayalam}/u, pa: /\p{Script=Gurmukhi}/u, ru: /\p{Script=Cyrillic}/u, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, ko: /\p{Script=Hangul}/u };
+  assert.deepEqual(BUNDLED_LANGUAGES, ['es', 'pt', 'fr', 'ru', 'ja', 'ko', 'hi', 'gu', 'mr', 'bn', 'ta', 'te', 'kn', 'ml', 'pa']);
+  for (const code of BUNDLED_LANGUAGES) {
     const seed = (await import(`../../i18n/seed/${code}.mjs`)).default;
-    assert.ok(Object.keys(seed).length >= 120, `${code}: the first screens are covered`);
+    const missing = catalog.filter((english) => /\p{L}/u.test(english) && !seed[english]);
+    assert.deepEqual(missing.slice(0, 5), [], `${code}: ${missing.length} line(s) of the catalogue have no translation`);
+    let inScript = 0;
     for (const [english, line] of Object.entries(seed)) {
       assert.ok(catalog.includes(english), `${code}: "${english}" is a line the app still shows`);
       assert.equal(placeholders(line), placeholders(english), `${code}: placeholders kept in "${english}"`);
       assert.ok(!line.includes('\u2014'), `${code}: no em dash in "${english}"`);
+      if (SCRIPT[code]?.test(line)) inScript += 1;
     }
-    assert.equal(seed['Read your kundli. Meet people who fit it.'] !== undefined, true);
-    // Without the AI model the server still hands out the hand-written lines, and says the language is not finished.
-    const res = await (await handleI18n(get(`/api/i18n?lang=${code}`), { loadCatalog })).json();
-    assert.equal(res.complete, false);
-    assert.equal(res.strings['Sign in'], seed['Sign in']);
+    if (SCRIPT[code]) assert.ok(inScript > Object.keys(seed).length * 0.9, `${code}: written in its own script`);
+    // The server hands the whole language out at once, with no translator to call.
+    const res = await handleI18n(get(`/api/i18n?lang=${code}`), { loadCatalog });
+    const body = await res.json();
+    assert.equal(body.complete, true, `${code}: complete`);
+    assert.equal(body.strings['Sign in'], seed['Sign in']);
+    assert.match(res.headers.get('cache-control'), /^private, max-age=3600$/);
   }
-  // With the model, hand-written lines win and the rest is translated.
-  const translator = async () => createTranslator({ ai: fakeAi(), store: memoryStore(new Map()) });
-  const es = await (await handleI18n(get('/api/i18n?lang=es'), { loadCatalog, translator })).json();
-  assert.equal(es.strings['Sign in'], 'Iniciar sesión');
-  assert.equal(es.strings['Save'], '«Save»');
+  const es = (await import('../../i18n/seed/es.mjs')).default;
+  assert.equal(es['Sign in'], 'Iniciar sesión', 'the lines first written by hand are kept');
 });
 
 test('a new visitor reads in their browser\'s language when it is one of ours, and in English otherwise', async () => {

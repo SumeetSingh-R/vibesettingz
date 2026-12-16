@@ -14,6 +14,11 @@ function Fact({ value, what }) {
   return value ? <>{value}</> : <mark className="todo">[{what}: to be added before launch]</mark>;
 }
 
+/** How to reach the people behind the service: the same two ways everywhere they are named. */
+function Contact() {
+  return <><a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> or <a href={`tel:${LEGAL.phone.replace(/\s/g, '')}`}>{LEGAL.phone}</a></>;
+}
+
 function Page({ title, children }) {
   const t = useT();
   const [language] = useLanguage();
@@ -36,7 +41,7 @@ export function Terms() {
       <p className="lede">These terms are the agreement between you and the operator of vibesettinz. By creating an account or using the service you accept them.</p>
 
       <h2>1. Who we are</h2>
-      <p>vibesettinz is run by <Fact value={LEGAL.operator} what="operator's legal name" />, <Fact value={LEGAL.address} what="postal address" />. You can reach us at <Fact value={LEGAL.email} what="contact email" />.</p>
+      <p>The service is run under the name {LEGAL.operator} and is represented by {LEGAL.representative}. You can reach us at <Contact />.</p>
 
       <h2>2. Who can use vibesettinz</h2>
       <ul>
@@ -104,7 +109,7 @@ export function Privacy() {
       <p className="lede">This page says what vibesettinz knows about you, why, who can see it, and what you can do about it.</p>
 
       <h2>1. Who is responsible</h2>
-      <p>The service is run by <Fact value={LEGAL.operator} what="operator's legal name" />, <Fact value={LEGAL.address} what="postal address" />, who decides how your information is used. Contact: <Fact value={LEGAL.email} what="contact email" />. Representative in the European Union: <Fact value={LEGAL.euRepresentative} what="EU representative, if one is required" />.</p>
+      <p>The service is run under the name {LEGAL.operator} and is represented by {LEGAL.representative}, who decides how your information is used. Contact: <Contact />. Representative in the European Union: <Fact value={LEGAL.euRepresentative} what="EU representative, if one is required" />.</p>
 
       <h2>2. What we hold</h2>
       <ul>
@@ -130,7 +135,7 @@ export function Privacy() {
       </ul>
 
       <h2>5. How the AI model is used</h2>
-      <p>The app does the astrological calculations itself. To put a reading or an answer into plain words it sends your question, your age and your chart's planet positions to an AI model (Claude, made by Anthropic). It does not send your name, email address, birth date or birth place. The same model translates the app's own text into some languages. Messages between members are not sent to the AI model.</p>
+      <p>The app does the astrological calculations itself. To put a reading or an answer into plain words it sends your question, your age and your chart's planet positions to an AI model (Claude, made by Anthropic). It does not send your name, email address, birth date or birth place. The same model puts the daily reading text the app writes into some languages; the app's own menus and labels are written in each language in advance and sent nowhere. Messages between members are not sent to the AI model.</p>
 
       <h2>6. Who can see what</h2>
       <ul>

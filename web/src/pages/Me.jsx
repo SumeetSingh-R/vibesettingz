@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useRemembered, store } from '../lib/cache.js';
 import { useAuth } from '../shell/Shell.jsx';
 import { useAccount } from '../lib/account.jsx';
+import { useInbox } from '../lib/inbox.jsx';
 import { useT } from '../lib/language.jsx';
 import { useSystem } from '../lib/system.jsx';
 import { SIGNS, currentLocale } from '../lib/format.js';
@@ -59,7 +60,7 @@ function Few({ label, options, value, onChange, t }) {
   return <Chips label={label} options={named(options, t)} value={value} onChange={onChange} />;
 }
 
-function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
+function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey, refresh }) {
   const t = useT();
   const [system] = useSystem();
   const western = system === 'western';
@@ -68,6 +69,27 @@ function MeForm({ userId, self, saved, photos: firstPhotos, cacheKey }) {
   const [p, setP] = useState(() => { const blank = { ...blankProfile(self), income_currency: regionCurrency(system) }; return saved ? Object.fromEntries(FIELDS.map((k) => [k, saved[k] ?? blank[k]])) : blank; });
   const [interestText, setInterestText] = useState(() => (saved?.interests ?? []).join(', '));
   const [photos, setPhotos] = useState(firstPhotos);
+  // A photo's status changes on the server, when an admin checks it. The list on this page is kept here
+  // (it is edited here), so a fresh answer from the server has to be laid over it, photo by photo:
+  // without this an approved photo went on saying "In review".
+  useEffect(() => {
+    const fresh = new Map(firstPhotos.map((ph) => [ph.id, ph.status]));
+    setPhotos((old) => (old.some((ph) => fresh.has(ph.id) && fresh.get(ph.id) !== ph.status) ? old.map((ph) => (fresh.has(ph.id) ? { ...ph, status: fresh.get(ph.id) } : ph)) : old));
+  }, [firstPhotos]);
+  // While a photo is waiting to be checked, ask again: straight away, whenever a photo notification
+  // arrives, when the person comes back to the tab, and every 20 seconds meanwhile.
+  const inbox = useInbox();
+  const photoNews = inbox.notifications.filter((n) => String(n.kind ?? '').startsWith('photo_')).length;
+  const waiting = photos.some((ph) => ph.status === 'pending');
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const again = () => { if (!document.hidden) refresh(); };
+    again();
+    const timer = setInterval(again, 20 * 1000);
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('focus', again);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
+  }, [waiting, photoNews, refresh]);
   const [exists, setExists] = useState(Boolean(saved));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -264,12 +286,12 @@ export default function Me() {
   const { session } = useAuth();
   const { self } = useAccount();
   const userId = session.user.id;
-  const { data, error } = useMeetProfile(userId);
+  const { data, error, refresh } = useMeetProfile(userId);
 
   if (ageOn(self.birth_date) < 18) {
     return <div className="sheet"><h1>{t('Vibe match is for adults')}</h1><p className="muted">{t('You need to be 18 or older to make a profile here. Your chart and readings are still yours to use.')}</p></div>;
   }
   if (error) return <p className="error" role="alert">{t(error)}</p>;
   if (!data) return <ListSkeleton label={t('Loading your profile…')} />;
-  return <MeForm key={userId} userId={userId} self={self} saved={data.profile} photos={data.photos} cacheKey={`meet:${userId}`} />;
+  return <MeForm key={userId} userId={userId} self={self} saved={data.profile} photos={data.photos} cacheKey={`meet:${userId}`} refresh={refresh} />;
 }

@@ -20,4 +20,4 @@ if (typeof window !== 'undefined') {
 // `region` stands in for where the visitor is ('europe' or 'india'): the prototype's strip can switch it.
 let region = 'europe';
 try { region = localStorage.getItem('astrobook.prototype.region') === 'india' ? 'india' : 'europe'; } catch { /* Europe */ }
-globalThis.ASTRO_BOOK_SITE = { origin: 'https://vibesettingz.netlify.app', reloadAt: null, region };
+globalThis.ASTRO_BOOK_SITE = { origin: 'https://www.vibesettinz.com', reloadAt: null, region };

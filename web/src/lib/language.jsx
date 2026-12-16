@@ -6,6 +6,7 @@ export { LANGUAGES };
 import hinglish from '../../../i18n/seed/hg.mjs';
 import { CATALOG_VERSION } from '../../../i18n/version.mjs';
 import { setLocale } from './format.js';
+import { DICTIONARIES } from './dictionaries.js';
 
 // The language the whole app is read in: the interface, the readings and the answers.
 // English text is the key. `t('Save')` gives the same words in the chosen language, or English
@@ -84,7 +85,9 @@ export function LanguageProvider({ userId, children }) {
     return () => { live = false; };
   }, [userId]);
 
-  // The words for the chosen language: from this device if it has them, otherwise from the server.
+  // The words for the chosen language. They ship with the site, one file per language (see
+  // dictionaries.js), so a switch shows at once. A copy is kept on this device so the next visit
+  // starts in the right language without waiting even for that file.
   useEffect(() => {
     if (!needsServer(language)) { setDict(null); return undefined; }
     const have = storedDict(language);
@@ -93,20 +96,27 @@ export function LanguageProvider({ userId, children }) {
     let live = true;
     let timer;
     tries.current = 0;
+    const keep = (next) => {
+      setDict(next);
+      try { localStorage.setItem(dictKey(language), JSON.stringify(next)); } catch { /* storage unavailable */ }
+    };
     const load = async () => {
       try {
+        if (DICTIONARIES[language]) {
+          const strings = (await DICTIONARIES[language]()).default;
+          if (live) keep({ v: CATALOG_VERSION, complete: true, strings });
+          return;
+        }
+        // A language with no file of its own (none today) is asked of the server, which may send it in parts.
         const res = await fetch(`/api/i18n?lang=${language}&v=${CATALOG_VERSION}`);
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
         if (!live) return;
-        const next = { v: CATALOG_VERSION, complete: data.complete, strings: data.strings };
-        setDict(next);
-        try { localStorage.setItem(dictKey(language), JSON.stringify(next)); } catch { /* storage unavailable */ }
+        keep({ v: CATALOG_VERSION, complete: data.complete, strings: data.strings });
         if (data.complete) return;
       } catch { /* try again below */ }
-      // A language being translated for the first time arrives in parts: ask again for the rest.
       tries.current += 1;
-      if (live && tries.current < 8) timer = setTimeout(load, 12000);
+      if (live && tries.current < 8) timer = setTimeout(load, DICTIONARIES[language] ? 3000 : 12000);
     };
     load();
     return () => { live = false; clearTimeout(timer); };

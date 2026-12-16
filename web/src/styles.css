@@ -1010,3 +1010,11 @@ table button.rowlink { padding: 11px 8px 11px 0; margin: -11px 0; }
 .legend-note { font-weight: 400; color: var(--muted); }
 .pill { display: inline-flex; align-items: center; gap: 6px; }
 .pill:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: none; border-color: var(--line); }
+
+/* ---------- Tab bar in every language: a long label takes two centred lines, the icons stay in one row ---------- */
+@media (max-width: 760px) {
+  .tabbar a { justify-content: flex-start; padding: 2px 2px 0; }
+  .tabbar a > span:last-child { max-width: 100%; text-align: center; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .site.signed-in:not(.bare) { padding-bottom: 92px; }
+  .site.signed-in.in-thread:not(.bare) { padding-bottom: 0; }
+}

@@ -21,18 +21,30 @@ export async function createStore() {
   try {
     shared = await within((async () => {
       const { getStore } = await import('@netlify/blobs');
-      // Next.js replaces the global fetch with its own, which keeps and re-uses answers. Storage must
-      // be reached with the plain one: through Next's, the first read never came back on Netlify and
-      // every request for translations ran until the server gave up (502 after 36 seconds).
+      // Storage is reached with the fetch Next.js had before it added its own caching, and each
+      // request is told to stay out of that cache (the same two steps Netlify's own Next.js runtime takes).
       const plain = globalThis.fetch?._nextOriginalFetch ?? globalThis.fetch;
-      const blobs = getStore({ name: 'astro-book', consistency: 'strong', fetch: plain });
+      // The storage library quietly waits five seconds and tries again, up to five times, whenever a
+      // request fails. That looked like storage "hanging". Say what failed, once, so the logs show why.
+      let told = false;
+      const tell = (what) => { if (!told) { told = true; console.warn('Translation store request failed:', what); } };
+      const watched = async (input, init) => {
+        try {
+          const res = await plain(input, { ...init, next: { ...init?.next, internal: true } });
+          if (res.status >= 500 || res.status === 429 || res.status === 401 || res.status === 403) tell(`${init?.method ?? 'GET'} answered ${res.status}`);
+          return res;
+        } catch (e) { tell(`${init?.method ?? 'GET'} threw ${e?.name ?? 'Error'}: ${e?.message ?? e}`); throw e; }
+      };
+      // Read with the store's ordinary (eventual) consistency, as Netlify's runtime does. The worst a
+      // slightly late read can do is have a line translated twice; what is saved is merged, never lost.
+      const blobs = getStore({ name: 'astro-book', fetch: watched });
       await blobs.get('ping'); // throws at once when not running on Netlify
       return {
         kind: 'blobs',
         async get(key) { return (await within(blobs.get(key, { type: 'json' }), 4000, 'Reading the store')) ?? null; },
         async set(key, value) { await within(blobs.setJSON(key, value), 6000, 'Writing the store'); },
       };
-    })(), 3000, 'Opening the store');
+    })(), 4000, 'Opening the store');
   } catch (e) {
     // Without storage, translations still work: they are kept in memory for as long as this server lives.
     if (process.env.NETLIFY || process.env.SITE_ID) console.warn('Translation store: memory only.', e?.message ?? e);
