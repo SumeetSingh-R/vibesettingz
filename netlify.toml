@@ -1,5 +1,5 @@
-# vibesettinz is a Next.js app. Netlify recognises it and runs it with its Next.js adapter:
-# public pages are built ahead of time, and /api runs as a Node.js server function.
+# vibesettinz is a Next.js app, run on Netlify by its Next.js adapter: public pages are built ahead of
+# time, and /api runs as a Node.js server function.
 [build]
   command = "npm run build"
   publish = ".next"
@@ -11,3 +11,9 @@
   # Swiss Ephemeris loads its .wasm and .data files from disk next to its own code, so those files
   # must be shipped with the server function (next.config.mjs asks Next.js for the same).
   included_files = ["node_modules/swisseph-wasm/wasm/**"]
+
+# The adapter is named here on purpose. Netlify adds it by itself only for sites that were created as
+# Next.js sites; this one began as a Vite site, and without this line Netlify publishes the build
+# folder as plain files and every page answers "Page not found".
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
