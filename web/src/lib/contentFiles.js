@@ -99,6 +99,8 @@ export const CONTENT = {
     "post-16": () => import('../../../i18n/content/ja/post-16.mjs'),
     "post-17": () => import('../../../i18n/content/ja/post-17.mjs'),
     "post-18": () => import('../../../i18n/content/ja/post-18.mjs'),
+    "post-19": () => import('../../../i18n/content/ja/post-19.mjs'),
+    "post-20": () => import('../../../i18n/content/ja/post-20.mjs'),
   },
   ko: {
     "blog": () => import('../../../i18n/content/ko/blog.mjs'),
@@ -195,6 +197,7 @@ export const CONTENT = {
   },
   ml: {
     "blog": () => import('../../../i18n/content/ml/blog.mjs'),
+    "drawings": () => import('../../../i18n/content/ml/drawings.mjs'),
     "pages": () => import('../../../i18n/content/ml/pages.mjs'),
   },
 };
