@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
 import Horoscope from '../../../web/src/pages/Horoscope.jsx';
-import { todaysHoroscope } from '../../../api/lib/pages.mjs';
+import { todaysHoroscope, signWeek } from '../../../api/lib/pages.mjs';
 import { SIGN_NAMES, signSlug } from '../../../web/src/lib/seo.mjs';
 import { pageMeta } from '@/lib/seo.mjs';
 
-// One page per sign, each with today's reading for that sign in its HTML.
+// One page per sign, each with today's reading and the week ahead for that sign in its HTML.
 export const revalidate = 1800;
 export const dynamicParams = false;
 export function generateStaticParams() { return SIGN_NAMES.map((name) => ({ sign: signSlug(name) })); }
@@ -27,5 +27,5 @@ export default async function Page({ params }) {
   const { sign } = await params;
   const n = numberOf(sign);
   if (!n) notFound();
-  return <Horoscope initial={await todaysHoroscope()} sign={n} />;
+  return <Horoscope initial={await todaysHoroscope()} sign={n} more={await signWeek(n)} />;
 }

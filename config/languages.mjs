@@ -38,8 +38,8 @@ export const languageOf = (value) => (LANGUAGE_CODES.includes(value) ? value : '
 /**
  * The first of a browser's preferred languages that vibesettinz is written in, or English.
  * `tags` is navigator.languages, most wanted first ('hi-IN', 'pt-BR', 'en'). Only the language part
- * counts, so Portuguese from Portugal and from Brazil both read in Portuguese. Hinglish is never
- * guessed: no browser asks for it, it is only ever chosen.
+ * counts, so Portuguese from Portugal and from Brazil both read in Portuguese. No browser asks for
+ * Hinglish, so it is never found here: see openingLanguage below.
  */
 export function detectLanguage(tags) {
   for (const tag of tags ?? []) {
@@ -47,6 +47,19 @@ export function detectLanguage(tags) {
     if (base !== 'hg' && LANGUAGE_CODES.includes(base)) return base;
   }
   return DEFAULT_LANGUAGE;
+}
+/** True when a device's clock is set to India. The same test decides which astrology is shown first. */
+export const isIndiaTimeZone = (timeZone) => /^Asia\/(Kolkata|Calcutta)$/.test(timeZone ?? '');
+/**
+ * The language a new visitor reads in before they choose one.
+ * It follows their browser, with one addition: in India, a visitor who would otherwise get English
+ * gets Hinglish, the voice the site is written in for India. A browser set to Hindi, Tamil or any
+ * other language of ours still gets that language, and everywhere else English stays English.
+ * Nothing is saved by this: it applies until the visitor picks a language themselves.
+ */
+export function openingLanguage(tags, inIndia) {
+  const language = detectLanguage(tags);
+  return language === DEFAULT_LANGUAGE && inIndia ? 'hg' : language;
 }
 /** The languages whose interface text ships with the site, complete, in i18n/seed/<code>.mjs: every one that is not English underneath. */
 export const BUNDLED_LANGUAGES = LANGUAGE_CODES.filter((code) => !isEnglishBased(code));

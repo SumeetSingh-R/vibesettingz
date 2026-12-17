@@ -14,7 +14,9 @@ import { LANGUAGES } from '../../../config/languages.mjs';
 // The parts of the file, in order: [group in PUBLIC_PAGES, heading, a line under the heading or null].
 const SECTIONS = [
   ['main', 'Main pages', null],
-  ['signs', 'Daily horoscope by sign', "One page for each sign. Each carries today's reading in its own text and changes every day."],
+  ['guides', 'How it works', 'Plain-language pages that explain the methods. The numbers on them are read from the same code that does the scoring.'],
+  ['signs', 'Daily horoscope by sign', "One page for each sign. Each carries today's reading and the week ahead in its own text, and changes every day."],
+  ['pairs', 'Compatibility by pair of signs', null],
   ['account', 'Using the app', "A person's own chart, readings, profile and chats need a free account. Those pages are private and are not listed here."],
   ['legal', 'Terms and privacy', null],
 ];

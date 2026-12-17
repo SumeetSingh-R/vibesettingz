@@ -25,6 +25,8 @@ import Admin from './pages/Admin.jsx';
 import MeetPreferences from './pages/MeetPreferences.jsx';
 import About from './pages/About.jsx';
 import { Terms, Privacy, Cookies } from './pages/Legal.jsx';
+import { KundliMatching, BirthChart, VibeScore, CompatibilityIndex } from './pages/Guides.jsx';
+import { SignPage, PairPage } from './demo/pages.jsx';
 
 /**
  * The whole app as one table of pages, for the clickable prototype (src/demo), which keeps its place in
@@ -40,6 +42,12 @@ export default function App({ Router = BrowserRouter, overlay = null }) {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/horoscope" element={<Horoscope />} />
+              <Route path="/horoscope/:sign" element={<SignPage />} />
+              <Route path="/kundli-matching" element={<KundliMatching />} />
+              <Route path="/birth-chart" element={<BirthChart />} />
+              <Route path="/vibe-score" element={<VibeScore />} />
+              <Route path="/compatibility" element={<CompatibilityIndex />} />
+              <Route path="/compatibility/:pair" element={<PairPage />} />
               <Route path="/about" element={<About />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />

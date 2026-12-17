@@ -1,4 +1,6 @@
 // Words the public pages show to search engines and in link previews.
+import { PAIRS, pairTitle } from './pairs.mjs';
+
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || 'https://www.vibesettinz.com';
 export const SITE_NAME = 'vibesettinz';
 export const TAGLINE = 'Read your birth chart. Meet people who fit it.';
@@ -12,13 +14,18 @@ export const signSlug = (name) => name.toLowerCase();
 // drift apart. A new public page is added here once; a test checks that every entry is a real page and
 // that robots.txt leaves it open.
 //  - name, note: how /llms.txt lists the page
-//  - group: which part of /llms.txt it sits in ('main', 'signs', 'account' or 'legal')
+//  - group: which part of /llms.txt it sits in ('main', 'guides', 'signs', 'pairs', 'account' or 'legal')
 //  - changes: how often its words change. A 'daily' page carries the day's reading.
 //  - priority: the sitemap's hint of how much the page matters, from 0 to 1
 export const PUBLIC_PAGES = [
   { path: '/', name: 'Home', note: 'What vibesettinz does, how it works, the day\'s horoscope, and the questions people ask first.', group: 'main', changes: 'daily', priority: 1 },
   { path: '/horoscope', name: "Today's horoscope for every sign", note: 'A free daily reading for all twelve signs, worked out from where the Moon and planets are today. Western and Vedic.', group: 'main', changes: 'daily', priority: 0.9 },
   ...SIGN_NAMES.map((name) => ({ path: `/horoscope/${signSlug(name)}`, name: `${name} horoscope today`, note: `Today's reading for ${name}: what the day is good for, and what to go gently with.`, group: 'signs', changes: 'daily', priority: 0.8 })),
+  { path: '/kundli-matching', name: 'Kundli matching: how the 36 points work', note: 'Kundli matching (kundali milan, guna milan) test by test: the eight tests, how the 36 points are given, Nadi, Bhakoot, Gana and Manglik dosha, and when a dosha is cancelled.', group: 'guides', changes: 'monthly', priority: 0.7 },
+  { path: '/birth-chart', name: 'Your birth chart: what it shows and how to read it', note: 'What a Western birth chart is, what the Sun, Moon, rising sign and houses mean, and how two charts are compared (synastry).', group: 'guides', changes: 'monthly', priority: 0.7 },
+  { path: '/vibe-score', name: 'How the vibe score works', note: 'The full scoring method: the five placements compared, the points for each pairing, a worked example, and the 36-point Vedic match.', group: 'guides', changes: 'monthly', priority: 0.7 },
+  { path: '/compatibility', name: 'Compatibility by sign', note: 'The list of sign-pair pages.', group: 'guides', changes: 'monthly', priority: 0.6 },
+  ...PAIRS.map((pair) => ({ path: `/compatibility/${pair.slug}`, name: pairTitle(pair), note: 'What astrology says about this pair of signs, the points it earns in the vibe score, and the kundli view when these are the two Moon signs.', group: 'pairs', changes: 'monthly', priority: 0.6 })),
   { path: '/about', name: 'About vibesettinz', note: 'How charts and scores are calculated, what the AI model does and does not do, and what happens to a person\'s details.', group: 'main', changes: 'monthly', priority: 0.5 },
   { path: '/sign-in', name: 'Sign in or create an account', note: 'Where a visitor creates a free account or signs in, with email or Google.', group: 'account', changes: 'yearly', priority: 0.3 },
   { path: '/terms', name: 'Terms of use', note: 'The terms for using vibesettinz.', group: 'legal', changes: 'yearly', priority: 0.2 },
@@ -57,3 +64,24 @@ export function pageMeta({ title, description = DESCRIPTION, path, image = 'home
     twitter: { card: 'summary_large_image', title: cardTitle, description: cardLine, images: [{ url: picture.url, alt: picture.alt }] },
   };
 }
+
+// ---------- facts for search engines, in their own format (schema.org JSON-LD) ----------
+/** The text of a <script type="application/ld+json"> block. "<" is escaped so no value can end the script early. */
+export const jsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+/** Who the site is. On every page. No social accounts are listed because there are none to list yet. */
+export const ORGANIZATION = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon-512.png`,
+  description: DESCRIPTION,
+};
+
+/** The home page's questions and answers, as a search engine reads them. `faqs` is [[question, answer], …] in English. */
+export const faqPage = (faqs) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+});

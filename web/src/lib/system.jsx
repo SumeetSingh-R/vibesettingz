@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { firstPass } from './hydration.js';
 import { supabase } from './supabase.js';
 import { useT } from './language.jsx';
+import { inIndia } from './region.js';
 import { Segmented } from '../components/controls.jsx';
 
 // Which astrology the app shows first: 'western' or 'vedic'. Both are always there; this only decides
@@ -13,10 +14,9 @@ const valid = (v) => (v === 'western' || v === 'vedic' ? v : null);
 
 /** The system most people use where this device is. */
 export function regionSystem() {
-  const said = globalThis.ASTRO_BOOK_SITE?.region; // the clickable prototype can stand in a region
-  if (said) return said === 'india' ? 'vedic' : 'western';
+  if (globalThis.ASTRO_BOOK_SITE?.region) return inIndia() ? 'vedic' : 'western'; // the clickable prototype can stand in a region
   if (firstPass()) return 'western';
-  try { return /^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'vedic' : 'western'; } catch { return 'western'; }
+  return inIndia() ? 'vedic' : 'western';
 }
 function stored() { if (firstPass()) return null; try { return valid(localStorage.getItem(KEY)); } catch { return null; } }
 

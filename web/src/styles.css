@@ -1065,3 +1065,28 @@ table button.rowlink { padding: 11px 8px 11px 0; margin: -11px 0; }
   .site.signed-in:not(.bare) { padding-bottom: 92px; }
   .site.signed-in.in-thread:not(.bare) { padding-bottom: 0; }
 }
+
+/* ---------- guide pages (kundli matching, birth chart, vibe score, sign pairs) ---------- */
+.guide table { font-size: 0.9375rem; }
+.guide th[scope="row"] { text-align: left; font-weight: 700; white-space: nowrap; padding-right: 16px; }
+.guide td, .guide th { padding: 10px 12px 10px 0; vertical-align: top; border-bottom: 1px solid var(--line); text-align: left; }
+.guide h3 { margin-top: 8px; }
+.guide ul, .guide ol { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
+.guide .banner { margin-top: 12px; }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+.guide-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.guide-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.guide-cards .cta { min-height: 64px; }
+@media (max-width: 900px) { .guide-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .guide-cards { grid-template-columns: 1fr; } .guide th[scope="row"] { white-space: normal; } }
+/* the longer text on a sign's own horoscope page */
+.sign-more { display: flex; flex-direction: column; gap: 12px; }
+.sign-more h2 { margin-top: 12px; }
+.sign-more ul { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
+.week-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.week-list li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.week-list .day { font-weight: 700; }
+.week-list .day span { display: block; font-weight: 400; color: var(--muted); font-size: 0.875rem; }
+.week-list p { margin: 0; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 520px) { .week-list li { grid-template-columns: 1fr; } }

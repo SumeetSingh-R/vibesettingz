@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { firstPass } from './hydration.js';
 import { supabase } from './supabase.js';
-import { LANGUAGES, languageInfo, languageOf, detectLanguage, DEFAULT_LANGUAGE, isEnglishBased } from '../../../config/languages.mjs';
+import { LANGUAGES, languageInfo, languageOf, openingLanguage, DEFAULT_LANGUAGE, isEnglishBased } from '../../../config/languages.mjs';
+import { inIndia } from './region.js';
 export { LANGUAGES };
 import hinglish from '../../../i18n/seed/hg.mjs';
 import { CATALOG_VERSION } from '../../../i18n/version.mjs';
@@ -11,8 +12,10 @@ import { DICTIONARIES } from './dictionaries.js';
 // The language the whole app is read in: the interface, the readings and the answers.
 // English text is the key. `t('Save')` gives the same words in the chosen language, or English
 // while a translation is still on its way.
-// The app opens in English. Hinglish ships with the app: its lines are in i18n/seed/hg.mjs and
-// anything not written there reads in English, so it never waits for the server.
+// The pages are sent in English. A new visitor then reads in their browser's language, or in Hinglish
+// if they are in India and would otherwise get English (openingLanguage in config/languages.mjs).
+// Hinglish ships with the app: its lines are in i18n/seed/hg.mjs and anything not written there reads
+// in English, so it never waits for the server.
 const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : text);
 const BUNDLED = { hg: hinglish };
 /** Dates and numbers: a language's own locale; for English, the reader's own English (US, UK, India…) when the browser says. */
@@ -34,7 +37,7 @@ export { msg } from './msg.js';
 /** The language this browser is set to read in, if it is one of ours: what a new visitor gets without asking. */
 function browserLanguage() {
   if (typeof navigator === 'undefined') return DEFAULT_LANGUAGE;
-  return detectLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
+  return openingLanguage(navigator.languages?.length ? navigator.languages : [navigator.language], inIndia());
 }
 // The order of say: the language chosen on the account, then the one chosen on this device, then the
 // browser's own language. Only a choice is ever saved, so until someone chooses, the app follows their browser.
@@ -42,6 +45,8 @@ function stored() {
   if (firstPass()) return DEFAULT_LANGUAGE;
   try { const saved = localStorage.getItem('reading.language'); return saved ? languageOf(saved) : browserLanguage(); } catch { return browserLanguage(); }
 }
+/** How long after it is made an account still counts as new (see LanguageProvider). */
+const NEW_ACCOUNT_MS = 15 * 60 * 1000;
 const dictKey = (language) => `ab.i18n.${language}`;
 function storedDict(language) {
   if (firstPass()) return null;
@@ -72,15 +77,35 @@ export function LanguageProvider({ userId, children }) {
   const [language, setState] = useState(stored);
   const [dict, setDict] = useState(() => (needsServer(language) ? storedDict(language) : null));
   const tries = useRef(0);
+  const latest = useRef(language);
+  latest.current = language;
   useScriptFont(language);
   setLocale(localeFor(language));
+
+  // The clickable prototype can change where the visitor is; the opening language follows. Nothing on the live site sends this.
+  useEffect(() => {
+    const again = () => setState(stored());
+    window.addEventListener('astro:region', again);
+    return () => window.removeEventListener('astro:region', again);
+  }, []);
 
   // Signed in, the choice lives with the account so it is the same on every device.
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    supabase.from('profiles').select('language').eq('id', userId).maybeSingle().then(({ data }) => {
-      if (live && data?.language) { setState(languageOf(data.language)); try { localStorage.setItem('reading.language', data.language); } catch { /* storage unavailable */ } }
+    supabase.from('profiles').select('language, created_at').eq('id', userId).maybeSingle().then(({ data }) => {
+      if (!live || !data?.language) return;
+      // Every account starts as English. One made in the last few minutes has not had a language chosen
+      // for it yet, so it takes the language its owner is reading in right now instead of pulling them
+      // back to English the moment they join.
+      const reading = latest.current;
+      const justMade = data.created_at && Date.now() - Date.parse(data.created_at) < NEW_ACCOUNT_MS;
+      if (justMade && data.language === DEFAULT_LANGUAGE && reading !== DEFAULT_LANGUAGE) {
+        supabase.from('profiles').update({ language: reading }).eq('id', userId).then(() => {});
+        return;
+      }
+      setState(languageOf(data.language));
+      try { localStorage.setItem('reading.language', data.language); } catch { /* storage unavailable */ }
     });
     return () => { live = false; };
   }, [userId]);

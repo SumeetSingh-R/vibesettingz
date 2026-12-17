@@ -25,6 +25,17 @@ const SCREENS = [
   ['Start here', [
     [null, '/', 'Landing page'], [null, '/sign-in', 'Sign in or create an account'], [null, '/horoscope', 'Horoscope by sign'], [null, '/about', 'About'],
   ]],
+  ['New: pages for search engines', [
+    [null, '/', 'Landing page: the "How it works" links, and Hinglish when you choose India', { signedOut: true }],
+    [null, '/kundli-matching', 'Kundli matching: how the 36 points work', { signedOut: true }],
+    [null, '/birth-chart', 'Birth chart: what it shows', { signedOut: true }],
+    [null, '/vibe-score', 'How the vibe score works', { signedOut: true }],
+    [null, '/compatibility', 'Compatibility by sign: the list of pairs', { signedOut: true }],
+    [null, '/compatibility/aries-leo', 'A pair page: Aries and Leo', { signedOut: true }],
+    [null, '/compatibility/cancer-capricorn', 'A pair page: Cancer and Capricorn', { signedOut: true }],
+    [null, '/horoscope/aries', 'A sign page with the week ahead: Aries', { signedOut: true }],
+    [null, '/about', 'About: who runs vibesettinz', { signedOut: true }],
+  ]],
   ['Asha: her day and her charts', [
     ['u', '/today', 'Today\'s vibe'], ['u', '/charts', 'My charts'], ['u', '/charts/11111111-1111-4111-8111-111111111111', 'A chart, explained'], ['u', '/ask', 'Ask your chart'], ['u', '/match', 'Kundli match (two saved charts)'], ['u', '/profile', 'Account and birth details'],
   ]],
@@ -90,13 +101,13 @@ export default function DemoBar() {
       if (persona) { await signInAs(persona); navigate(persona === 'u' ? '/today' : '/family'); } else { await signOut(); navigate('/'); }
     } finally { setBusy(false); setOpen(false); }
   }
-  // Stand in for where the visitor is. Any choice of system made so far is forgotten, so the region's default shows.
+  // Stand in for where the visitor is. Any choice of system or language made so far is forgotten, so the region's defaults show.
   async function from(place) {
     setBusy(true);
     try {
       globalThis.ASTRO_BOOK_SITE.region = place;
-      try { localStorage.setItem('astrobook.prototype.region', place); localStorage.removeItem('astro.system'); } catch { /* fine without it */ }
-      if (session?.user?.id) await supabase.from('profiles').update({ system: null }).eq('id', session.user.id);
+      try { localStorage.setItem('astrobook.prototype.region', place); localStorage.removeItem('astro.system'); localStorage.removeItem('reading.language'); } catch { /* fine without it */ }
+      if (session?.user?.id) await supabase.from('profiles').update({ system: null, language: null }).eq('id', session.user.id);
       setRegion(place);
       clearCache();
       window.dispatchEvent(new Event('astro:region'));

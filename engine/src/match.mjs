@@ -97,16 +97,15 @@ export function ashtakoot(groomMoonLon, brideMoonLon) {
     addDosha('Gana dosha', `the groom's gana is ${GANA[GANA_OF_NAKSHATRA[g.nak]]} and the bride's is ${GANA[GANA_OF_NAKSHATRA[b.nak]]}`, lordReasons);
   }
 
-  let band;
-  if (total < 18) band = 'Below the traditional minimum of 18';
-  else if (total < 25) band = 'Acceptable';
-  else if (total < 33) band = 'Very good';
-  else band = 'Excellent';
+  const band = VEDIC_BANDS.find(([from]) => total >= from)[1];
 
   return { total, max: 36, band, kootas, doshas };
 }
 
-const MANGLIK_HOUSES = [1, 2, 4, 7, 8, 12];
+/** How a 36-point total is described: [lowest total, words], highest first. Also shown on the public pages that explain the score. */
+export const VEDIC_BANDS = [[33, 'Excellent'], [25, 'Very good'], [18, 'Acceptable'], [0, 'Below the traditional minimum of 18']];
+
+export const MANGLIK_HOUSES = [1, 2, 4, 7, 8, 12];
 
 /** Manglik (Kuja dosha) check from a computed chart: Mars in houses 1, 2, 4, 7, 8 or 12. */
 export function manglik(chart) {
@@ -208,8 +207,10 @@ export function matchWestern(chartA, chartB) {
 // (30 degrees wide), not exact positions. Two signs are read by how far apart they sit: the same
 // distance rule Western astrology uses for aspects, applied to whole signs.
 // This scoring is the app's own: there is no single traditional Western score to follow.
-const SIGN_FIT = [0.9, 0.5, 0.8, 0.3, 1, 0.4, 0.5];                                        // by distance in signs, 0 to 6
-const SIGN_ASPECT = ['Conjunction', null, 'Sextile', 'Square', 'Trine', null, 'Opposition'];
+export const SIGN_FIT = [0.9, 0.5, 0.8, 0.3, 1, 0.4, 0.5];                                 // by distance in signs, 0 to 6
+export const SIGN_ASPECT = ['Conjunction', null, 'Sextile', 'Square', 'Trine', null, 'Opposition'];
+/** How a total out of 100 is described: [lowest total, words], highest first. */
+export const WESTERN_BANDS = [[78, 'Excellent'], [66, 'Very good'], [52, 'Acceptable'], [0, 'More contrast than ease']];
 export const SIGN_PAIRINGS = [
   { name: 'Sun with Moon', points: 30, pairs: [['sun', 'moon'], ['moon', 'sun']] },
   { name: 'Venus with Mars', points: 24, pairs: [['venus', 'mars'], ['mars', 'venus']] },
@@ -219,7 +220,8 @@ export const SIGN_PAIRINGS = [
   { name: 'Rising with Rising', points: 8, pairs: [['rising', 'rising']] },
   { name: 'Mars with Mars', points: 6, pairs: [['mars', 'mars']] },
 ];
-const signGap = (x, y) => { const d = Math.abs(x - y) % 12; return d > 6 ? 12 - d : d; };
+/** How far apart two signs sit, 0 (the same sign) to 6 (opposite). Signs are numbered 1 to 12. */
+export const signGap = (x, y) => { const d = Math.abs(x - y) % 12; return d > 6 ? 12 - d : d; };
 
 /**
  * a, b: { sun, moon, venus, mars, rising } as sign numbers 1 to 12; rising may be null (birth time unknown).
@@ -237,7 +239,20 @@ export function matchSigns(a, b) {
   const got = rows.reduce((sum, r) => sum + r.score, 0);
   const of = rows.reduce((sum, r) => sum + r.max, 0);
   const total = of ? Math.round((got / of) * 100) : 0;
-  const band = total >= 78 ? 'Excellent' : total >= 66 ? 'Very good' : total >= 52 ? 'Acceptable' : 'More contrast than ease';
+  const band = WESTERN_BANDS.find(([from]) => total >= from)[1];
   const notes = a.rising && b.rising ? [] : ['A birth time is unknown, so rising signs are left out.'];
   return { system: 'western', method: 'Sign compatibility', engineVersion: ENGINE_VERSION, total, max: 100, band, kootas: rows, doshas: [], manglik: null, notes };
+}
+
+// ---------- two Moon signs, on their own ----------
+/**
+ * What the 36-point match says from two Moon signs alone (rashis, 1 to 12), without the birth stars:
+ * the two tests that depend only on the signs, and whether the pair carries a Bhakoot dosha.
+ * Used by the public pages that describe a pair of signs. The other six tests need the nakshatras.
+ */
+export function moonSignPair(a, b) {
+  const full = ashtakoot((a - 1) * 30 + 15, (b - 1) * 30 + 15);
+  const koota = (name) => { const k = full.kootas.find((x) => x.name === name); return { score: k.score, max: k.max }; };
+  const dosha = full.doshas.find((d) => d.name === 'Bhakoot dosha') ?? null;
+  return { lords: [RASHI_LORD[a - 1], RASHI_LORD[b - 1]], bhakoot: koota('Bhakoot'), grahaMaitri: koota('Graha Maitri'), bhakootDosha: dosha };
 }

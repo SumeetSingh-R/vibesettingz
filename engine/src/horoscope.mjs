@@ -119,3 +119,64 @@ export async function dailyHoroscopesAll(date, opts = {}) {
   }
   return out;
 }
+
+// ---------- the week ahead ----------
+const PLANETS = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
+const signOf = (lon) => Math.min(11, Math.floor(norm360(lon) / 30)) + 1;
+function addDays(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/**
+ * The sky for seven days from `date`, worked out once and shared by all twelve signs.
+ * `before` is the day before the first, so a change on the first day is seen too.
+ */
+export async function weekSky(date, opts = {}) {
+  const days = [];
+  for (let i = -1; i < 7; i++) days.push(await dailyTransits(addDays(date, i), opts));
+  return { from: date, before: days[0], days: days.slice(1) };
+}
+
+/**
+ * One sign's week, from weekSky(): a line for each day, and what changes in the sky that week.
+ * Everything here is read off real positions: which house the Moon is in from the sign each day
+ * (the same rule the daily reading uses, so each line agrees with that day's reading), and any planet
+ * that changes sign or direction during the week.
+ */
+export function weekFor(system, sign, sky) {
+  if (system !== 'vedic' && system !== 'western') throw new Error("system must be 'vedic' or 'western'");
+  const zodiac = system === 'vedic' ? 'sidereal' : 'tropical';
+  const names = system === 'vedic' ? RASHIS : SIGNS;
+  const houseFrom = (s) => ((s - sign + 12) % 12) + 1;
+
+  const days = sky.days.map((t) => {
+    const reading = buildReading(system, sign, t);
+    return {
+      date: t.date,
+      tone: t.tone,
+      moonSign: reading.content.moon.sign,
+      house: reading.content.moon.houseFromSign,
+      title: reading.content.title,
+      focus: reading.content.focus,
+      // The opening sentence of what that day's reading will say.
+      line: reading.content.text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? reading.content.text,
+    };
+  });
+
+  const changes = [];
+  let previous = sky.before;
+  for (const t of sky.days) {
+    for (const planet of PLANETS) {
+      const was = signOf(previous.planets[planet][zodiac]);
+      const now = signOf(t.planets[planet][zodiac]);
+      if (was !== now) changes.push({ date: t.date, planet, kind: 'sign', sign: names[now - 1], house: houseFrom(now), title: HOUSE_THEMES[houseFrom(now)].title });
+      if (planet !== 'Sun' && previous.planets[planet].retrograde !== t.planets[planet].retrograde) {
+        changes.push({ date: t.date, planet, kind: t.planets[planet].retrograde ? 'retrograde' : 'direct' });
+      }
+    }
+    previous = t;
+  }
+  const retrograde = PLANETS.filter((p) => p !== 'Sun' && sky.days.every((t) => t.planets[p].retrograde));
+  return { system, sign, signName: names[sign - 1], from: sky.from, days, changes, retrograde, highlights: sky.days[0].highlights };
+}

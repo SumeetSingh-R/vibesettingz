@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pageMeta, SHARE_IMAGES, SITE_NAME, SITE_URL, TAGLINE, PUBLIC_PAGES, pageUrl } from '../src/lib/seo.mjs';
+import { pageMeta, SHARE_IMAGES, SITE_NAME, SITE_URL, TAGLINE, PUBLIC_PAGES, pageUrl, ORGANIZATION, faqPage, jsonLd } from '../src/lib/seo.mjs';
+import { faqText, faqList } from '../src/lib/homeFaq.mjs';
 import { llmsText } from '../src/lib/llms.mjs';
 import sitemap from '../../app/sitemap.js';
 import robots from '../../app/robots.js';
@@ -56,7 +57,8 @@ test('a page gives a complete card: its own title and line, its address, and a p
 const APP = new URL('../../app/', import.meta.url);
 /** True when a public page's address is a real page file in /app. */
 const isPage = (path) => fs.existsSync(new URL(`.${path === '/' ? '' : path}/page.jsx`, APP))
-  || (/^\/horoscope\/[a-z]+$/.test(path) && fs.existsSync(new URL('./horoscope/[sign]/page.jsx', APP)));
+  || (/^\/horoscope\/[a-z]+$/.test(path) && fs.existsSync(new URL('./horoscope/[sign]/page.jsx', APP)))
+  || (/^\/compatibility\/[a-z]+-[a-z]+$/.test(path) && fs.existsSync(new URL('./compatibility/[pair]/page.jsx', APP)));
 /** The robots.txt rule: is this path closed to crawlers? */
 const closed = (path) => robots().rules.some((rule) => [].concat(rule.disallow ?? []).some((prefix) => path.startsWith(prefix)));
 
@@ -116,4 +118,25 @@ test('llms.txt: the llmstxt.org shape, every public page linked once, nothing pr
   assert.ok(text.includes(`${LANGUAGES.length} languages`));
   assert.ok(text.endsWith('\n') && !text.endsWith('\n\n'));
   assert.ok(text.length < 12000, 'short enough to read in one go');
+});
+
+test('search markup: who the site is, and the home page questions exactly as the page words them', () => {
+  assert.equal(ORGANIZATION['@type'], 'Organization');
+  assert.equal(ORGANIZATION.name, SITE_NAME);
+  assert.equal(ORGANIZATION.url, 'https://www.vibesettinz.com');
+  assert.ok(fs.existsSync(new URL(`../../public${new URL(ORGANIZATION.logo).pathname}`, import.meta.url)), 'the logo is a file on the site');
+  assert.equal(ORGANIZATION.sameAs, undefined, 'no social accounts are claimed');
+
+  const western = faqText(true);
+  const page = faqPage(western);
+  assert.equal(page['@type'], 'FAQPage');
+  assert.equal(page.mainEntity.length, faqList(true).length);
+  assert.deepEqual(page.mainEntity.map((q) => q.name), western.map(([q]) => q));
+  for (const q of page.mainEntity) assert.ok(q.acceptedAnswer.text.length > 20, q.name);
+  assert.ok(!western.some(([q]) => q === 'Can my parents use it for me?'), 'the page sent to search engines does not show the family question');
+  assert.ok(western.find(([q]) => q === 'How is the vibe score worked out?')[1].includes('Sun, Moon, Venus, Mars'), 'the Western answer');
+  assert.ok(faqText(false).find(([q]) => q === 'How is the vibe score worked out?')[1].includes('36-point'), 'the Vedic answer');
+
+  assert.ok(!jsonLd({ text: '</script><script>alert(1)</script>' }).includes('</script>'), 'a value cannot end the block early');
+  assert.equal(JSON.parse(jsonLd(page)).mainEntity.length, page.mainEntity.length);
 });

@@ -1,6 +1,6 @@
 export { computeChart } from './chart.mjs';
-export { ashtakoot, manglik, matchVedic, matchWestern } from './match.mjs';
-export { dailyTransits, dailyHoroscope, dailyHoroscopesAll } from './horoscope.mjs';
+export { ashtakoot, manglik, matchVedic, matchWestern, matchSigns, moonSignPair } from './match.mjs';
+export { dailyTransits, dailyHoroscope, dailyHoroscopesAll, weekSky, weekFor } from './horoscope.mjs';
 export { ENGINE_VERSION } from './constants.mjs';
 export { chartFacts, factsToText, dashaAt } from './facts.mjs';
 export { TOPICS, detectTopic, topicWindows, windowsToText } from './timing.mjs';

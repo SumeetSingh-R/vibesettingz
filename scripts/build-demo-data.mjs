@@ -2,7 +2,7 @@
 // horoscopes in it are genuine results for made-up people. Run by `npm run build:demo`.
 // Everyone here is fictional: first names, cities and birth details were invented for the prototype.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { computeChart, dailyHoroscopesAll, personalDayWestern } from '../engine/src/index.mjs';
+import { computeChart, dailyHoroscopesAll, personalDayWestern, weekSky, weekFor } from '../engine/src/index.mjs';
 import { keysFromChart } from '../web/src/lib/meet.js';
 
 const at = (date, time, latitude, longitude, timezone = 'Asia/Kolkata') => computeChart({ date, time, timezone, latitude, longitude });
@@ -26,7 +26,10 @@ const all = await dailyHoroscopesAll(today);
 // Today's vibe the Western way, for the sample member's own chart: the engine's facts and its fixed-line reading.
 const sample = JSON.parse(readFileSync(new URL('../web/src/demo/fixtures.json', import.meta.url), 'utf8')).chart.chart;
 const { ruleReading, ...westernDay } = await personalDayWestern(sample, today, { timezone: 'Europe/London' });
-const out = { builtOn: today, keys, horoscope: { vedic: all.filter((r) => r.system === 'vedic'), western: all.filter((r) => r.system === 'western') }, todayWestern: { day: westernDay, reading: { ...ruleReading, source: 'rules' } } };
+// The week ahead for each sign's own page, in both systems, as the live site works it out.
+const sky = await weekSky(today);
+const week = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, { western: weekFor('western', i + 1, sky), vedic: weekFor('vedic', i + 1, sky) }]));
+const out = { builtOn: today, keys, week, horoscope: { vedic: all.filter((r) => r.system === 'vedic'), western: all.filter((r) => r.system === 'western') }, todayWestern: { day: westernDay, reading: { ...ruleReading, source: 'rules' } } };
 writeFileSync(new URL('../web/src/demo/generated.json', import.meta.url), JSON.stringify(out));
 console.log(`demo data: ${PEOPLE.length} people, horoscope for ${today}`);
 process.exit(0);

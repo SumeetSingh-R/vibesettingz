@@ -166,6 +166,11 @@ export function Shell({ children, overlay = null }) {
           <div>
             <span>{t('Readings and answers are for reflection and guidance, not predictions or professional advice.')}</span>
             <nav className="foot-links" aria-label={t('About and legal')}>
+              <Link to="/kundli-matching">{t('Kundli matching')}</Link>
+              <Link to="/birth-chart">{t('Birth chart')}</Link>
+              <Link to="/vibe-score">{t('How the vibe score works')}</Link>
+              <Link to="/compatibility">{t('Compatibility by sign')}</Link>
+              <Link to="/horoscope">{t('Today\'s horoscope, by sign')}</Link>
               <Link to="/about">{t('About vibesettinz')}</Link>
               <Link to="/terms">{t('Terms')}</Link>
               <Link to="/privacy">{t('Privacy')}</Link>

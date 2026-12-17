@@ -14,6 +14,7 @@ import HoroscopeReader from '../components/HoroscopeReader.jsx';
 import Icon from '../components/Icon.jsx';
 import { useT, msg } from '../lib/language.jsx';
 import { Swap } from '../components/controls.jsx';
+import { faqList, WESTERN_FAQ } from '../lib/homeFaq.mjs';
 
 // Ujjain: the traditional prime meridian of Indian astronomy.
 const UJJAIN = { latitude: 23.1765, longitude: 75.7885, timezone: 'Asia/Kolkata' };
@@ -34,6 +35,15 @@ const FEATURES = [
   ['sun', msg('Today\'s vibe: a reading for your day'), msg('Each morning, a reading made from your own chart, not only your sign.')],
   ['chat', msg('Ask your chart'), msg('Ask when a good period for marriage or a job change is, and get an answer drawn from your own chart.')],
 ];
+
+// The pages that explain the methods. Readers who see Vedic first get kundli matching first.
+const GUIDES = [
+  ['/kundli-matching', 'match', msg('Kundli matching')],
+  ['/vibe-score', 'heart', msg('How the vibe score works')],
+  ['/birth-chart', 'chart', msg('Birth chart')],
+  ['/compatibility', 'star', msg('Compatibility by sign')],
+];
+const GUIDES_WESTERN = [GUIDES[2], GUIDES[1], GUIDES[3], GUIDES[0]];
 
 const STEPS = [
   [msg('Add your birth details once'), msg('Your chart is drawn from them. Other people never see your date, time or place of birth.')],
@@ -58,18 +68,6 @@ const SAFETY = [
   msg('Delete your account and everything in it at any time'),
 ];
 
-const FAQS = [
-  [msg('What do I need to get started?'), msg('Your date, time and place of birth. You enter them once in your profile and vibesettinz uses them for everything: your chart, your daily reading and your questions.')],
-  [msg('How is the vibe score worked out?'), msg('The vibe score is the traditional 36-point kundli match: eight tests that compare the two Moon positions, plus a Manglik check. You see each test and its score, not only the total. 18 is the traditional pass mark.')],
-  [msg('Is it for marriage or for dating?'), msg('You choose. Your profile says whether you are looking for marriage, something long-term, or are still figuring it out, and you can filter other people by the same.')],
-  [msg('Can my parents use it for me?'), msg('Yes, if you invite them. You make your profile yourself, then send a parent a link and choose what they can do. You can change that, or remove them, at any time.')],
-  [msg('Who can see my profile and photos?'), msg('A Vibe match profile is optional. If you make one, signed-in people see what you put on it, and your photos once a person on our team has checked them. Nobody else sees your date, time or place of birth, or your saved charts.')],
-  [msg('What if I don\'t know my birth time?'), msg('Tick "I don\'t know my birth time". Your chart is still drawn from your Moon sign. A few details that depend on the exact time are left out.')],
-  [msg('How does "Ask your chart" work?'), msg('The app first works out the facts of your chart. An AI model then writes the answer in plain words from those facts only. Timing is given as ranges of months, never as a date or a promise.')],
-  [msg('Why is my Vedic sign different from my Western sign?'), msg('Vedic astrology measures the zodiac against the stars and Western astrology against the seasons. The two are about 24 degrees apart today, so many people have a different sign in each.')],
-  [msg('Is it free?'), msg('Yes. vibesettinz is free to use.')],
-];
-
 // The same page for a reader who sees Western astrology first: these lines replace the Vedic ones
 // above. Everything not listed here is shared.
 const WESTERN = {
@@ -78,7 +76,7 @@ const WESTERN = {
   'Swipe or browse profiles, best match first. Each one shows a vibe score out of 36 kundli points, your green flags, and what to talk about.': msg('Swipe or browse profiles, best match first. Each one shows a vibe score out of 100, your green flags, and what to talk about.'),
   'Your kundli explained area by area: work, money, marriage, family. In your own language.': msg('Your birth chart explained area by area: work, money, relationships, family. In your own language.'),
   'Every profile shows a vibe score out of 36 kundli points, your green flags, and how it meets your filters.': msg('Every profile shows a vibe score out of 100, your green flags, and how it meets your filters.'),
-  'The vibe score is the traditional 36-point kundli match: eight tests that compare the two Moon positions, plus a Manglik check. You see each test and its score, not only the total. 18 is the traditional pass mark.': msg('The vibe score compares the signs of the Sun, Moon, Venus, Mars and rising sign in your two charts. Signs that sit easily together add the most points; signs at odds add the fewest. You see each pairing, not only the total. The traditional Vedic score out of 36 is one switch away.'),
+  ...WESTERN_FAQ,
 };
 // Family help is part of the app everywhere, but the page for Western-first readers does not lead with
 // it: these lines and sections are left out there, and a chart-match card takes the family card's place.
@@ -87,8 +85,6 @@ Object.assign(WESTERN, {
 });
 const FAMILY_CARD = 'Family mode: your family, on your terms';
 const CHART_MATCH_CARD = ['match', msg('Chart match: compare any two charts'), msg('Save a chart for a friend or a partner and see how the two of you fit, in Western or Vedic astrology.')];
-const PARENTS_FAQ = 'Can my parents use it for me?';
-const SWITCH_FAQ = [msg('Can I switch between Western and Vedic astrology?'), msg('Yes. The app opens in the system most people use where you are: Vedic in India, Western elsewhere. Switch at any time: your charts, horoscope and vibe score follow your choice.')];
 
 /** `horoscope` comes from the server on the live site: today's readings, so the page's HTML carries one. */
 export default function Home({ horoscope = null }) {
@@ -100,7 +96,7 @@ export default function Home({ horoscope = null }) {
   const other = (text) => plain(western ? text : WESTERN[text] ?? text);
   const both = (text) => <Swap show={t(text)} other={other(text)} />;
   const features = western ? FEATURES.map((f) => (f[1] === FAMILY_CARD ? CHART_MATCH_CARD : f)) : FEATURES;
-  const faqs = [...FAQS.slice(0, 2), SWITCH_FAQ, ...FAQS.slice(2)].filter(([q]) => !(western && q === PARENTS_FAQ));
+  const faqs = faqList(western);
   const { session } = useAuth();
   const { self } = useAccount();
   const [sky, setSky] = useState(null);
@@ -168,6 +164,15 @@ export default function Home({ horoscope = null }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="guides-title">
+        <h2 id="guides-title">{t('How it works, in plain words')}</h2>
+        <nav className="guide-cards" aria-label={t('How it works, in plain words')}>
+          {(western ? GUIDES_WESTERN : GUIDES).map(([to, icon, label]) => (
+            <Link key={to} className="card cta" to={to}><span className="cta-text"><Icon name={icon} size={22} /><strong>{t(label)}</strong></span><Icon name="go" size={18} /></Link>
+          ))}
+        </nav>
       </section>
 
       <div className="home-split">

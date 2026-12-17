@@ -2,7 +2,7 @@ import '../web/src/fonts.css';
 import '../web/src/styles.css';
 // '#app-root' is ClientRoot on the real site and the stand-in version in a DEMO build (next.config.mjs).
 import Root from '#app-root';
-import { SITE_URL, SITE_NAME, TAGLINE, DESCRIPTION, SHARE_LINE, SHARE_IMAGES } from '../web/src/lib/seo.mjs';
+import { SITE_URL, SITE_NAME, TAGLINE, DESCRIPTION, SHARE_LINE, SHARE_IMAGES, ORGANIZATION, jsonLd } from '../web/src/lib/seo.mjs';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,6 +29,8 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         {/* Tells an AI assistant reading any page where the site's guide for it is (llmstxt.org). */}
         <link rel="describedby" href="/llms.txt" />
+        {/* Who the site is, for search engines. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION) }} />
       </head>
       <body><Root>{children}</Root></body>
     </html>
