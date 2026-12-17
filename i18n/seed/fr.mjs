@@ -229,6 +229,7 @@ export default {
  "blending": "fusionnel",
  "Block {0}": "Bloquer {0}",
  "Block or report from any profile or chat": "Bloque ou signale depuis n'importe quel profil ou discussion",
+ "Blog": "Blog",
  "Born at {0}": "Naissance à {0}",
  "Both are Manglik, which is traditionally considered balanced.": "Les deux sont Manglik, ce qui est traditionnellement considéré comme équilibré.",
  "Brahmin": "Brahmane",

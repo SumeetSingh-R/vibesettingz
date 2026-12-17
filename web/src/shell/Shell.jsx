@@ -20,6 +20,8 @@ import { Swap } from '../components/controls.jsx';
 
 const AuthContext = createContext({ session: null, loading: true });
 export const useAuth = () => useContext(AuthContext);
+// The blog exists in the clickable prototype only for now, so its link is shown there and nowhere else.
+const blogOn = () => Boolean(globalThis.ASTRO_BOOK_SITE?.blog);
 
 /** If a sign-in provider sent the visitor back with an error, read it from the address bar. */
 function returnedAuthError() {
@@ -149,6 +151,7 @@ export function Shell({ children, overlay = null }) {
             </NavLink>
           ) : bare ? null : (
             <>
+              {blogOn() ? <Link className="ghost blog-link" to="/blog">{t('Blog')}</Link> : null}
               <Link className="ghost" to="/sign-in">{t('Sign in')}</Link>
               <Link className="btn small" to="/sign-in" state={{ mode: 'sign-up' }}>{t('Get started')}</Link>
             </>
@@ -171,6 +174,7 @@ export function Shell({ children, overlay = null }) {
               <Link to="/vibe-score">{t('How the vibe score works')}</Link>
               <Link to="/compatibility">{t('Compatibility by sign')}</Link>
               <Link to="/horoscope">{t('Today\'s horoscope, by sign')}</Link>
+              {blogOn() ? <Link to="/blog">{t('Blog')}</Link> : null}
               <Link to="/about">{t('About vibesettinz')}</Link>
               <Link to="/terms">{t('Terms')}</Link>
               <Link to="/privacy">{t('Privacy')}</Link>

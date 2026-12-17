@@ -229,6 +229,7 @@ export default {
  "blending": "కలగలిసిన",
  "Block {0}": "{0}ని బ్లాక్ చేయండి",
  "Block or report from any profile or chat": "ఏ ప్రొఫైల్ లేదా చాట్ నుంచైనా బ్లాక్ లేదా రిపోర్ట్ చేయండి",
+ "Blog": "బ్లాగ్",
  "Born at {0}": "పుట్టిన సమయం {0}",
  "Both are Manglik, which is traditionally considered balanced.": "ఇద్దరికీ కుజ దోషం ఉంది, సంప్రదాయంలో దీన్ని సమతుల్యంగా భావిస్తారు.",
  "Brahmin": "బ్రాహ్మణ",

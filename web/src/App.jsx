@@ -27,6 +27,7 @@ import About from './pages/About.jsx';
 import { Terms, Privacy, Cookies } from './pages/Legal.jsx';
 import { KundliMatching, BirthChart, VibeScore, CompatibilityIndex } from './pages/Guides.jsx';
 import { SignPage, PairPage } from './demo/pages.jsx';
+import { BlogIndex, BlogPost } from './pages/Blog.jsx';
 
 /**
  * The whole app as one table of pages, for the clickable prototype (src/demo), which keeps its place in
@@ -48,6 +49,8 @@ export default function App({ Router = BrowserRouter, overlay = null }) {
               <Route path="/vibe-score" element={<VibeScore />} />
               <Route path="/compatibility" element={<CompatibilityIndex />} />
               <Route path="/compatibility/:pair" element={<PairPage />} />
+              <Route path="/blog" element={<BlogIndex />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/about" element={<About />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />

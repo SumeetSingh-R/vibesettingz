@@ -229,6 +229,7 @@ export default {
  "blending": "融合",
  "Block {0}": "{0}さんをブロック",
  "Block or report from any profile or chat": "どのプロフィールやチャットからでもブロックや通報ができます",
+ "Blog": "ブログ",
  "Born at {0}": "出生時刻：{0}",
  "Both are Manglik, which is traditionally considered balanced.": "二人ともマンガリクです。伝統的には釣り合いが取れていると考えられます。",
  "Brahmin": "バラモン",

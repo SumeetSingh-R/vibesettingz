@@ -229,6 +229,7 @@ export default {
  "blending": "어우러짐",
  "Block {0}": "{0} 님 차단",
  "Block or report from any profile or chat": "어느 프로필이나 채팅에서든 차단하거나 신고할 수 있어요",
+ "Blog": "블로그",
  "Born at {0}": "{0}에 출생",
  "Both are Manglik, which is traditionally considered balanced.": "두 사람 모두 망글릭이에요. 전통적으로 균형이 맞는 것으로 봐요.",
  "Brahmin": "브라만",

@@ -229,6 +229,7 @@ export default {
  "blending": "കൂടിച്ചേരുന്നത്",
  "Block {0}": "{0} എന്നയാളെ ബ്ലോക്ക് ചെയ്യുക",
  "Block or report from any profile or chat": "ഏത് പ്രൊഫൈലിൽ നിന്നും ചാറ്റിൽ നിന്നും ബ്ലോക്ക് ചെയ്യാം, റിപ്പോർട്ട് ചെയ്യാം",
+ "Blog": "ബ്ലോഗ്",
  "Born at {0}": "ജനനസമയം {0}",
  "Both are Manglik, which is traditionally considered balanced.": "രണ്ടുപേർക്കും ചൊവ്വാദോഷമുണ്ട്; പരമ്പരാഗതമായി ഇത് സന്തുലിതമായി കണക്കാക്കുന്നു.",
  "Brahmin": "ബ്രാഹ്മണ",

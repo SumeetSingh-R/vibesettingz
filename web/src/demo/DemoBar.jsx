@@ -3,10 +3,20 @@ import { useLocation, useNavigate } from '../lib/router.jsx';
 import { useAuth } from '../shell/Shell.jsx';
 import { clearCache, forget } from '../lib/cache.js';
 import { PERSONAS } from './data.js';
-import { reset, cityMoment, setCityMoment } from './backend.js';
+import { reset, cityMoment, setCityMoment, BLOG_DATE_KEY } from './backend.js';
 import { signInAs, signOut } from './patch.js';
 import { supabase } from '../lib/supabase.js';
 import './demo.css';
+
+// Days the blog can be shown on: the real one, and Fridays ahead when written posts are due.
+const BLOG_DAYS = [
+  ['', 'The real date', 'What a visitor sees today'],
+  ['2026-12-18', 'Friday 18 December', 'Post 2 goes out'],
+  ['2026-12-25', 'Friday 25 December', 'Post 3 goes out'],
+  ['2027-01-01', 'Friday 1 January', 'Post 4 goes out'],
+  ['2027-01-08', 'Friday 8 January', 'Post 5 goes out'],
+  ['2027-01-15', 'Friday 15 January', 'Post 6 is due but not written, so nothing new shows'],
+];
 
 // The strip across the top of the prototype: says plainly that this is sample data, and lets the
 // viewer jump to any screen or look at the app as a different person. It is not part of the product.
@@ -24,6 +34,15 @@ const SCREENS = [
   ]],
   ['Start here', [
     [null, '/', 'Landing page'], [null, '/sign-in', 'Sign in or create an account'], [null, '/horoscope', 'Horoscope by sign'], [null, '/about', 'About'],
+  ]],
+  ['New: the blog', [
+    [null, '/blog', 'Blog: the posts that are out today', { signedOut: true }],
+    [null, '/blog/sun-moon-rising-signs', 'Post 1: Sun, Moon and rising (out since 11 December)', { signedOut: true }],
+    ['u', '/admin', 'Admin: open the Blog tab to see all 20 posts, preview one or change its day'],
+    ['u', '/blog/kundli-matching-36-gunas-explained?preview=1', 'Post 2, previewed by staff before its day: kundli matching'],
+    ['u', '/blog/vedic-vs-western-astrology?preview=1', 'Post 3, previewed: Vedic vs Western'],
+    ['u', '/blog/synastry-chart-explained?preview=1', 'Post 4, previewed: synastry'],
+    ['u', '/blog/manglik-dosha-meaning-cancellation?preview=1', 'Post 5, previewed: Manglik dosha'],
   ]],
   ['New: pages for search engines', [
     [null, '/', 'Landing page: the "How it works" links, and Hinglish when you choose India', { signedOut: true }],
@@ -61,6 +80,16 @@ export default function DemoBar() {
   const [busy, setBusy] = useState(false);
   const [region, setRegion] = useState(() => globalThis.ASTRO_BOOK_SITE.region);
   const [moment, setMoment] = useState(cityMoment);
+  const [blogDay, setBlogDay] = useState(() => { try { return localStorage.getItem(BLOG_DATE_KEY) ?? ''; } catch { return ''; } });
+  // Pretend it is another day, for the blog only, and show the blog as a visitor would see it then.
+  function blogOn(value) {
+    try { if (value) localStorage.setItem(BLOG_DATE_KEY, value); else localStorage.removeItem(BLOG_DATE_KEY); } catch { /* fine without it */ }
+    setBlogDay(value);
+    clearCache();
+    setOpen(false);
+    if (!location.pathname.startsWith('/admin')) navigate('/blog');
+    window.dispatchEvent(new Event('astro:blogday'));
+  }
   const me = PERSONAS.find((p) => p.id === session?.user?.id) ?? null;
 
   // After an account is deleted the app would reload at the home page; here it just goes there.
@@ -134,6 +163,15 @@ export default function DemoBar() {
               <button type="button" disabled={busy} className={region === 'india' ? 'on' : undefined} onClick={() => from('india')}><strong>India</strong><span>Vedic astrology first. Western is one switch away.</span></button>
             </div>
             <p>The live site reads this from the device's time zone. Here you choose it, so you can see both.</p>
+          </section>
+          <section>
+            <h2>Today, for the blog, is</h2>
+            <div className="proto-people">
+              {BLOG_DAYS.map(([value, name, note]) => (
+                <button key={name} type="button" disabled={busy} className={blogDay === value ? 'on' : undefined} onClick={() => blogOn(value)}><strong>{name}</strong><span>{note}</span></button>
+              ))}
+            </div>
+            <p>The live site will use the real date, so each post appears by itself on its Friday. Here you can jump ahead to watch them arrive.</p>
           </section>
           <section>
             <h2>Members in Asha's city (Jaipur)</h2>

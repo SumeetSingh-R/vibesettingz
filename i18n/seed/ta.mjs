@@ -229,6 +229,7 @@ export default {
  "blending": "கலவையானது",
  "Block {0}": "{0}-ஐ பிளாக் செய்யுங்கள்",
  "Block or report from any profile or chat": "எந்த ப்ரொஃபைல் அல்லது சாட்டிலிருந்தும் பிளாக் அல்லது ரிப்போர்ட் செய்யலாம்",
+ "Blog": "வலைப்பதிவு",
  "Born at {0}": "பிறந்த நேரம் {0}",
  "Both are Manglik, which is traditionally considered balanced.": "இருவருக்கும் செவ்வாய் தோஷம் உள்ளது; மரபுப்படி இது சமநிலையாகக் கருதப்படுகிறது.",
  "Brahmin": "பிராமணர்",

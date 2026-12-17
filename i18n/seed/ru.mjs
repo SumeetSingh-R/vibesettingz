@@ -229,6 +229,7 @@ export default {
  "blending": "слияние",
  "Block {0}": "Заблокировать: {0}",
  "Block or report from any profile or chat": "Блокируйте и жалуйтесь из любого профиля или чата",
+ "Blog": "Блог",
  "Born at {0}": "Время рождения: {0}",
  "Both are Manglik, which is traditionally considered balanced.": "Оба Манглик, что по традиции считается равновесием.",
  "Brahmin": "Брахман",

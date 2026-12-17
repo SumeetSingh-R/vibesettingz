@@ -8,6 +8,8 @@ import generated from './generated.json';
 import { keysFromChart, scoreBetween, whyLines } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, REPLIES, REPLIES_EN } from './data.js';
+import { SCHEDULE, planned } from '../lib/blog/schedule.mjs';
+import { POSTS, written } from '../lib/blog/posts.mjs';
 
 const STORE = 'astrobook.prototype.v7';
 // The hand-written starter translations, loaded only when their language is chosen.
@@ -288,6 +290,28 @@ function wipe(userId) {
     db[table] = db[table].filter((row) => !columns.some((c) => row[c] === userId));
   }
 }
+// ---------- the blog's publishing schedule ----------
+// On the live site this will be a `blog_posts` table and these checks will run in the database.
+// A post is out when it has been written, has not been unpublished, and its time has passed.
+// The prototype's strip can pretend it is another day, to show posts appearing on their Fridays.
+export const BLOG_DATE_KEY = 'astrobook.prototype.blogdate';
+function blogNow() {
+  try { const day = localStorage.getItem(BLOG_DATE_KEY); if (/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return Date.parse(`${day}T12:00:00+05:30`); } catch { /* the real time */ }
+  return Date.now();
+}
+function blogRows() {
+  if (!Array.isArray(db.blog_posts) || db.blog_posts.length !== SCHEDULE.length || db.blog_posts.some((row) => !planned(row.slug))) {
+    db.blog_posts = SCHEDULE.map((p) => ({ slug: p.slug, publish_at: new Date(p.publishAt).toISOString(), status: 'scheduled' }));
+  }
+  return db.blog_posts;
+}
+const blogOut = (row) => row.status === 'scheduled' && written(row.slug) && Date.parse(row.publish_at) <= blogNow();
+const blogCard = (row) => {
+  const plan = planned(row.slug);
+  return { slug: row.slug, n: plan.n, title: plan.title, audience: plan.audience, tool: plan.tool, keyword: plan.keyword, publish_at: row.publish_at, meta: POSTS[row.slug]?.meta ?? null, motif: POSTS[row.slug]?.motif ?? null };
+};
+const blogLive = () => blogRows().filter(blogOut).map(blogCard).sort((x, y) => Date.parse(y.publish_at) - Date.parse(x.publish_at));
+
 const admin = (uid, owner = false) => { const role = adminRole(uid); if (!role || (owner && role !== 'owner')) throw refuse('not allowed'); return role; };
 const RPC = {
   discover_people(uid, { p_as } = {}) {
@@ -359,6 +383,30 @@ const RPC = {
       const reached = cityReached(city);
       return { key: city.toLowerCase(), city, count, needed: CITY_GOAL, reached, early: !reached && Boolean(openedEarly(city)), opened_at: openedEarly(city)?.at ?? null };
     }).sort((x, y) => y.count - x.count || x.city.localeCompare(y.city)) };
+  },
+  // The posts that are out, newest first. Open to everyone.
+  blog_list: () => blogLive(),
+  // One post, if it is out. Staff can also open one that is still waiting, to read it before its day.
+  blog_post(uid, { p_slug, p_preview } = {}) {
+    const row = blogRows().find((r) => r.slug === p_slug);
+    if (!row || !written(row.slug)) return null;
+    const out = blogOut(row);
+    if (!out && !(p_preview && adminRole(uid))) return null;
+    return { ...blogCard(row), preview: !out, status: row.status, live: blogLive() };
+  },
+  // Staff only: every post in the plan with where it stands.
+  admin_blog(uid) {
+    admin(uid);
+    return { now: new Date(blogNow()).toISOString(), posts: blogRows().map((row) => ({ ...blogCard(row), status: row.status, written: written(row.slug), out: blogOut(row) })) };
+  },
+  // Staff only: move a post to another day, take it down, or put it back.
+  admin_blog_set(uid, { p_slug, p_publish_at, p_status } = {}) {
+    admin(uid);
+    const row = blogRows().find((r) => r.slug === p_slug);
+    if (!row) throw refuse('No such post.');
+    if (p_publish_at) { const at = Date.parse(p_publish_at); if (Number.isNaN(at)) throw refuse('That is not a date.'); row.publish_at = new Date(at).toISOString(); }
+    if (p_status) row.status = p_status === 'unpublished' ? 'unpublished' : 'scheduled';
+    return null;
   },
   // Owners only: put the city-by-city rule in force, or lift it.
   admin_city_gate(uid, { p_on }) { admin(uid, true); db.city_rule = Boolean(p_on); return null; },

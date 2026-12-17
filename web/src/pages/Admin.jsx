@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useRemembered, forget } from '../lib/cache.js';
 import { useAuth } from '../shell/Shell.jsx';
@@ -10,6 +10,7 @@ import { api } from '../lib/api.js';
 import { makePushKeys, sendCityPush } from '../lib/push.js';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { Segmented } from '../components/controls.jsx';
+import { Link } from '../lib/router.jsx';
 
 // The admin portal is a staff tool, so its own text is in English only.
 // Access is decided by the database (the meet_admins table), not by this page.
@@ -242,6 +243,86 @@ function Alerts() {
  * by itself once enough members live there; an owner can open one sooner, and take that back. Opening a
  * city tells its members. With the rule off, Vibe match is open everywhere and the numbers are only a count.
  */
+// Every post in the publishing plan: which are out, which are waiting for their Friday, and which are
+// not written yet. A post goes out by itself when its time comes. From here staff can read one early,
+// move it to another day, or take it down.
+const BLOG_AUDIENCE = { both: 'For everyone', india: 'India', international: 'International' };
+const blogDay = (iso) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
+const blogInput = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(iso));
+function Blog() {
+  const board = useRemembered('admin:blog', () => call('admin_blog'), { maxAge: 0 });
+  const [moving, setMoving] = useState(null);
+  const [day, setDay] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function change(post, args, next) {
+    setBusy(true);
+    setError(null);
+    try {
+      await call('admin_blog_set', { p_slug: post.slug, ...args });
+      board.set(await call('admin_blog'));
+      setMoving(null);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+    return next;
+  }
+
+  // The prototype's strip can change the blog's day while this tab is open.
+  useEffect(() => {
+    const again = () => { call('admin_blog').then((fresh) => board.set(fresh)).catch(() => {}); };
+    window.addEventListener('astro:blogday', again);
+    return () => window.removeEventListener('astro:blogday', again);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (board.error) return <p className="error" role="alert">{board.error}</p>;
+  if (!board.data) return <ListSkeleton label="Loading…" />;
+  const { posts, now } = board.data;
+  const out = posts.filter((p) => p.out).length;
+  const waiting = posts.filter((p) => p.written && !p.out && p.status === 'scheduled').length;
+  const unwritten = posts.filter((p) => !p.written).length;
+  const state = (p) => (!p.written ? ['Not written yet', 'plain'] : p.status === 'unpublished' ? ['Taken down', 'plain'] : p.out ? ['Out', 'good-tag'] : ['Scheduled', '']);
+  return (
+    <>
+      <div className="card admin-city">
+        <p><strong>{out} out, {waiting} written and waiting, {unwritten} not written yet</strong></p>
+        <p className="hint">A post goes out by itself at 9:00 in the morning, India time, on its day. Nothing needs to be built or deployed. A post that is not written yet stays hidden even after its day has passed. Today, for the blog, is {blogDay(now)}.</p>
+      </div>
+      {error ? <p className="error" role="alert">{error}</p> : null}
+      <ul className="meet-list">
+        {posts.map((p) => {
+          const [label, tone] = state(p);
+          return (
+            <li key={p.slug} className="card admin-city">
+              <div className="admin-row">
+                <div>
+                  <p><strong>{p.n}. {p.title}</strong></p>
+                  <p className="hint">{blogDay(p.publish_at)} · {BLOG_AUDIENCE[p.audience]} · keyword: {p.keyword}</p>
+                </div>
+                <span className={`tag ${tone}`}>{label}</span>
+              </div>
+              <div className="admin-actions">
+                {p.written ? <Link className="btn small outline" to={p.out ? `/blog/${p.slug}` : `/blog/${p.slug}?preview=1`}>{p.out ? 'Open' : 'Preview'}</Link> : null}
+                <button type="button" className="link" disabled={busy} onClick={() => { setMoving(p.slug); setDay(blogInput(p.publish_at)); setError(null); }}>Change the day</button>
+                {p.written && p.status === 'scheduled' ? <button type="button" className="link" disabled={busy} onClick={() => change(p, { p_status: 'unpublished' })}>{p.out ? 'Take down' : 'Hold back'}</button> : null}
+                {p.status === 'unpublished' ? <button type="button" className="link" disabled={busy} onClick={() => change(p, { p_status: 'scheduled' })}>Put back</button> : null}
+              </div>
+              {moving === p.slug ? (
+                <div className="admin-confirm" role="group" aria-label={`Change the day for post ${p.n}`}>
+                  <label className="field"><span>Goes out on (9:00 in the morning, India time)</span><input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
+                  <div className="admin-actions">
+                    <button type="button" className="btn small" disabled={busy || !day} onClick={() => change(p, { p_publish_at: `${day}T09:00:00+05:30` })}>{busy ? 'Saving…' : 'Save the day'}</button>
+                    <button type="button" className="link" onClick={() => setMoving(null)}>Cancel</button>
+                  </div>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
 function Cities() {
   const board = useRemembered('admin:cities', () => call('admin_cities'), { maxAge: 0 });
   const [asking, setAsking] = useState(null);
@@ -359,7 +440,8 @@ export default function Admin() {
   const [tab, setTab] = useState('overview');
   if (role === null) return <ListSkeleton label="Loading…" />;
   if (!role) return <div className="sheet"><h1>Page not found</h1></div>;
-  const tabs = [['overview', 'Overview'], ['photos', 'Photos'], ['reports', 'Reports'], ['people', 'People'], ...(role === 'owner' ? [['cities', 'Cities'], ['team', 'Team'], ['alerts', 'Alerts']] : [])];
+  // The Blog tab is in the clickable prototype only, until the blog itself is built for the live site.
+  const tabs = [['overview', 'Overview'], ['photos', 'Photos'], ['reports', 'Reports'], ['people', 'People'], ...(globalThis.ASTRO_BOOK_SITE?.blog ? [['blog', 'Blog']] : []), ...(role === 'owner' ? [['cities', 'Cities'], ['team', 'Team'], ['alerts', 'Alerts']] : [])];
   return (
     <>
       <div className="title-row">
@@ -372,6 +454,7 @@ export default function Admin() {
       {tab === 'photos' ? <AdminPhotos embedded /> : null}
       {tab === 'reports' ? <Reports /> : null}
       {tab === 'people' ? <People owner={role === 'owner'} /> : null}
+      {tab === 'blog' ? <Blog /> : null}
       {tab === 'cities' && role === 'owner' ? <Cities /> : null}
       {tab === 'team' && role === 'owner' ? <Team userId={userId} /> : null}
       {tab === 'alerts' && role === 'owner' ? <Alerts /> : null}

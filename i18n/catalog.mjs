@@ -228,6 +228,7 @@ export default [
  "blending",
  "Block {0}",
  "Block or report from any profile or chat",
+ "Blog",
  "Born at {0}",
  "Both are Manglik, which is traditionally considered balanced.",
  "Brahmin",

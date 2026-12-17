@@ -229,6 +229,7 @@ export default {
  "blending": "ભળી જતા",
  "Block {0}": "{0}ને બ્લૉક કરો",
  "Block or report from any profile or chat": "કોઈ પણ પ્રોફાઇલ કે ચેટમાંથી બ્લૉક કે રિપોર્ટ કરો",
+ "Blog": "બ્લોગ",
  "Born at {0}": "જન્મ સમય {0}",
  "Both are Manglik, which is traditionally considered balanced.": "બંને માંગલિક છે, જેને પરંપરામાં સંતુલિત ગણવામાં આવે છે.",
  "Brahmin": "બ્રાહ્મણ",
