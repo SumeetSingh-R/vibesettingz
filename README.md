@@ -250,10 +250,10 @@ What a phone downloads to open a page for the first time, compressed, measured o
 | Page | Before | After |
 |---|---|---|
 | Home | 540 KB | 395 KB |
-| A sign's horoscope | 543 KB | 398 KB |
-| Kundli matching guide | 481 KB | 393 KB |
-| Blog list | 531 KB | 394 KB |
-| A blog post | 559 KB | 422 KB |
+| A sign's horoscope | 543 KB | 410 KB |
+| Kundli matching guide | 481 KB | 398 KB |
+| Blog list | 531 KB | 400 KB |
+| A blog post | 559 KB | 428 KB |
 | About | 449 KB | 361 KB |
 | Sign in | 466 KB | 423 KB |
 
@@ -262,6 +262,8 @@ Three changes made the difference, and each has a test in `web/test/fonts.test.m
 - **The header logo.** The header drew a 290 px picture at 40 px. It now uses copies made at three times the shown size: 22 KB for both in place of 109 KB.
 - **The symbols font.** The full font is 60 KB and holds thousands of shapes; the site draws 26. `scripts/build-symbols-font.py` cuts it down to those (3 KB). Run it again when a new symbol is added.
 - **The blog's text.** Every blog page used to bring all twenty posts with it (about 50 KB). The server now hands a page the one post it shows. The prototype and the staff preview, which have no server page to do that, fetch the text when it is asked for.
+
+The guide, sign and blog pages carry 5 to 12 KB for the code that fetches a page's translation; the translations themselves are fetched only by a reader in that language (about 4 KB for a post).
 
 What is left is mostly the code every page needs: React (70 KB), the sign-in and database client (about 75 KB with the app's shared code), the app's own screens, and the text fonts (57 to 92 KB).
 
