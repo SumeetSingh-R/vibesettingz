@@ -6,6 +6,28 @@ export const DESCRIPTION = 'vibesettinz draws your birth chart, explains it in p
 export const SIGN_NAMES = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 export const signSlug = (name) => name.toLowerCase();
 
+// ---------- the public pages ----------
+// Every page a visitor can read without an account, in one list. The sitemap (app/sitemap.js) and the
+// guide for AI assistants (/llms.txt, written in llms.mjs) are both made from it, so the two cannot
+// drift apart. A new public page is added here once; a test checks that every entry is a real page and
+// that robots.txt leaves it open.
+//  - name, note: how /llms.txt lists the page
+//  - group: which part of /llms.txt it sits in ('main', 'signs', 'account' or 'legal')
+//  - changes: how often its words change. A 'daily' page carries the day's reading.
+//  - priority: the sitemap's hint of how much the page matters, from 0 to 1
+export const PUBLIC_PAGES = [
+  { path: '/', name: 'Home', note: 'What vibesettinz does, how it works, the day\'s horoscope, and the questions people ask first.', group: 'main', changes: 'daily', priority: 1 },
+  { path: '/horoscope', name: "Today's horoscope for every sign", note: 'A free daily reading for all twelve signs, worked out from where the Moon and planets are today. Western and Vedic.', group: 'main', changes: 'daily', priority: 0.9 },
+  ...SIGN_NAMES.map((name) => ({ path: `/horoscope/${signSlug(name)}`, name: `${name} horoscope today`, note: `Today's reading for ${name}: what the day is good for, and what to go gently with.`, group: 'signs', changes: 'daily', priority: 0.8 })),
+  { path: '/about', name: 'About vibesettinz', note: 'How charts and scores are calculated, what the AI model does and does not do, and what happens to a person\'s details.', group: 'main', changes: 'monthly', priority: 0.5 },
+  { path: '/sign-in', name: 'Sign in or create an account', note: 'Where a visitor creates a free account or signs in, with email or Google.', group: 'account', changes: 'yearly', priority: 0.3 },
+  { path: '/terms', name: 'Terms of use', note: 'The terms for using vibesettinz.', group: 'legal', changes: 'yearly', priority: 0.2 },
+  { path: '/privacy', name: 'Privacy policy', note: 'What is collected, who sees it, and how to have it deleted.', group: 'legal', changes: 'yearly', priority: 0.2 },
+  { path: '/cookies', name: 'Cookies', note: 'What the site stores in the browser, and the choices a visitor has.', group: 'legal', changes: 'yearly', priority: 0.2 },
+];
+/** The full address of a page on the live site. */
+export const pageUrl = (path) => `${SITE_URL}${path}`;
+
 // ---------- link previews ----------
 // When a link is pasted into a chat or a post, the app there draws a card from these: a title, a line
 // of description and a picture. The pictures are drawn by scripts/build-share-images.mjs, 1200 x 630,

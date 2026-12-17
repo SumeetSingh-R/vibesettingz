@@ -156,6 +156,14 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 
 **Link previews (built).** When a link is pasted into a chat or a post, the card comes from `pageMeta` in `web/src/lib/seo.mjs`: each public page gives its own title, line, address and picture. A vibe check link (`/m/<code>`) names the person who sent it ("Neil sent you a vibe check") and uses its own picture. The two pictures (`public/share-home.jpg`, `public/share-vibe.jpg`) are drawn from the pages in `scripts/share` by `node scripts/build-share-images.mjs <playwright> [chrome]`, with everything that matters inside the middle square because many apps crop to a square. Give a changed picture a new file name: apps keep the old one for a long time.
 
+**What search engines and AI assistants are told (built).** Three small files, all written from one list, `PUBLIC_PAGES` in `web/src/lib/seo.mjs`: every page a visitor can read without an account. A new public page is added to that list once.
+
+- `/sitemap.xml` (`app/sitemap.js`): every public page with its full address. A date is given only where it is true: today for the pages that carry the day's reading, the legal version's date for Terms, Privacy and Cookies, and none for the rest.
+- `/robots.txt` (`app/robots.js`): members' pages and the backend are closed; public pages, vibe check links, family invite links and the two files here are open. The same rules apply to every crawler. The staff area is not named.
+- `/llms.txt` (`app/llms.txt/route.js`, text in `web/src/lib/llms.mjs`): a short guide for AI assistants in the llmstxt.org format: what the site is, the facts its own pages state, and a link to each public page. Every page points to it with `<link rel="describedby">`. It holds no member numbers, reviews or contact details.
+
+Tests in `web/test/seo.test.mjs` check that each listed page is a real page, that robots.txt leaves it open, and that the sitemap and `/llms.txt` list the same pages.
+
 **Growing the member base (built).** Two things, both in migration `20261216020000_city_unlock_vibe_teaser.sql`.
 
 - *A first look from a vibe check link.* `/m/<code>` is open to everyone. Someone with no account types their birth details and `POST /api/vibe` returns the real score with the person who sent the link, and only that: the reasons stay on the server until there is an account, and nothing typed is stored. The details are carried into sign-up, and the new member lands back on the link to accept it. A link answers at most 300 first looks. To score a visitor the server reads the sender's first name, gender and match keys through `invite_teaser`, which anyone holding the link can also call; a member who opens the link has always been given the same. So the lock is a reason to sign up, not a wall around those chart facts, and the Privacy page says so.

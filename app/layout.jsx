@@ -25,7 +25,11 @@ const BOOT = "try{var d=document.documentElement,l=localStorage.getItem('reading
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: BOOT }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        {/* Tells an AI assistant reading any page where the site's guide for it is (llmstxt.org). */}
+        <link rel="describedby" href="/llms.txt" />
+      </head>
       <body><Root>{children}</Root></body>
     </html>
   );
