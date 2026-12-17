@@ -9,7 +9,6 @@ import { keysFromChart, scoreBetween, whyLines } from '../lib/meet.js';
 import { emit, uploads } from './bus.js';
 import { seed, SELF_ID, REPLIES, REPLIES_EN } from './data.js';
 import { SCHEDULE, planned } from '../lib/blog/schedule.mjs';
-import { POSTS, written } from '../lib/blog/posts.mjs';
 
 const STORE = 'astrobook.prototype.v7';
 // The hand-written starter translations, loaded only when their language is chosen.
@@ -291,8 +290,8 @@ function wipe(userId) {
   }
 }
 // ---------- the blog's publishing schedule ----------
-// On the live site this will be a `blog_posts` table and these checks will run in the database.
-// A post is out when it has been written, has not been unpublished, and its time has passed.
+// On the live site this is the `blog_posts` table and these checks run in the database
+// (migration 20261217020000_blog.sql). A post is out when it has not been taken down and its time has passed.
 // The prototype's strip can pretend it is another day, to show posts appearing on their Fridays.
 export const BLOG_DATE_KEY = 'astrobook.prototype.blogdate';
 function blogNow() {
@@ -305,12 +304,9 @@ function blogRows() {
   }
   return db.blog_posts;
 }
-const blogOut = (row) => row.status === 'scheduled' && written(row.slug) && Date.parse(row.publish_at) <= blogNow();
-const blogCard = (row) => {
-  const plan = planned(row.slug);
-  return { slug: row.slug, n: plan.n, title: plan.title, audience: plan.audience, tool: plan.tool, keyword: plan.keyword, publish_at: row.publish_at, meta: POSTS[row.slug]?.meta ?? null, motif: POSTS[row.slug]?.motif ?? null };
-};
-const blogLive = () => blogRows().filter(blogOut).map(blogCard).sort((x, y) => Date.parse(y.publish_at) - Date.parse(x.publish_at));
+const blogOut = (row) => row.status === 'scheduled' && Date.parse(row.publish_at) <= blogNow();
+// The same answers the database gives on the live site: rows of { slug, publish_at }, nothing about the text.
+const blogLive = () => blogRows().filter(blogOut).map((row) => ({ slug: row.slug, publish_at: row.publish_at })).sort((x, y) => Date.parse(y.publish_at) - Date.parse(x.publish_at));
 
 const admin = (uid, owner = false) => { const role = adminRole(uid); if (!role || (owner && role !== 'owner')) throw refuse('not allowed'); return role; };
 const RPC = {
@@ -389,15 +385,21 @@ const RPC = {
   // One post, if it is out. Staff can also open one that is still waiting, to read it before its day.
   blog_post(uid, { p_slug, p_preview } = {}) {
     const row = blogRows().find((r) => r.slug === p_slug);
-    if (!row || !written(row.slug)) return null;
+    if (!row) return null;
     const out = blogOut(row);
     if (!out && !(p_preview && adminRole(uid))) return null;
-    return { ...blogCard(row), preview: !out, status: row.status, live: blogLive() };
+    return { post: { slug: row.slug, publish_at: row.publish_at, status: row.status, out }, live: blogLive() };
+  },
+  // One click on a call-to-action block: counted by post and by where the block sat. Nothing about the person.
+  blog_click(_uid, { p_slug, p_place } = {}) {
+    const row = blogRows().find((r) => r.slug === p_slug);
+    if (row && blogOut(row) && ['middle', 'end'].includes(p_place)) row.clicks = (row.clicks ?? 0) + 1;
+    return null;
   },
   // Staff only: every post in the plan with where it stands.
   admin_blog(uid) {
     admin(uid);
-    return { now: new Date(blogNow()).toISOString(), posts: blogRows().map((row) => ({ ...blogCard(row), status: row.status, written: written(row.slug), out: blogOut(row) })) };
+    return { now: new Date(blogNow()).toISOString(), posts: blogRows().map((row) => ({ slug: row.slug, publish_at: row.publish_at, status: row.status, clicks: row.clicks ?? 0 })) };
   },
   // Staff only: move a post to another day, take it down, or put it back.
   admin_blog_set(uid, { p_slug, p_publish_at, p_status } = {}) {

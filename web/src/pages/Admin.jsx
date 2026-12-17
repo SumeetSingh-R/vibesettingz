@@ -11,6 +11,7 @@ import { makePushKeys, sendCityPush } from '../lib/push.js';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { Segmented } from '../components/controls.jsx';
 import { Link } from '../lib/router.jsx';
+import { planWithRows } from '../lib/blog/live.mjs';
 
 // The admin portal is a staff tool, so its own text is in English only.
 // Access is decided by the database (the meet_admins table), not by this page.
@@ -276,7 +277,9 @@ function Blog() {
 
   if (board.error) return <p className="error" role="alert">{board.error}</p>;
   if (!board.data) return <ListSkeleton label="Loading…" />;
-  const { posts, now } = board.data;
+  const { now } = board.data;
+  // The plan (title, audience, keyword) with each post's row from the database beside it.
+  const posts = planWithRows(board.data.posts).filter((p) => p.row).map((p) => ({ ...p, publish_at: p.row.publish_at, status: p.row.status, clicks: p.row.clicks ?? 0, out: p.written && p.row.status === 'scheduled' && Date.parse(p.row.publish_at) <= Date.parse(now) }));
   const out = posts.filter((p) => p.out).length;
   const waiting = posts.filter((p) => p.written && !p.out && p.status === 'scheduled').length;
   const unwritten = posts.filter((p) => !p.written).length;
@@ -284,8 +287,8 @@ function Blog() {
   return (
     <>
       <div className="card admin-city">
-        <p><strong>{out} out, {waiting} written and waiting, {unwritten} not written yet</strong></p>
-        <p className="hint">A post goes out by itself at 9:00 in the morning, India time, on its day. Nothing needs to be built or deployed. A post that is not written yet stays hidden even after its day has passed. Today, for the blog, is {blogDay(now)}.</p>
+        <p><strong>{out} out, {waiting} waiting for their day{unwritten ? `, ${unwritten} not written yet` : ''}</strong></p>
+        <p className="hint">A post goes out by itself at 9:00 in the morning, India time, on its day. Nothing needs to be built or deployed. Clicks are counted on the two buttons in each post. Today, for the blog, is {blogDay(now)}.</p>
       </div>
       {error ? <p className="error" role="alert">{error}</p> : null}
       <ul className="meet-list">
@@ -296,12 +299,12 @@ function Blog() {
               <div className="admin-row">
                 <div>
                   <p><strong>{p.n}. {p.title}</strong></p>
-                  <p className="hint">{blogDay(p.publish_at)} · {BLOG_AUDIENCE[p.audience]} · keyword: {p.keyword}</p>
+                  <p className="hint">{blogDay(p.publish_at)} · {BLOG_AUDIENCE[p.audience]} · keyword: {p.keyword}{p.out ? ` · ${p.clicks} ${p.clicks === 1 ? 'click' : 'clicks'} on its buttons` : ''}</p>
                 </div>
                 <span className={`tag ${tone}`}>{label}</span>
               </div>
               <div className="admin-actions">
-                {p.written ? <Link className="btn small outline" to={p.out ? `/blog/${p.slug}` : `/blog/${p.slug}?preview=1`}>{p.out ? 'Open' : 'Preview'}</Link> : null}
+                {p.written ? <Link className="btn small outline" to={p.out ? `/blog/${p.slug}` : `/admin/blog/${p.slug}`}>{p.out ? 'Open' : 'Preview'}</Link> : null}
                 <button type="button" className="link" disabled={busy} onClick={() => { setMoving(p.slug); setDay(blogInput(p.publish_at)); setError(null); }}>Change the day</button>
                 {p.written && p.status === 'scheduled' ? <button type="button" className="link" disabled={busy} onClick={() => change(p, { p_status: 'unpublished' })}>{p.out ? 'Take down' : 'Hold back'}</button> : null}
                 {p.status === 'unpublished' ? <button type="button" className="link" disabled={busy} onClick={() => change(p, { p_status: 'scheduled' })}>Put back</button> : null}
@@ -440,8 +443,7 @@ export default function Admin() {
   const [tab, setTab] = useState('overview');
   if (role === null) return <ListSkeleton label="Loading…" />;
   if (!role) return <div className="sheet"><h1>Page not found</h1></div>;
-  // The Blog tab is in the clickable prototype only, until the blog itself is built for the live site.
-  const tabs = [['overview', 'Overview'], ['photos', 'Photos'], ['reports', 'Reports'], ['people', 'People'], ...(globalThis.ASTRO_BOOK_SITE?.blog ? [['blog', 'Blog']] : []), ...(role === 'owner' ? [['cities', 'Cities'], ['team', 'Team'], ['alerts', 'Alerts']] : [])];
+  const tabs = [['overview', 'Overview'], ['photos', 'Photos'], ['reports', 'Reports'], ['people', 'People'], ['blog', 'Blog'], ...(role === 'owner' ? [['cities', 'Cities'], ['team', 'Team'], ['alerts', 'Alerts']] : [])];
   return (
     <>
       <div className="title-row">

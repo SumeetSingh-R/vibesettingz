@@ -1,24 +1,27 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Link, useParams, useLocation } from '../lib/router.jsx';
+import { Link, useParams } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth, NotFound } from '../shell/Shell.jsx';
 import { useT, useLanguage } from '../lib/language.jsx';
 import { isEnglishBased } from '../../../config/languages.mjs';
 import { POSTS } from '../lib/blog/posts.mjs';
 import { AUDIENCES } from '../lib/blog/schedule.mjs';
-import { ASSETS, Hero } from '../components/blog/assets.jsx';
+import { blogCards, blogCard, wordsIn } from '../lib/blog/live.mjs';
+import { ASSETS, Hero, Checklist } from '../components/blog/assets.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
+import { SITE_URL } from '../lib/seo.mjs';
 
 // The blog: /blog lists the posts that are out, /blog/<slug> is one post.
-// PROTOTYPE ONLY for now: these pages are in the clickable prototype and not on the live site.
-// Which posts are out is decided by the backend from each post's publish time (see lib/blog/schedule.mjs),
-// so a post appears on its Friday by itself. The pages are in English for now, like the guide pages.
+// Which posts are out is decided by the database from each post's publish time (see lib/blog/schedule.mjs
+// and the blog_posts table), so a post appears on its Friday by itself with nothing built or deployed.
+// On the live site the server works that out and hands these pages what to show (`initial`); in the
+// clickable prototype, and for a staff preview, the page asks for itself.
+// The pages are in English for now, like the guide pages.
 
 export const STANDARD_LINE = 'Readings and answers are for reflection and guidance, not predictions or professional advice.';
 const fullDate = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 const anchor = (heading) => heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const wordsIn = (post) => [post.answer, ...post.sections.flatMap((s) => [s.h, ...s.blocks.flatMap((b) => (typeof b === 'string' ? [b] : b.list ?? []))]), ...post.faq.flat()].join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '').split(/\s+/).filter(Boolean).length;
 
 /** Counts up each time the prototype's strip changes the blog's day, so a page that is already open asks again. The live site never sends this. */
 function useBlogDay() {
@@ -38,21 +41,39 @@ function Rich({ text, live }) {
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!link) return part;
     const [, words, target] = link;
+    if (/^https?:/.test(target)) return <a key={i} href={target} target="_blank" rel="noreferrer">{words}</a>;
     if (!target.startsWith('post:')) return <Link key={i} to={target}>{words}</Link>;
     const other = live.find((p) => p.n === Number(target.slice(5)));
     return other ? <Link key={i} to={`/blog/${other.slug}`}>{words}</Link> : words;
   });
 }
 
-function Block({ block, live }) {
-  if (typeof block === 'string') return <p><Rich text={block} live={live} /></p>;
-  if (block.list) return <ul>{block.list.map((item) => <li key={item}><Rich text={item} live={live} /></li>)}</ul>;
+function Block({ block, live, today }) {
+  const rich = (text) => <Rich text={text} live={live} />;
+  if (typeof block === 'string') return <p>{rich(block)}</p>;
+  if (block.list) return <ul>{block.list.map((item) => <li key={item}>{rich(item)}</li>)}</ul>;
+  if (block.table) {
+    return (
+      <div className="table-wrap">
+        <table>
+          <caption>{block.table.caption}</caption>
+          <thead><tr>{block.table.head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+          <tbody>{block.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{rich(cell)}</th> : <td key={i}>{rich(cell)}</td>))}</tr>)}</tbody>
+        </table>
+      </div>
+    );
+  }
+  if (block.card) return <Checklist title={block.card.title} items={block.card.items} note={block.card.note} rich={rich} />;
+  if (block.cards) return <ul className={`blog-strip count-${Math.min(block.cards.length, 4)}`}>{block.cards.map(([head, text]) => <li key={head} className="card"><strong>{head}</strong><span>{rich(text)}</span></li>)}</ul>;
+  // A dated note: gone from the page once its day has passed, so the post stays right all year.
+  if (block.callout) return today < block.callout.until ? <aside className="notice blog-callout"><strong>{block.callout.title}.</strong> {rich(block.callout.text)}</aside> : null;
   const Asset = ASSETS[block.asset];
   return Asset ? <Asset /> : null;
 }
 
 // The call-to-action block: one of five, chosen by the tool the post is about. A visitor with no account
-// is taken to the form or to sign-up; a member goes straight to the tool.
+// is taken to the form or to sign-up; a member goes straight to the tool. Each click is counted with the
+// post it was on and where in the post the block sat, and nothing about the person.
 const TOOLS = {
   draw: { title: 'Draw your chart', text: 'Add your date, time and place of birth. It takes under a minute, and nothing is saved unless you create an account.', open: '/#draw', member: '/charts/new' },
   match: { title: 'Chart match', text: 'Save both sets of birth details and see the full comparison, row by row. Other people never see your birth details.', open: null, member: '/match' },
@@ -60,14 +81,15 @@ const TOOLS = {
   ask: { title: 'Ask your chart', text: 'Ask a question in your own words and get an answer drawn from your own chart. Timing comes as ranges of months, never as a date or a promise.', open: null, member: '/ask' },
   vibe: { title: 'Vibe match', text: 'Make a profile and see people whose charts fit yours, best match first, with a score and what to talk about.', open: null, member: '/discover' },
 };
-function CallToAction({ post, label }) {
+function CallToAction({ post, label, place }) {
   const { session } = useAuth();
   const tool = TOOLS[post.tool] ?? TOOLS.draw;
   const to = session ? tool.member : tool.open ?? '/sign-in';
+  const count = () => { try { supabase.rpc('blog_click', { p_slug: post.slug, p_place: place }).then(() => {}, () => {}); } catch { /* counting never gets in the way of the link */ } };
   return (
-    <aside className="banner save blog-cta" aria-label={tool.title} data-post={post.slug}>
+    <aside className="banner save blog-cta" aria-label={tool.title}>
       <p><strong>{tool.title}.</strong> {tool.text}</p>
-      <Link className="btn" to={to} state={!session && !tool.open ? { mode: 'sign-up' } : undefined}>{label}</Link>
+      <Link className="btn" to={to} state={!session && !tool.open ? { mode: 'sign-up' } : undefined} onClick={count}>{label}</Link>
     </aside>
   );
 }
@@ -83,12 +105,23 @@ function PostCard({ post }) {
   );
 }
 
-/** /blog */
-export function BlogIndex() {
-  const [posts, setPosts] = useState(null);
+function EnglishOnly() {
+  const t = useT();
+  const [language] = useLanguage();
+  return isEnglishBased(language) ? null : <p className="notice" lang={language}>{t('This page is available in English only.')}</p>;
+}
+
+/** /blog. `initial` is the list of posts that are out, from the server. */
+export function BlogIndex({ initial = null }) {
+  const [posts, setPosts] = useState(initial);
   const [show, setShow] = useState('all');
   const day = useBlogDay();
-  useEffect(() => { let live = true; supabase.rpc('blog_list').then(({ data }) => { if (live) setPosts(data ?? []); }); return () => { live = false; }; }, [day]);
+  useEffect(() => {
+    if (initial && !day) return undefined;
+    let live = true;
+    supabase.rpc('blog_list').then(({ data }) => { if (live) setPosts(blogCards(data)); });
+    return () => { live = false; };
+  }, [day]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = (posts ?? []).filter((p) => show === 'all' || p.audience === show || p.audience === 'both');
   return (
     <div className="blog-page">
@@ -99,21 +132,15 @@ export function BlogIndex() {
         {[['all', 'All posts'], ['india', 'India'], ['international', 'International']].map(([key, name]) => <button key={key} type="button" aria-pressed={show === key} className={show === key ? 'pill on' : 'pill'} onClick={() => setShow(key)}>{name}</button>)}
       </div>
       {!posts ? <ListSkeleton label="Loading the posts…" /> : null}
-      {posts && !shown.length ? <p className="notice">No posts are out yet. The first one goes out on a Friday.</p> : null}
+      {posts && !shown.length ? <p className="notice">No posts are out yet. A new one goes out every Friday.</p> : null}
       <div className="blog-grid">{shown.map((post) => <PostCard key={post.slug} post={post} />)}</div>
     </div>
   );
 }
 
-function EnglishOnly() {
-  const t = useT();
-  const [language] = useLanguage();
-  return isEnglishBased(language) ? null : <p className="notice" lang={language}>{t('This page is available in English only.')}</p>;
-}
-
 function Share({ post }) {
   const [copied, setCopied] = useState(false);
-  const url = `${globalThis.ASTRO_BOOK_SITE?.origin ?? 'https://www.vibesettinz.com'}/blog/${post.slug}`;
+  const url = `${globalThis.ASTRO_BOOK_SITE?.origin ?? SITE_URL}/blog/${post.slug}`;
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* the address is shown below, to copy by hand */ } };
   return (
     <div className="blog-share">
@@ -128,25 +155,14 @@ function Share({ post }) {
   );
 }
 
-/** /blog/<slug>. `?preview=1` lets staff read a post that is still waiting for its day. */
-export function BlogPost() {
-  const { slug } = useParams();
-  const preview = new URLSearchParams(useLocation().search).get('preview') === '1';
-  const [found, setFound] = useState(undefined);
-  const day = useBlogDay();
-  useEffect(() => {
-    let live = true;
-    setFound(undefined);
-    supabase.rpc('blog_post', { p_slug: slug, p_preview: preview }).then(({ data }) => { if (live) setFound(data ?? null); });
-    return () => { live = false; };
-  }, [slug, preview, day]);
-  if (found === undefined) return <ListSkeleton label="Loading the post…" />;
-  const body = found ? POSTS[found.slug] : null;
-  if (!found || !body) return <NotFound />;
-
-  const others = found.live.filter((p) => p.slug !== found.slug);
+/** One post, drawn. `found` is the post's card with `preview` and `status`; `live` is every post that is out. */
+function Post({ found, live }) {
+  const body = POSTS[found.slug];
+  const others = live.filter((p) => p.slug !== found.slug);
   const related = [...others.filter((p) => p.audience === found.audience), ...others.filter((p) => p.audience !== found.audience)].slice(0, 3);
   const minutes = Math.max(1, Math.round(wordsIn(body) / 200));
+  // The day a dated note is judged against: the post's own day while it is being previewed, today otherwise.
+  const today = new Date(Math.max(Date.now(), Date.parse(found.publish_at))).toISOString().slice(0, 10);
   return (
     <article className="prose guide blog-post" lang="en">
       {found.preview ? <p className="notice" role="status"><strong>Preview.</strong> {found.status === 'unpublished' ? 'This post has been taken down. Only staff can see it.' : `This post goes out on ${fullDate(found.publish_at)}. Only staff can see it until then.`}</p> : null}
@@ -165,8 +181,8 @@ export function BlogPost() {
       {body.sections.map((section, i) => (
         <section key={section.h} aria-labelledby={anchor(section.h)}>
           <h2 id={anchor(section.h)}>{section.h}</h2>
-          {section.blocks.map((block, j) => <Block key={j} block={block} live={found.live} />)}
-          {i === 1 ? <CallToAction post={found} label={body.cta} /> : null}
+          {section.blocks.map((block, j) => <Block key={j} block={block} live={live} today={today} />)}
+          {i === 1 ? <CallToAction post={found} label={body.cta} place="middle" /> : null}
         </section>
       ))}
 
@@ -175,7 +191,7 @@ export function BlogPost() {
         <div>{body.faq.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </section>
 
-      <CallToAction post={found} label={body.cta} />
+      <CallToAction post={found} label={body.cta} place="end" />
       <Share post={found} />
       {related.length ? (
         <section aria-labelledby="related">
@@ -186,4 +202,40 @@ export function BlogPost() {
       <p className="hint blog-standard">{STANDARD_LINE}</p>
     </article>
   );
+}
+
+/** Asks the database for one post. With `preview`, staff are also given a post that is still waiting. */
+function useAskedPost(slug, preview, skip) {
+  const [answer, setAnswer] = useState(undefined);
+  const day = useBlogDay();
+  useEffect(() => {
+    if (skip && !day) return undefined;
+    let live = true;
+    setAnswer(undefined);
+    supabase.rpc('blog_post', { p_slug: slug, p_preview: preview }).then(({ data }) => {
+      if (!live) return;
+      const post = data?.post && POSTS[data.post.slug] ? { ...blogCard(data.post), preview: !data.post.out, status: data.post.status } : null;
+      setAnswer(post ? { found: post, live: blogCards(data.live) } : null);
+    });
+    return () => { live = false; };
+  }, [slug, preview, day]); // eslint-disable-line react-hooks/exhaustive-deps
+  return answer;
+}
+
+/** /blog/<slug>. `initial` is { found, live } from the server; the prototype has no server and asks for itself. */
+export function BlogPost({ slug: given = null, initial = null }) {
+  const params = useParams();
+  const slug = given ?? params.slug;
+  const asked = useAskedPost(slug, false, Boolean(initial));
+  const answer = asked === undefined && initial ? initial : asked;
+  if (answer === undefined) return <ListSkeleton label="Loading the post…" />;
+  return answer ? <Post found={answer.found} live={answer.live} /> : <NotFound />;
+}
+
+/** /admin/blog/<slug>: a post as it will look, for staff, before its day. Anyone else gets "not found". */
+export function BlogPreview() {
+  const { slug } = useParams();
+  const answer = useAskedPost(slug, true, false);
+  if (answer === undefined) return <ListSkeleton label="Loading the post…" />;
+  return answer ? <Post found={answer.found} live={answer.live} /> : <NotFound />;
 }

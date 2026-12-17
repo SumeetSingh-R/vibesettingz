@@ -13,9 +13,9 @@ const BLOG_DAYS = [
   ['', 'The real date', 'What a visitor sees today'],
   ['2026-12-18', 'Friday 18 December', 'Post 2 goes out'],
   ['2026-12-25', 'Friday 25 December', 'Post 3 goes out'],
-  ['2027-01-01', 'Friday 1 January', 'Post 4 goes out'],
-  ['2027-01-08', 'Friday 8 January', 'Post 5 goes out'],
-  ['2027-01-15', 'Friday 15 January', 'Post 6 is due but not written, so nothing new shows'],
+  ['2027-01-15', 'Friday 15 January', 'Six posts are out'],
+  ['2027-02-12', 'Friday 12 February', 'The Valentine post goes out, with its dated note'],
+  ['2027-04-23', 'Friday 23 April', 'All twenty are out'],
 ];
 
 // The strip across the top of the prototype: says plainly that this is sample data, and lets the
@@ -39,10 +39,13 @@ const SCREENS = [
     [null, '/blog', 'Blog: the posts that are out today', { signedOut: true }],
     [null, '/blog/sun-moon-rising-signs', 'Post 1: Sun, Moon and rising (out since 11 December)', { signedOut: true }],
     ['u', '/admin', 'Admin: open the Blog tab to see all 20 posts, preview one or change its day'],
-    ['u', '/blog/kundli-matching-36-gunas-explained?preview=1', 'Post 2, previewed by staff before its day: kundli matching'],
-    ['u', '/blog/vedic-vs-western-astrology?preview=1', 'Post 3, previewed: Vedic vs Western'],
-    ['u', '/blog/synastry-chart-explained?preview=1', 'Post 4, previewed: synastry'],
-    ['u', '/blog/manglik-dosha-meaning-cancellation?preview=1', 'Post 5, previewed: Manglik dosha'],
+    ['u', '/admin/blog/kundli-matching-36-gunas-explained', 'Post 2, previewed by staff: kundli matching'],
+    ['u', '/admin/blog/birth-chart-without-birth-time', 'Post 6, previewed: no birth time'],
+    ['u', '/admin/blog/zodiac-compatibility-beyond-sun-signs', 'Post 7, previewed: zodiac compatibility, with its grid'],
+    ['u', '/admin/blog/nakshatra-meaning', 'Post 11, previewed: nakshatra, with the table of 27'],
+    ['u', '/admin/blog/does-astrology-compatibility-work', 'Post 15, previewed: the honest answer, with its sources'],
+    ['u', '/admin/blog/mahadasha-explained', 'Post 18, previewed: mahadasha'],
+    ['u', '/admin/blog/first-date-ideas-zodiac-sign', 'Post 19, previewed: first dates by sign'],
   ]],
   ['New: pages for search engines', [
     [null, '/', 'Landing page: the "How it works" links, and Hinglish when you choose India', { signedOut: true }],

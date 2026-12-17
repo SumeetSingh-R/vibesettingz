@@ -1,8 +1,9 @@
 // The blog's publishing plan: twenty posts, one every Friday, from the blog plan of 17 December 2026.
 //
-// PROTOTYPE ONLY for now. The live site has no /blog yet; when it is built, these rows become the
-// `blog_posts` table and the page asks the database which posts are out. Here the prototype's
-// stand-in backend does the same job from this list (web/src/demo/backend.js).
+// Each post's day is kept in the database (table `blog_posts`, seeded from this list by migration
+// 20261217020000_blog.sql), so a day can be changed from Admin without touching the code. This file is
+// the plan the table was seeded from, and holds what does not change: number, address, audience, title,
+// keyword and tool. The clickable prototype's stand-in backend uses this list in place of the table.
 //
 // A post is shown to visitors once two things are true: its text has been written (posts.mjs) and
 // its publish time has passed. Nothing has to be built or deployed on the day.
@@ -34,7 +35,7 @@ const PLAN = [
   [14, 'moon-sign-compatibility', 'international', 'Moon sign compatibility: the emotional match', 'moon sign compatibility', 'check'],
   [15, 'does-astrology-compatibility-work', 'both', 'Does astrology compatibility work? An honest answer', 'does astrology compatibility work', 'check'],
   [16, 'love-or-arranged-marriage-kundli', 'india', 'Love or arranged? What the 5th and 7th house show', 'love marriage in kundli', 'ask'],
-  [17, 'saturn-return-meaning', 'international', 'Saturn return: what happens around 29', 'saturn return', 'ask'],
+  [17, 'saturn-return-meaning', 'international', 'Saturn return: what happens around 29', 'saturn return', 'draw'],
   [18, 'mahadasha-explained', 'india', 'Mahadasha: the Vedic life periods and how to read yours', 'mahadasha', 'ask'],
   [19, 'first-date-ideas-zodiac-sign', 'both', 'First date by zodiac sign: what to talk about', 'first date ideas by zodiac sign', 'vibe'],
   [20, 'kundli-vs-birth-chart-couples', 'both', 'Kundli meets birth chart: one couple, two traditions', 'kundli vs birth chart', 'match'],

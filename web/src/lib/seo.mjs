@@ -26,6 +26,7 @@ export const PUBLIC_PAGES = [
   { path: '/vibe-score', name: 'How the vibe score works', note: 'The full scoring method: the five placements compared, the points for each pairing, a worked example, and the 36-point Vedic match.', group: 'guides', changes: 'monthly', priority: 0.7 },
   { path: '/compatibility', name: 'Compatibility by sign', note: 'The list of sign-pair pages.', group: 'guides', changes: 'monthly', priority: 0.6 },
   ...PAIRS.map((pair) => ({ path: `/compatibility/${pair.slug}`, name: pairTitle(pair), note: 'What astrology says about this pair of signs, the points it earns in the vibe score, and the kundli view when these are the two Moon signs.', group: 'pairs', changes: 'monthly', priority: 0.6 })),
+  { path: '/blog', name: 'Blog', note: 'Plain-words posts on birth charts, kundli matching and what a score can and cannot say. A new one every Friday.', group: 'main', changes: 'weekly', priority: 0.7 },
   { path: '/about', name: 'About vibesettinz', note: 'How charts and scores are calculated, what the AI model does and does not do, and what happens to a person\'s details.', group: 'main', changes: 'monthly', priority: 0.5 },
   { path: '/sign-in', name: 'Sign in or create an account', note: 'Where a visitor creates a free account or signs in, with email or Google.', group: 'account', changes: 'yearly', priority: 0.3 },
   { path: '/terms', name: 'Terms of use', note: 'The terms for using vibesettinz.', group: 'legal', changes: 'yearly', priority: 0.2 },
@@ -55,7 +56,8 @@ export const SHARE_IMAGES = {
  * A page's card settings replace the site-wide ones whole, so every part is given here each time.
  */
 export function pageMeta({ title, description = DESCRIPTION, path, image = 'home', cardTitle = title ?? TAGLINE, cardLine = title ? description : SHARE_LINE, index = true }) {
-  const picture = SHARE_IMAGES[image] ?? SHARE_IMAGES.home;
+  // `image` is one of the site's two pictures by name, or a picture of the page's own: { url, width, height, type, alt }.
+  const picture = typeof image === 'object' ? image : SHARE_IMAGES[image] ?? SHARE_IMAGES.home;
   return {
     ...(title ? { title } : {}),
     description,
@@ -84,4 +86,18 @@ export const faqPage = (faqs) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faqs.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+});
+
+/** One blog post, as a search engine reads it: who wrote it, when, and its picture. `card` is from lib/blog/live.mjs. */
+export const articleData = (card, image) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: card.title,
+  description: card.meta,
+  datePublished: card.publish_at,
+  dateModified: card.updated_at ?? card.publish_at,
+  image: [`${SITE_URL}${image}`],
+  mainEntityOfPage: `${SITE_URL}/blog/${card.slug}`,
+  author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
 });

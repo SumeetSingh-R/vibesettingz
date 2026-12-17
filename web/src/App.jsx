@@ -27,7 +27,7 @@ import About from './pages/About.jsx';
 import { Terms, Privacy, Cookies } from './pages/Legal.jsx';
 import { KundliMatching, BirthChart, VibeScore, CompatibilityIndex } from './pages/Guides.jsx';
 import { SignPage, PairPage } from './demo/pages.jsx';
-import { BlogIndex, BlogPost } from './pages/Blog.jsx';
+import { BlogIndex, BlogPost, BlogPreview } from './pages/Blog.jsx';
 
 /**
  * The whole app as one table of pages, for the clickable prototype (src/demo), which keeps its place in
@@ -74,6 +74,7 @@ export default function App({ Router = BrowserRouter, overlay = null }) {
               <Route path="/matches" element={<Navigate to="/chats" replace />} />
               <Route path="/admin" element={<Private><Admin /></Private>} />
               <Route path="/admin/photos" element={<Private><AdminPhotos /></Private>} />
+              <Route path="/admin/blog/:slug" element={<Private><BlogPreview /></Private>} />
               <Route path="/me" element={<Private><NeedsProfile><Me /></NeedsProfile></Private>} />
               <Route path="/me/preferences" element={<Private><NeedsProfile><MeetPreferences /></NeedsProfile></Private>} />
               <Route path="/charts" element={<Private><Profiles /></Private>} />

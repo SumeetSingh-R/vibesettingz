@@ -74,9 +74,11 @@ test('public pages: each one is listed once, is a real page, and is open to craw
   }
 });
 
-test('sitemap: every public page with its full address, and a date only where one is true', () => {
-  const entries = sitemap();
-  assert.deepEqual(entries.map((e) => e.url), PUBLIC_PAGES.map((page) => pageUrl(page.path)));
+test('sitemap: every public page with its full address, and a date only where one is true', async () => {
+  // Blog posts that are out follow the public pages; they come from the database, which a test run may not reach.
+  const entries = await sitemap();
+  assert.deepEqual(entries.slice(0, PUBLIC_PAGES.length).map((e) => e.url), PUBLIC_PAGES.map((page) => pageUrl(page.path)));
+  for (const extra of entries.slice(PUBLIC_PAGES.length)) assert.match(extra.url, /^https:\/\/www\.vibesettinz\.com\/blog\/[a-z0-9-]+$/);
   assert.equal(SITE_URL, 'https://www.vibesettinz.com', 'the address used when no build setting gives one');
   for (const entry of entries) {
     assert.ok(entry.url.startsWith('https://www.vibesettinz.com/'), entry.url);
@@ -94,7 +96,7 @@ test('robots.txt: private pages are closed, shared links and the public files ar
   const file = robots();
   assert.equal(file.sitemap, 'https://www.vibesettinz.com/sitemap.xml');
   for (const path of ['/api/vibe', '/today', '/discover', '/chats/abc', '/me', '/charts/1', '/family/x/discover', '/notifications']) assert.ok(closed(path), `${path} is closed`);
-  for (const path of ['/llms.txt', '/sitemap.xml', '/robots.txt', '/share-home.jpg', '/m/abcdefghij', '/f/abcdefghij']) assert.ok(!closed(path), `${path} is open`);
+  for (const path of ['/llms.txt', '/sitemap.xml', '/robots.txt', '/share-home.jpg', '/m/abcdefghij', '/f/abcdefghij', '/blog', '/blog/sun-moon-rising-signs', '/blog/rss.xml', '/blog/sun-moon-rising-signs.jpg']) assert.ok(!closed(path), `${path} is open`);
   assert.ok(!JSON.stringify(file).includes('admin'), 'the staff area is not advertised');
 });
 

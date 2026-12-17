@@ -36,8 +36,8 @@ const FACTS = [
   "Other people never see a member's date, time or place of birth. A member can delete their account, and everything in it, at any time.",
 ];
 
-/** The whole of /llms.txt, as text. */
-export function llmsText() {
+/** The whole of /llms.txt, as text. `posts` are the blog posts that are out (cards from lib/blog/live.mjs), newest first. */
+export function llmsText(posts = []) {
   const languages = LANGUAGES.map((l) => l.name);
   const out = [
     `# ${SITE_NAME}`,
@@ -53,6 +53,10 @@ export function llmsText() {
     out.push('', `## ${heading}`, '');
     if (line) out.push(line, '');
     for (const page of pages) out.push(`- [${page.name}](${pageUrl(page.path)}): ${page.note}`);
+  }
+  if (posts.length) {
+    out.push('', '## Blog', '', 'Posts that are out, newest first. A new one goes out every Friday.', '');
+    for (const post of posts) out.push(`- [${post.title}](${pageUrl(`/blog/${post.slug}`)}): ${post.meta}`);
   }
   return `${out.join('\n')}\n`;
 }

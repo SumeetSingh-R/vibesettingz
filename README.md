@@ -156,16 +156,17 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 
 **Link previews (built).** When a link is pasted into a chat or a post, the card comes from `pageMeta` in `web/src/lib/seo.mjs`: each public page gives its own title, line, address and picture. A vibe check link (`/m/<code>`) names the person who sent it ("Neil sent you a vibe check") and uses its own picture. The two pictures (`public/share-home.jpg`, `public/share-vibe.jpg`) are drawn from the pages in `scripts/share` by `node scripts/build-share-images.mjs <playwright> [chrome]`, with everything that matters inside the middle square because many apps crop to a square. Give a changed picture a new file name: apps keep the old one for a long time.
 
-**The blog (clickable prototype only).** Twenty posts from the blog plan of 17 December 2026, one every Friday from 11 December 2026. Nothing here is on the live site: there are no `/app` pages for it, no database table and no sitemap entries yet, and the Blog link in the header and footer shows only in the prototype.
+**The blog (built, not yet live).** Twenty posts from the blog plan of 17 December 2026, one every Friday from 11 December 2026, each going out by itself on its day with nothing built or deployed.
 
-- The plan is `web/src/lib/blog/schedule.mjs`: each post's number, address, audience, keyword and Friday. Post 7 keeps the Friday before Valentine's Day (12 February 2027) and post 10 takes its earlier slot; the rest run in plan order.
-- The text is `web/src/lib/blog/posts.mjs`. Posts 1 to 5 are written. A post with no text is "not written yet" and is never shown, even after its day.
-- A post is out when it is written, has not been taken down, and its time (9:00 in the morning, India time) has passed. The prototype's stand-in backend decides this (`blog_list`, `blog_post` in `web/src/demo/backend.js`), the way a `blog_posts` table will on the live site, so nothing is built or deployed on the day. A link from one post to another is shown as a link only once that other post is out.
-- Pages: `web/src/pages/Blog.jsx` (`/blog`, `/blog/<slug>`), drawings and tables in `web/src/components/blog/assets.jsx`. Numbers in them come from the engine.
-- Admin, Blog tab: all twenty posts with their state, a preview for staff, a change of day, and take down or put back.
-- The prototype's strip can pretend it is a later Friday, to watch posts arrive.
-- `web/test/blog.test.mjs` checks the schedule and each post against the plan's rules: lengths, the opening answer, FAQ lengths, the keyword's places, links, and wording rules.
-- Still to do when it is built for the live site: the pages under `/app`, the `blog_posts` table, Article and FAQPage data, the sitemap, `/llms.txt`, an RSS feed, a picture file for each post's link preview, and counting clicks on the call-to-action blocks.
+- **The plan** is `web/src/lib/blog/schedule.mjs`: each post's number, address, audience, keyword and Friday. Post 7 keeps the Friday before Valentine's Day (12 February 2027) and post 10 takes its earlier slot; the rest run in plan order.
+- **The text** is in the code, five posts to a file (`web/src/lib/blog/posts.mjs`, `posts-b.mjs`, `posts-c.mjs`, `posts-d.mjs`), so every change to a post is reviewed like any other change. Drawings and generated tables are in `web/src/components/blog/assets.jsx`; their numbers come from the engine.
+- **When a post goes out** is in the database: table `blog_posts` (migration `20261217020000_blog.sql`, seeded from the plan). A post is out when its status is `scheduled` and its time, 9:00 in the morning India time, has passed. Functions `blog_list` and `blog_post` answer for everyone; `admin_blog` and `admin_blog_set` are for staff. Nobody reads the tables directly.
+- **Pages**: `/blog` and `/blog/<slug>` (`app/blog`, `web/src/pages/Blog.jsx`). The server asks the database which posts are out and the pages are worked out again every ten minutes (`api/lib/blog.mjs`), so a post appears within ten minutes of its time. A post that is not out answers "not found". Staff read a waiting post at `/admin/blog/<slug>`.
+- **For search engines**: each post carries Article and FAQPage data and its own link-preview picture (`public/blog/<slug>.jpg`, drawn by `scripts/build-blog-images.mjs`). Posts that are out are added to `/sitemap.xml`, `/llms.txt` and the feed at `/blog/rss.xml`, each refreshed hourly.
+- **Clicks** on the two call-to-action buttons in a post are counted per post, per place and per day (`blog_click`, table `blog_clicks`). No person is recorded. Admin, Blog tab shows the totals.
+- **Admin, Blog tab**: all twenty posts with their state, a preview, a change of day, and take down or put back.
+- `web/test/blog.test.mjs` checks the schedule, the database seed, the pictures, and each post against the plan's rules: lengths, the opening answer, FAQ lengths, the keyword's places, links, and wording.
+- To change a post's text or add a post: edit the files above, run the picture script if a title changed, and deploy. To change only a day, use Admin.
 
 **Pages that explain the methods (built, not yet live).** Public pages written for people who search before they sign up. They are in English for now; each will get its own address per language in a later batch.
 

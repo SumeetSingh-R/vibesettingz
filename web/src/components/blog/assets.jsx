@@ -1,6 +1,9 @@
 import { Link } from '../../lib/router.jsx';
 import { ALL_SIGNS } from '../../lib/signFacts.mjs';
-import { ashtakoot, VEDIC_BANDS, MANGLIK_HOUSES } from '../../../../engine/src/match.mjs';
+import { ashtakoot, matchSigns, signGap, VEDIC_BANDS, MANGLIK_HOUSES, SIGN_FIT } from '../../../../engine/src/match.mjs';
+import { NAKSHATRAS, RASHIS, DASHA_ORDER, DASHA_YEARS, DASHA_TOTAL_YEARS } from '../../../../engine/src/constants.mjs';
+import { GANA, GANA_OF_NAKSHATRA, NADI, NADI_OF_NAKSHATRA } from '../../../../engine/src/matchTables.mjs';
+import { pairBySlug } from '../../lib/pairs.mjs';
 
 // The diagrams, tables and cards the blog posts use. PROTOTYPE ONLY for now (see lib/blog/schedule.mjs).
 // Every one is drawn here in the site's own colours: no photos, no pictures of people.
@@ -189,8 +192,8 @@ function BiWheel() {
             return (
               <g key={aspect}>
                 <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={NATURE_COLOUR[nature]} strokeWidth="2.5" />
-                <circle cx={x1} cy={y1} r="13" fill="#ffffff" stroke="#8e6ce6" strokeWidth="1.5" />
-                <circle cx={x2} cy={y2} r="13" fill="#ffffff" stroke="#e79c7c" strokeWidth="1.5" />
+                <circle cx={x1} cy={y1} r="15" fill="#ffffff" stroke="#8e6ce6" strokeWidth="1.5" />
+                <circle cx={x2} cy={y2} r="15" fill="#ffffff" stroke="#e79c7c" strokeWidth="1.5" />
                 <text x={lx} y={ly + 4} textAnchor="middle" className="svg-tiny">{a.slice(0, 3)}</text>
                 <text x={mx} y={my + 4} textAnchor="middle" className="svg-tiny">{b.slice(0, 3)}</text>
               </g>
@@ -224,10 +227,10 @@ function AspectTable() {
     </div>
   );
 }
-const Checklist = ({ title, items, note }) => (
+export const Checklist = ({ title, items, note, rich = (x) => x }) => (
   <aside className="card blog-card" aria-label={title}>
     <strong>{title}</strong>
-    <ol>{items.map(([head, text]) => <li key={head}><strong>{head}</strong><span>{text}</span></li>)}</ol>
+    <ol>{items.map(([head, text]) => <li key={head}><strong>{head}</strong><span>{rich(text)}</span></li>)}</ol>
     {note ? <p className="hint">{note}</p> : null}
   </aside>
 );
@@ -248,17 +251,19 @@ const HOUSE_SHAPES = [
   '150,300 75,225 150,150 225,225', '150,300 225,225 300,300', '300,300 225,225 300,150', '300,150 225,225 150,150 225,75', '300,150 225,75 300,0', '300,0 225,75 150,0',
 ];
 const HOUSE_LABELS = [[150, 80], [75, 36], [30, 80], [75, 155], [30, 230], [75, 276], [150, 230], [225, 276], [270, 230], [225, 155], [270, 80], [225, 36]];
-function KundliHouses() {
-  const list = `${MANGLIK_HOUSES.slice(0, -1).join(', ')} and ${MANGLIK_HOUSES.at(-1)}`;
+function Kundli({ houses, caption }) {
+  const list = `${houses.slice(0, -1).join(', ')} and ${houses.at(-1)}`;
   return (
-    <Figure caption={`A kundli with houses ${list} shaded: the six where vibesettinz counts Mars as Manglik. House 1 is the top-centre diamond.`}>
+    <Figure caption={caption(list)}>
       <svg viewBox="-4 -4 308 308" className="kundli-mini" role="img" aria-label={`A North Indian kundli with houses ${list} shaded.`}>
-        {HOUSE_SHAPES.map((points, i) => <polygon key={points} points={points} fill={MANGLIK_HOUSES.includes(i + 1) ? '#fbe3d6' : '#ffffff'} stroke="#6a48c6" strokeWidth="1.5" />)}
-        {HOUSE_LABELS.map(([x, y], i) => <text key={i} x={x} y={y} textAnchor="middle" className={MANGLIK_HOUSES.includes(i + 1) ? 'svg-label' : 'svg-small'}>{i + 1}</text>)}
+        {HOUSE_SHAPES.map((points, i) => <polygon key={points} points={points} fill={houses.includes(i + 1) ? '#fbe3d6' : '#ffffff'} stroke="#6a48c6" strokeWidth="1.5" />)}
+        {HOUSE_LABELS.map(([x, y], i) => <text key={i} x={x} y={y} textAnchor="middle" className={houses.includes(i + 1) ? 'svg-label' : 'svg-small'}>{i + 1}</text>)}
       </svg>
     </Figure>
   );
 }
+const KundliHouses = () => <Kundli houses={MANGLIK_HOUSES} caption={(list) => `A kundli with houses ${list} shaded: the six where vibesettinz counts Mars as Manglik. House 1 is the top-centre diamond.`} />;
+const Kundli57 = () => <Kundli houses={[5, 7]} caption={() => 'A kundli with the 5th house (romance) and the 7th house (marriage) shaded. House 1 is the top-centre diamond, and the houses run anticlockwise.'} />;
 function SixOfTwelve() {
   return (
     <Figure caption={`Mars is always in one of twelve houses. ${MANGLIK_HOUSES.length} of the 12 count, so about half of all kundlis come out as Manglik by this rule.`}>
@@ -276,7 +281,164 @@ const ManglikChecks = () => (
   ]} note="The 36-point score is not changed by any of these." />
 );
 
+// ---------- posts 6 to 20 ----------
+/** The twelve houses as a wheel: house 1 on the left, running anticlockwise, as a Western chart is drawn. */
+function HouseWheel() {
+  const c = 170;
+  return (
+    <Figure caption="The twelve houses run anticlockwise from the rising sign, on the left. Each house sits opposite the one six places on.">
+      <svg viewBox="0 0 340 340" role="img" aria-label="A wheel cut into twelve numbered houses, starting on the left and running anticlockwise.">
+        <circle cx={c} cy={c} r="164" fill="#f3eafb" stroke="#8e6ce6" strokeWidth="1.5" />
+        <circle cx={c} cy={c} r="70" fill="#ffffff" stroke="#8e6ce6" strokeWidth="1.5" />
+        {Array.from({ length: 12 }, (_, i) => {
+          const [x1, y1] = at(c, c, 70, 180 + i * 30);
+          const [x2, y2] = at(c, c, 164, 180 + i * 30);
+          const [tx, ty] = at(c, c, 118, 195 + i * 30);
+          return <g key={i}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#8e6ce6" strokeWidth="1" /><text x={tx} y={ty + 6} textAnchor="middle" className="svg-label">{i + 1}</text></g>;
+        })}
+        <text x={c} y={c + 5} textAnchor="middle" className="svg-small">rising sign at 1</text>
+      </svg>
+    </Figure>
+  );
+}
+
+// A 12 by 12 grid of sign pairs, worked out from how far apart two signs sit: the rule the Vibe score uses.
+const LEVELS = [['easy', 'Easy'], ['mixed', 'Mixed'], ['work', 'Takes work']];
+const levelOf = (a, b) => { const fit = SIGN_FIT[signGap(a, b)]; return fit >= 0.8 ? 0 : fit >= 0.5 ? 1 : 2; };
+function SignGrid({ what = 'Sun' }) {
+  return (
+    <Figure caption={`${what} sign pairs by how far apart the two signs sit. Signs that share an element, or sit two apart, are read as easy. Signs three or five apart are read as taking the most work. This is convention, not a finding about two people.`}>
+      <p className="hint only-small">Swipe sideways to see all twelve signs.</p>
+      <div className="table-wrap">
+        <table className="pair-grid">
+          <thead><tr><th scope="col" />{SHORT.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+          <tbody>
+            {ALL_SIGNS.map((row) => (
+              <tr key={row.name}>
+                <th scope="row">{row.name}</th>
+                {ALL_SIGNS.map((col) => {
+                  const level = levelOf(row.n, col.n);
+                  const pair = pairBySlug(`${row.slug}-${col.slug}`) ?? pairBySlug(`${col.slug}-${row.slug}`);
+                  const mark = LEVELS[level][1].charAt(0);
+                  return <td key={col.name} className={`level-${LEVELS[level][0]}`} title={`${row.name} and ${col.name}: ${LEVELS[level][1]}`}>{pair ? <Link to={`/compatibility/${pair.slug}`} aria-label={`${row.name} and ${col.name}: ${LEVELS[level][1]}. Open the page for this pair.`}>{mark}</Link> : <span aria-label={`${row.name} and ${col.name}: ${LEVELS[level][1]}`}>{mark}</span>}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="grid-key">{LEVELS.map(([key, name]) => <li key={key}><span className={`level-${key}`}>{name.charAt(0)}</span>{name}</li>)}<li>Underlined letters open that pair's own page.</li></ul>
+    </Figure>
+  );
+}
+
+// An invented couple who score 19: Moon positions chosen so the engine gives full Bhakoot and no Nadi points.
+const COUPLE = ashtakoot(5, 82.75);
+function Couple19() {
+  return (
+    <div className="table-wrap">
+      <table>
+        <caption>An invented couple scoring {COUPLE.total} of {COUPLE.max}, as worked out by the vibesettinz engine: where each point was earned.</caption>
+        <thead><tr><th scope="col">Koota</th><th scope="col">Earned</th><th scope="col">Out of</th><th scope="col">Share</th></tr></thead>
+        <tbody>
+          {COUPLE.kootas.map((k) => <tr key={k.name}><th scope="row">{k.name}</th><td>{k.score}</td><td>{k.max}</td><td><span className="meter" aria-hidden="true"><span style={{ width: `${(k.score / k.max) * 100}%` }} /></span></td></tr>)}
+          <tr><th scope="row">Total</th><td>{COUPLE.total}</td><td>{COUPLE.max}</td><td /></tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const lordOf = (i) => DASHA_ORDER[i % 9];
+const dms = (deg) => { const d = Math.floor(deg + 1e-9); const m = Math.round((deg - d) * 60); return m === 60 ? `${d + 1}°00'` : `${d}°${String(m).padStart(2, '0')}'`; };
+function NakshatraTable() {
+  const span = 360 / 27;
+  return (
+    <div className="table-wrap">
+      <table>
+        <caption>The 27 nakshatras, from the engine's own tables. Each is 13°20' wide. The sign named is where the nakshatra begins.</caption>
+        <thead><tr><th scope="col">Nakshatra</th><th scope="col">Begins at</th><th scope="col">Ruling planet</th><th scope="col">Gana</th></tr></thead>
+        <tbody>{NAKSHATRAS.map((name, i) => { const start = i * span; return <tr key={name}><th scope="row">{i + 1}. {name}</th><td>{dms(start % 30)} {RASHIS[Math.floor((start + 1e-9) / 30)]}</td><td>{lordOf(i)}</td><td>{GANA[GANA_OF_NAKSHATRA[i]]}</td></tr>; })}</tbody>
+      </table>
+    </div>
+  );
+}
+function NadiTable() {
+  return (
+    <div className="table-wrap">
+      <table>
+        <caption>Which nakshatras fall in each nadi, from the engine's own table. Nine in each.</caption>
+        <thead><tr><th scope="col">Nadi</th><th scope="col">Nakshatras</th></tr></thead>
+        <tbody>{NADI.map((nadi, n) => <tr key={nadi}><th scope="row">{nadi}</th><td>{NAKSHATRAS.filter((_, i) => NADI_OF_NAKSHATRA[i] === n).join(', ')}</td></tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+function BhakootRow() {
+  // Counted from Mesha: the same pattern holds from any Moon sign.
+  const dosha = RASHIS.map((_, i) => ashtakoot(15, i * 30 + 15).kootas.find((k) => k.name === 'Bhakoot').score === 0);
+  return (
+    <Figure caption="Counted from one Moon sign (here Mesha, marked 1). The shaded signs are the 2nd, 5th, 6th, 8th, 9th and 12th from it: the distances that give Bhakoot dosha.">
+      <ol className="house-row" aria-label="The twelve signs counted from Mesha, with the Bhakoot dosha distances shaded">
+        {RASHIS.map((name, i) => <li key={name} className={dosha[i] ? 'on wide' : 'wide'}><strong>{i + 1}</strong><span>{name}</span></li>)}
+      </ol>
+    </Figure>
+  );
+}
+
+// Three invented pairs for the Vibe score post, scored by the engine itself.
+const PAIRS3 = [
+  ['A high score', { sun: 1, moon: 5, venus: 2, mars: 9, rising: 5 }, { sun: 5, moon: 1, venus: 6, mars: 5, rising: 9 }],
+  ['A middle score', { sun: 3, moon: 8, venus: 4, mars: 1, rising: 10 }, { sun: 9, moon: 12, venus: 10, mars: 6, rising: 2 }],
+  ['A low score', { sun: 2, moon: 11, venus: 1, mars: 4, rising: 6 }, { sun: 5, moon: 2, venus: 10, mars: 7, rising: 9 }],
+];
+function ThreePairs() {
+  return (
+    <Figure caption="Three invented pairs, scored by the same code that scores real profiles. Green flags are the two pairings that earned the largest share of their points.">
+      <ul className="blog-strip">
+        {PAIRS3.map(([name, a, b]) => {
+          const score = matchSigns(a, b);
+          const rows = [...score.kootas].sort((x, y) => y.score / y.max - x.score / x.max || y.max - x.max);
+          const low = rows.at(-1);
+          return (
+            <li key={name} className="card">
+              <strong>{name}</strong>
+              <span className="big">{score.total} of {score.max}</span>
+              <span className="hint">{score.band}</span>
+              <span><strong>Green flags:</strong> {rows[0].name} ({rows[0].score} of {rows[0].max}), {rows[1].name} ({rows[1].score} of {rows[1].max})</span>
+              <span><strong>To talk about:</strong> {low.name} ({low.score} of {low.max})</span>
+            </li>
+          );
+        })}
+      </ul>
+    </Figure>
+  );
+}
+function SaturnBar() {
+  // Saturn takes about 29.5 years to go round the Sun, so it returns at about 29.5, 59 and 88.
+  const returns = [29.5, 59, 88.4];
+  return (
+    <Figure caption="A life from 0 to 90, with the three Saturn returns marked: at about 29, 59 and 88.">
+      <div className="life-bar" role="img" aria-label="A bar from age 0 to 90 with marks at about 29, 59 and 88">
+        {returns.map((age) => <span key={age} className="mark" style={{ left: `${(age / 90) * 100}%` }}><strong>{Math.floor(age)}</strong></span>)}
+      </div>
+      <div className="life-scale" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90</span></div>
+    </Figure>
+  );
+}
+function DashaBar() {
+  return (
+    <Figure caption={`The nine periods in order, each as wide as its years: ${DASHA_ORDER.map((p) => `${p} ${DASHA_YEARS[p]}`).join(', ')}. Together ${DASHA_TOTAL_YEARS} years.`}>
+      <ol className="koota-bar" aria-label={`The nine mahadashas and their lengths in years, adding up to ${DASHA_TOTAL_YEARS}`}>
+        {DASHA_ORDER.map((planet, i) => <li key={planet} style={{ flexGrow: DASHA_YEARS[planet] }} className={i % 2 ? 'alt' : undefined}><strong>{DASHA_YEARS[planet]}</strong><span>{planet}</span></li>)}
+      </ol>
+    </Figure>
+  );
+}
+
 export const ASSETS = {
+  houseWheel: HouseWheel, signGrid: () => <SignGrid what="Sun" />, moonGrid: () => <SignGrid what="Moon" />, couple19: Couple19,
+  nakshatraTable: NakshatraTable, nadiTable: NadiTable, bhakootRow: BhakootRow, threePairs: ThreePairs, saturnBar: SaturnBar, dashaBar: DashaBar, kundli57: Kundli57,
   rings: Rings, speeds: Speeds, signTable: SignTable,
   kootaBar: KootaBar, kootaTable: KootaTable, bandScale: BandScale,
   twoZodiacs: TwoZodiacs, systemsTable: SystemsTable,

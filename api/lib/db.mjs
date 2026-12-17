@@ -112,6 +112,13 @@ export function createDb(token, env = process.env) {
     },
 
     /** Who sent a vibe check link: their first name and when the link ends. Null when it is unknown or has ended. Works without a signed-in user. */
+    /** The blog posts that are out, as rows of { slug, publish_at }, newest first. Works without a signed-in user. */
+    async blogList() {
+      const { data, error } = await supabase.rpc('blog_list');
+      if (error) fail(error, 'blogList');
+      return data ?? [];
+    },
+
     async peekInvite(code) {
       const { data, error } = await supabase.rpc('peek_invite', { p_code: code });
       if (error) fail(error, 'peekInvite');

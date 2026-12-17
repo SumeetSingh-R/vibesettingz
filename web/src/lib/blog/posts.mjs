@@ -8,7 +8,11 @@
 //      a string                      a paragraph. [words](/path) is a link, [words](post:3) links to post 3
 //                                    of the plan once it is out and is plain text until then, **words** is bold
 //      { list: [...] }               a bulleted list
-//      { asset: 'name' }             a diagram, table or card from components/blog/assets.jsx
+//      { asset: 'name' }             a diagram or generated table from components/blog/assets.jsx
+//      { table: { caption, head, rows } }   a table; the first cell of each row is its heading
+//      { card: { title, items, note } }     a checklist card; items are [heading, words]
+//      { cards: [[heading, words], ...] }   a row of small cards
+//      { callout: { until, title, text } }  a dated note, shown only until the day given
 //  - cta: the button words for the call-to-action block (shown after the second H2 and at the end)
 //  - faq: [question, answer] pairs, each answer 40 to 60 words
 //
@@ -16,6 +20,10 @@
 // astronomical figure was worked out with the site's own engine (see the note beside each), no
 // predictions, no invented statistics or people's charts, no fear language, and no em dash.
 // web/test/blog.test.mjs checks the lengths and the rules that can be checked by a program.
+
+import { POSTS_B } from './posts-b.mjs';
+import { POSTS_C } from './posts-c.mjs';
+import { POSTS_D } from './posts-d.mjs';
 
 export const POSTS = {
   // ------------------------------------------------------------------ 1
@@ -311,6 +319,9 @@ export const POSTS = {
     ],
   },
 };
+
+// Posts 6 to 20 are in their own files, five to a file, to keep each one readable.
+Object.assign(POSTS, POSTS_B, POSTS_C, POSTS_D);
 
 /** True when a post in the plan has its text. */
 export const written = (slug) => Boolean(POSTS[slug]);
