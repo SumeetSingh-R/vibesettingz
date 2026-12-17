@@ -1,5 +1,9 @@
 {
+ "es": [
+  "cards"
+ ],
  "pt": [
+  "cards",
   "post-06",
   "post-07",
   "post-13",
@@ -7,9 +11,11 @@
   "post-20"
  ],
  "fr": [
+  "cards",
   "drawings"
  ],
  "ru": [
+  "cards",
   "post-05",
   "post-06",
   "post-07",
@@ -22,6 +28,7 @@
   "post-20"
  ],
  "ja": [
+  "cards",
   "drawings",
   "post-04",
   "post-05",
@@ -33,6 +40,7 @@
   "post-14"
  ],
  "ko": [
+  "cards",
   "drawings",
   "post-02",
   "post-03",
@@ -52,5 +60,8 @@
   "post-18",
   "post-19",
   "post-20"
+ ],
+ "pa": [
+  "cards"
  ]
 }

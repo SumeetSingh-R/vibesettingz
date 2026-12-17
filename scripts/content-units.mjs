@@ -2,6 +2,7 @@
 // Used by scripts/build-content.mjs (which writes i18n/content/<language>/<unit>.mjs) and by the tests.
 //
 //   post-01 … post-20   one blog post each: its text, headings, tables and questions
+//   cards               the items of the checklist cards inside posts (a heading and a line each)
 //   blog                the blog's own words, and every post's title and one-line summary (for the cards)
 //   drawings            the words inside the blog's diagrams and tables (components/blog/assets.jsx)
 //   pages               the guide pages, the sign-pair pages and the longer text on each sign's page
@@ -33,7 +34,7 @@ export function postLines(post) {
       if (typeof block === 'string') out.push(block);
       else if (block.list) out.push(...block.list);
       else if (block.table) out.push(block.table.caption, ...block.table.head, ...block.table.rows.flat());
-      else if (block.card) out.push(block.card.title, ...block.card.items, block.card.note);
+      else if (block.card) out.push(block.card.title, block.card.note); // the card's items are in the "cards" unit
       else if (block.cards) out.push(...block.cards.flat());
       else if (block.callout) out.push(block.callout.title, block.callout.text);
     }
@@ -41,6 +42,11 @@ export function postLines(post) {
   for (const [q, a] of post.faq) out.push(q, a);
   out.push(post.cta);
   return out;
+}
+
+/** The items of a post's checklist cards: [heading, text] pairs, flattened. They have a unit of their own, "cards". */
+export function cardLines(post) {
+  return post.sections.flatMap((section) => section.blocks.flatMap((block) => (block.card ? block.card.items.flat() : [])));
 }
 
 const unique = (lines) => [...new Set(lines.filter(needsWords))];
@@ -76,6 +82,7 @@ export async function contentUnits() {
 
   const units = {};
   for (const plan of SCHEDULE) if (POSTS[plan.slug]) units[postUnit(plan.n)] = unique(postLines(POSTS[plan.slug]));
+  units.cards = unique(SCHEDULE.filter((plan) => POSTS[plan.slug]).flatMap((plan) => cardLines(POSTS[plan.slug])));
   units.blog = own([
     ...linesIn(['web/src/pages/Blog.jsx'], ['b', 'cm']), ...Object.values(AUDIENCES),
     ...SCHEDULE.filter((plan) => POSTS[plan.slug]).flatMap((plan) => [plan.title, POSTS[plan.slug].meta]),

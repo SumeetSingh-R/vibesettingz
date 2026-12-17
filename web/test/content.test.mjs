@@ -20,10 +20,27 @@ for (const language of LANGUAGES) {
   files[language] = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4)).sort() : [];
 }
 
-test('there are 23 units: the pages, the blog, the drawings and twenty posts', () => {
-  assert.deepEqual(Object.keys(units).sort(), ['blog', 'drawings', 'pages', ...Array.from({ length: 20 }, (_, i) => `post-${String(i + 1).padStart(2, '0')}`)].sort());
-  assert.ok(units.pages.length > 250 && units.drawings.length > 100 && units.blog.length > 50);
+test('there are 24 units: the pages, the blog, the drawings, the cards and twenty posts', () => {
+  assert.deepEqual(Object.keys(units).sort(), ['blog', 'cards', 'drawings', 'pages', ...Array.from({ length: 20 }, (_, i) => `post-${String(i + 1).padStart(2, '0')}`)].sort());
+  assert.ok(units.pages.length > 250 && units.drawings.length > 100 && units.blog.length > 50 && units.cards.length > 80);
   for (const [unit, lines] of Object.entries(units)) assert.ok(lines.every((line) => typeof line === 'string' && /\p{L}/u.test(line)), unit);
+});
+
+test('every line a post shows is in its unit or in the cards unit', async () => {
+  const { SCHEDULE } = await import('../src/lib/blog/schedule.mjs');
+  const { POSTS } = await import('../src/lib/blog/posts.mjs');
+  const walk = (x, out = []) => {
+    if (typeof x === 'string') out.push(x);
+    else if (Array.isArray(x)) x.forEach((y) => walk(y, out));
+    else if (x && typeof x === 'object') for (const [key, value] of Object.entries(x)) if (!['asset', 'until', 'motif', 'titleTag', 'meta'].includes(key)) walk(value, out);
+    return out;
+  };
+  const cards = new Set(units.cards);
+  for (const plan of SCHEDULE) {
+    const own = new Set(units[`post-${String(plan.n).padStart(2, '0')}`]);
+    const missed = walk(POSTS[plan.slug]).filter((line) => /\p{L}/u.test(line) && !own.has(line) && !cards.has(line));
+    assert.deepEqual(missed, [], `post ${plan.n} shows lines that no unit holds`);
+  }
 });
 
 test('no two lines of a unit share a key', () => {

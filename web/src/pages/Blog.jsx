@@ -21,7 +21,7 @@ import { SITE_URL } from '../lib/seo.mjs';
 // clickable prototype, and for a staff preview, the page asks for itself.
 // The pages are sent in English and change to the reader's language in place. Each post's translation is
 // its own small file per language ("post-07"), the blog's own words and the posts' titles are in "blog",
-// and the words inside the drawings are in "drawings" (see lib/content.jsx).
+// the words inside the drawings are in "drawings" and the items of checklist cards in "cards" (see lib/content.jsx).
 
 export const STANDARD_LINE = cm('Readings and answers are for reflection and guidance, not predictions or professional advice.');
 const postUnit = (n) => `post-${String(n).padStart(2, '0')}`;
@@ -46,8 +46,8 @@ function useBlogDay() {
   return turn;
 }
 
-/** One block of a post. `c` gives the post's lines in the reader's language, `d` the drawings' lines. */
-function Block({ block, live, today, c, d }) {
+/** One block of a post. `c` gives the post's lines in the reader's language, `d` the drawings' lines, `k` the checklist cards' items. */
+function Block({ block, live, today, c, d, k }) {
   // A link to another post shows as a link only once that post is out.
   const postLink = (n) => { const other = live.find((p) => p.n === n); return other ? `/blog/${other.slug}` : null; };
   const rich = (text) => <Rich text={c(text)} postLink={postLink} />;
@@ -64,7 +64,7 @@ function Block({ block, live, today, c, d }) {
       </div>
     );
   }
-  if (block.card) return <Checklist title={c(block.card.title)} items={block.card.items.map(([head, text]) => [c(head), text])} note={block.card.note ? c(block.card.note) : null} rich={rich} />;
+  if (block.card) return <Checklist title={c(block.card.title)} items={block.card.items.map(([head, text]) => [k(head), text])} note={block.card.note ? c(block.card.note) : null} rich={(text) => <Rich text={k(text)} postLink={postLink} />} />;
   if (block.cards) return <ul className={`blog-strip count-${Math.min(block.cards.length, 4)}`}>{block.cards.map(([head, text]) => <li key={head} className="card"><strong>{c(head)}</strong><span>{rich(text)}</span></li>)}</ul>;
   // A dated note: gone from the page once its day has passed, so the post stays right all year.
   if (block.callout) return today < block.callout.until ? <aside className="notice blog-callout"><strong>{c(block.callout.title)}.</strong> {rich(block.callout.text)}</aside> : null;
@@ -174,11 +174,12 @@ function Post({ found, body, live }) {
   const related = [...others.filter((p) => p.audience === found.audience), ...others.filter((p) => p.audience !== found.audience)].slice(0, 3);
   // The day a dated note is judged against: the post's own day while it is being previewed, today otherwise.
   const today = new Date(Math.max(Date.now(), Date.parse(found.publish_at))).toISOString().slice(0, 10);
-  // Three files of words: this post's own, the blog's shared ones, and the drawings'.
+  // Four files of words: this post's own, the blog's shared ones, the drawings', and the checklist cards' items.
   const unit = postUnit(found.n);
   const c = useContent(unit);
   const b = useContent('blog');
   const d = useContent('drawings');
+  const k = useContent('cards');
   const date = useDate(unit);
   const lang = useLang(unit);
   // Headings keep their English anchors, so a link to a part of a post works in every language.
@@ -200,7 +201,7 @@ function Post({ found, body, live }) {
       {body.sections.map((section, i) => (
         <section key={section.h} aria-labelledby={anchor(section.h)}>
           <h2 id={anchor(section.h)}>{c(section.h)}</h2>
-          {section.blocks.map((block, j) => <Block key={j} block={block} live={live} today={today} c={c} d={d} />)}
+          {section.blocks.map((block, j) => <Block key={j} block={block} live={live} today={today} c={c} d={d} k={k} />)}
           {i === 1 ? <CallToAction post={found} label={c(body.cta)} place="middle" /> : null}
         </section>
       ))}

@@ -110,6 +110,7 @@ export const CONTENT = {
   },
   hi: {
     "blog": () => import('../../../i18n/content/hi/blog.mjs'),
+    "cards": () => import('../../../i18n/content/hi/cards.mjs'),
     "drawings": () => import('../../../i18n/content/hi/drawings.mjs'),
     "pages": () => import('../../../i18n/content/hi/pages.mjs'),
     "post-01": () => import('../../../i18n/content/hi/post-01.mjs'),
@@ -135,6 +136,7 @@ export const CONTENT = {
   },
   gu: {
     "blog": () => import('../../../i18n/content/gu/blog.mjs'),
+    "cards": () => import('../../../i18n/content/gu/cards.mjs'),
     "drawings": () => import('../../../i18n/content/gu/drawings.mjs'),
     "pages": () => import('../../../i18n/content/gu/pages.mjs'),
     "post-01": () => import('../../../i18n/content/gu/post-01.mjs'),
@@ -160,6 +162,7 @@ export const CONTENT = {
   },
   mr: {
     "blog": () => import('../../../i18n/content/mr/blog.mjs'),
+    "cards": () => import('../../../i18n/content/mr/cards.mjs'),
     "drawings": () => import('../../../i18n/content/mr/drawings.mjs'),
     "pages": () => import('../../../i18n/content/mr/pages.mjs'),
     "post-01": () => import('../../../i18n/content/mr/post-01.mjs'),
@@ -185,6 +188,7 @@ export const CONTENT = {
   },
   bn: {
     "blog": () => import('../../../i18n/content/bn/blog.mjs'),
+    "cards": () => import('../../../i18n/content/bn/cards.mjs'),
     "drawings": () => import('../../../i18n/content/bn/drawings.mjs'),
     "pages": () => import('../../../i18n/content/bn/pages.mjs'),
     "post-01": () => import('../../../i18n/content/bn/post-01.mjs'),
@@ -210,6 +214,7 @@ export const CONTENT = {
   },
   ta: {
     "blog": () => import('../../../i18n/content/ta/blog.mjs'),
+    "cards": () => import('../../../i18n/content/ta/cards.mjs'),
     "drawings": () => import('../../../i18n/content/ta/drawings.mjs'),
     "pages": () => import('../../../i18n/content/ta/pages.mjs'),
     "post-01": () => import('../../../i18n/content/ta/post-01.mjs'),
@@ -235,6 +240,7 @@ export const CONTENT = {
   },
   te: {
     "blog": () => import('../../../i18n/content/te/blog.mjs'),
+    "cards": () => import('../../../i18n/content/te/cards.mjs'),
     "drawings": () => import('../../../i18n/content/te/drawings.mjs'),
     "pages": () => import('../../../i18n/content/te/pages.mjs'),
     "post-01": () => import('../../../i18n/content/te/post-01.mjs'),
@@ -260,6 +266,7 @@ export const CONTENT = {
   },
   kn: {
     "blog": () => import('../../../i18n/content/kn/blog.mjs'),
+    "cards": () => import('../../../i18n/content/kn/cards.mjs'),
     "drawings": () => import('../../../i18n/content/kn/drawings.mjs'),
     "pages": () => import('../../../i18n/content/kn/pages.mjs'),
     "post-01": () => import('../../../i18n/content/kn/post-01.mjs'),
@@ -285,6 +292,7 @@ export const CONTENT = {
   },
   ml: {
     "blog": () => import('../../../i18n/content/ml/blog.mjs'),
+    "cards": () => import('../../../i18n/content/ml/cards.mjs'),
     "drawings": () => import('../../../i18n/content/ml/drawings.mjs'),
     "pages": () => import('../../../i18n/content/ml/pages.mjs'),
     "post-01": () => import('../../../i18n/content/ml/post-01.mjs'),
