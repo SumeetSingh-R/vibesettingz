@@ -9,6 +9,6 @@ export const LEGAL = {
   effective: '16 December 2026',
   operator: 'vibesettinz',          // the name the service is run under (no company name is given)
   representative: 'Sumeet Singh',   // the person who answers for the service
-  email: 'sumeet3303@gmail.com',    // where privacy and support requests go
+  email: 'contact@vibesettinz.com', // the service's own address, where privacy and support requests go
   phone: '+91 96625 73303',
 };
