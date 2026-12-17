@@ -53,73 +53,24 @@
   "post-19",
   "post-20"
  ],
- "bn": [
-  "post-07",
-  "post-14"
- ],
- "ta": [
-  "post-05",
-  "post-06",
-  "post-07",
-  "post-12",
-  "post-13",
-  "post-14",
-  "post-19",
-  "post-20"
- ],
- "te": [
-  "post-05",
-  "post-06",
-  "post-07",
-  "post-12",
-  "post-13",
-  "post-14",
-  "post-18",
-  "post-19",
-  "post-20"
- ],
  "kn": [
-  "post-03",
-  "post-04",
-  "post-05",
   "post-06",
   "post-07",
-  "post-10",
-  "post-11",
-  "post-12",
   "post-13",
   "post-14",
-  "post-17",
-  "post-18",
   "post-19",
   "post-20"
  ],
  "ml": [
-  "post-04",
-  "post-05",
-  "post-06",
-  "post-07",
-  "post-11",
-  "post-12",
-  "post-13",
-  "post-14",
-  "post-18",
-  "post-19",
-  "post-20"
+  "post-14"
  ],
  "pa": [
-  "post-03",
-  "post-04",
   "post-05",
   "post-06",
   "post-07",
-  "post-10",
-  "post-11",
   "post-12",
   "post-13",
   "post-14",
-  "post-17",
-  "post-18",
   "post-19",
   "post-20"
  ]
