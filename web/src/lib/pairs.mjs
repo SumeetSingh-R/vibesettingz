@@ -27,15 +27,17 @@ export const PAIRS = [
   [10, 11, 'Both are traditionally ruled by Saturn and share seriousness and staying power. Capricorn keeps to the rules and Aquarius rewrites them, which is the argument to expect.'],
 ].map(([a, b, note]) => ({ a, b, note, slug: `${signFacts(a).slug}-${signFacts(b).slug}` }));
 
-// What the distance between two signs means, in the words astrology uses for it.
-const KINDS = {
-  0: { name: 'the same sign', aspect: 'a conjunction', text: 'Two people of the same sign understand each other quickly, and share the same blind spots.' },
-  1: { name: 'neighbouring signs', aspect: null, text: 'Neighbouring signs share neither an element nor a quality, so they have little in common to begin with. Tradition reads this as a pair that has to adjust to each other, and that often learns the most from the difference.' },
-  2: { name: 'two signs apart', aspect: 'a sextile', text: 'Signs two apart have elements that go well together (fire with air, earth with water). Tradition reads this as an easy, friendly pairing that still has enough difference to stay interesting.' },
-  3: { name: 'three signs apart', aspect: 'a square', text: 'Signs three apart share a quality but have elements that pull against each other. Tradition reads this as friction: the kind that either sharpens two people or wears them down, depending on how they handle it.' },
-  4: { name: 'four signs apart', aspect: 'a trine', text: 'Signs four apart share an element, so the two tend to want the same things from a day. Tradition reads this as the easiest of the sign relationships. The risk is taking the ease for granted.' },
-  5: { name: 'five signs apart', aspect: null, text: 'Signs five apart share neither an element nor a quality. Tradition reads this as a pair that sees the world differently and has to keep adjusting.' },
-  6: { name: 'opposite signs', aspect: 'an opposition', text: 'Opposite signs share a quality and have elements that feed each other (fire with air, earth with water). Tradition reads this as strong attraction with tension built in: each has what the other lacks.' },
+// What the distance between two signs means, in the words astrology uses for it. `lede` and `earns` are
+// whole sentences ({0} and {1} are the two signs, or the share of the points) so that each can be
+// translated as a sentence, not pieced together from parts.
+export const KINDS = {
+  0: { name: 'the same sign', aspect: 'a conjunction', lede: '{0} and {1} are the same sign, which astrology calls a conjunction.', earns: 'The same sign earns {0}.', text: 'Two people of the same sign understand each other quickly, and share the same blind spots.' },
+  1: { name: 'neighbouring signs', aspect: null, lede: '{0} and {1} are neighbouring signs.', earns: 'Neighbouring signs earn {0}.', text: 'Neighbouring signs share neither an element nor a quality, so they have little in common to begin with. Tradition reads this as a pair that has to adjust to each other, and that often learns the most from the difference.' },
+  2: { name: 'two signs apart', aspect: 'a sextile', lede: '{0} and {1} are two signs apart, which astrology calls a sextile.', earns: 'Signs two apart earn {0}.', text: 'Signs two apart have elements that go well together (fire with air, earth with water). Tradition reads this as an easy, friendly pairing that still has enough difference to stay interesting.' },
+  3: { name: 'three signs apart', aspect: 'a square', lede: '{0} and {1} are three signs apart, which astrology calls a square.', earns: 'Signs three apart earn {0}.', text: 'Signs three apart share a quality but have elements that pull against each other. Tradition reads this as friction: the kind that either sharpens two people or wears them down, depending on how they handle it.' },
+  4: { name: 'four signs apart', aspect: 'a trine', lede: '{0} and {1} are four signs apart, which astrology calls a trine.', earns: 'Signs four apart earn {0}.', text: 'Signs four apart share an element, so the two tend to want the same things from a day. Tradition reads this as the easiest of the sign relationships. The risk is taking the ease for granted.' },
+  5: { name: 'five signs apart', aspect: null, lede: '{0} and {1} are five signs apart.', earns: 'Signs five apart earn {0}.', text: 'Signs five apart share neither an element nor a quality. Tradition reads this as a pair that sees the world differently and has to keep adjusting.' },
+  6: { name: 'opposite signs', aspect: 'an opposition', lede: '{0} and {1} are opposite signs, which astrology calls an opposition.', earns: 'Opposite signs earn {0}.', text: 'Opposite signs share a quality and have elements that feed each other (fire with air, earth with water). Tradition reads this as strong attraction with tension built in: each has what the other lacks.' },
 };
 
 export const pairBySlug = (slug) => PAIRS.find((p) => p.slug === slug) ?? null;

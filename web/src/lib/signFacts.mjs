@@ -27,6 +27,9 @@ const NATURE = [
   'gentle, imaginative, and quick to pick up other people\'s moods',
 ];
 const QUALITY_MEANS = { Cardinal: 'starts things', Fixed: 'holds things steady', Mutable: 'adapts' };
+// The same, as a table cell and as a sentence, so each can be translated whole.
+const QUALITY_NOTE = { Cardinal: 'Cardinal (starts things)', Fixed: 'Fixed (holds things steady)', Mutable: 'Mutable (adapts)' };
+const QUALITY_LINE = { Cardinal: 'It is a Cardinal sign: one that starts things.', Fixed: 'It is a Fixed sign: one that holds things steady.', Mutable: 'It is a Mutable sign: one that adapts.' };
 
 /** Everything the pages say about one sign. `n` is 1 (Aries) to 12 (Pisces). */
 export function signFacts(n) {
@@ -34,7 +37,7 @@ export function signFacts(n) {
   const quality = QUALITIES[i % 3];
   return {
     n, name: SIGNS[i], slug: SIGNS[i].toLowerCase(), rashi: RASHIS[i], lord: RASHI_LORD[i],
-    element: ELEMENTS[i % 4], quality, qualityMeans: QUALITY_MEANS[quality],
+    element: ELEMENTS[i % 4], quality, qualityMeans: QUALITY_MEANS[quality], qualityNote: QUALITY_NOTE[quality], qualityLine: QUALITY_LINE[quality],
     ruler: RULERS[i], modernRuler: MODERN[n] ?? null, dates: DATES[i], nature: NATURE[i],
   };
 }

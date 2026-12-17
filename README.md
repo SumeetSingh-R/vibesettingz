@@ -168,7 +168,7 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 - `web/test/blog.test.mjs` checks the schedule, the database seed, the pictures, and each post against the plan's rules: lengths, the opening answer, FAQ lengths, the keyword's places, links, and wording.
 - To change a post's text or add a post: edit the files above, run the picture script if a title changed, and deploy. To change only a day, use Admin.
 
-**Pages that explain the methods (built, not yet live).** Public pages written for people who search before they sign up. They are in English for now; each will get its own address per language in a later batch.
+**Pages that explain the methods (built, not yet live).** Public pages written for people who search before they sign up. They are sent in English and change to the reader's language in place (see "The long pages in every language" below); they do not have a separate address per language.
 
 - `/kundli-matching`, `/birth-chart`, `/vibe-score` (`web/src/pages/Guides.jsx`): kundli matching test by test with its doshas and cancellations, the Western birth chart and synastry, and the full scoring method with a worked example. Every number on them is read from `engine/src/match.mjs`, so a page cannot say one thing while the app does another.
 - `/compatibility` and `/compatibility/<pair>` (`web/src/lib/pairs.mjs`, `web/src/pages/Compatibility.jsx`): twelve pairs of signs to begin with, every sign in two. A page gives the signs' facts, what the distance between them means, the points the pairing earns in the vibe score, and what the 36-point match says when these are the two Moon signs (`moonSignPair`). To add a pair, add one line to `PAIRS`.
@@ -226,6 +226,22 @@ The logo is the owner's approved artwork (an image, not a drawing in code), so t
 | `brand/vibesettinz-logo-dark.png` | The full logo on midnight indigo, with the image generator's two corner marks removed | Source artwork; not shipped with the site |
 
 The SVG files in the owner's logo package are a simplified redraw of this artwork and are not used. The app's colours are unchanged; headings use Quicksand, the font of the wordmark.
+
+## The long pages in every language (built, not yet live)
+
+The interface has been in fifteen languages for a while. The long pages were English only: the guides (`/kundli-matching`, `/birth-chart`, `/vibe-score`, `/compatibility` and the sign pairs), the longer text on each sign's horoscope page, and the blog with its drawings. They are now translated into the same fifteen languages, about 33,000 words in each.
+
+- **Same address, changed in place.** A page is sent in English and changes to the reader's language once it has loaded, exactly as the menus do. There are no `/hi/…` addresses, so search engines read these pages in English only.
+- **One small file per page and language.** `i18n/content/<language>/<unit>.mjs`, where a unit is `pages` (guides, sign pairs, sign pages), `blog` (the blog's own words, post titles and summaries), `drawings` (words inside the blog's diagrams) or `post-01` to `post-20`. A file is fetched only when someone reads that page in that language, so none of this adds to any other screen. A post's file is about 4 KB.
+- **How a page asks for a line.** `const c = useContent('pages')`, then `c('What you need')` or, for a sentence with a link or bold in it, `<Rich text={c('See [how the score works](/vibe-score).')} />`. Names and numbers go in as `{0}`, `{1}` so each sentence is translated whole. A line that is not in the page's own file is looked up in the interface's dictionary (sign and planet names), and failing that reads in English. See `web/src/lib/content.jsx`.
+- **Keys, not paragraphs.** In the files a line is found by a short key made from its English text (`web/src/lib/contentKey.mjs`). If the English changes, the old translation is no longer found, the line reads in English, and `web/test/content.test.mjs` names it.
+- **Where the English comes from.** `scripts/content-units.mjs` gathers every line: it reads the screens for `c('…')` and `cm('…')`, and the data files (posts, sign pairs, sign facts, the engine's reading titles) directly.
+- **Making the files.** Translators write one JSON array per unit, lined up item for item with the English. `node scripts/build-content.mjs <folder>` turns those into the files above and rewrites the list the site loads them from (`web/src/lib/contentFiles.js`). A file that does not line up is left out and named.
+- **What the tests hold.** Every language has all 23 units; every line has a translation; links, bold and `{0}` placeholders are intact; nothing is left in English or in the wrong script.
+
+Not translated: the legal pages (English on purpose), page titles and descriptions sent to search engines, and the staff preview notice.
+
+The translations were written by AI helpers working from one guide and the interface's own word list, then checked by machine for structure. **No native speaker has read them.** Before a language's posts are promoted, have someone who reads it check at least the first post and the kundli matching guide.
 
 ## How heavy a page is (measured, not yet live)
 

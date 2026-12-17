@@ -4,7 +4,8 @@ import { Link, useParams } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { useAuth, NotFound } from '../shell/Shell.jsx';
 import { useT, useLanguage } from '../lib/language.jsx';
-import { isEnglishBased } from '../../../config/languages.mjs';
+import { isEnglishBased, languageInfo } from '../../../config/languages.mjs';
+import { useContent, useHasContent, Rich, cm } from '../lib/content.jsx';
 import { AUDIENCES } from '../lib/blog/schedule.mjs';
 // The posts' text is not brought in here: it is 25,000 words. The server hands a page the one post it
 // shows; without a server the page fetches the text when it needs it (see lib/blog/live.mjs).
@@ -18,10 +19,20 @@ import { SITE_URL } from '../lib/seo.mjs';
 // and the blog_posts table), so a post appears on its Friday by itself with nothing built or deployed.
 // On the live site the server works that out and hands these pages what to show (`initial`); in the
 // clickable prototype, and for a staff preview, the page asks for itself.
-// The pages are in English for now, like the guide pages.
+// The pages are sent in English and change to the reader's language in place. Each post's translation is
+// its own small file per language ("post-07"), the blog's own words and the posts' titles are in "blog",
+// and the words inside the drawings are in "drawings" (see lib/content.jsx).
 
-export const STANDARD_LINE = 'Readings and answers are for reflection and guidance, not predictions or professional advice.';
-const fullDate = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
+export const STANDARD_LINE = cm('Readings and answers are for reflection and guidance, not predictions or professional advice.');
+const postUnit = (n) => `post-${String(n).padStart(2, '0')}`;
+const fullDate = (iso, locale = 'en-GB') => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
+/** Dates in the reader's language once the page has that language's words; in English until then, as the page was sent. */
+function useDate(unit) {
+  const [language] = useLanguage();
+  const translated = useHasContent(unit);
+  const locale = translated && !isEnglishBased(language) ? languageInfo(language).locale : 'en-GB';
+  return (iso) => fullDate(iso, locale);
+}
 const anchor = (heading) => heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Counts up each time the prototype's strip changes the blog's day, so a page that is already open asks again. The live site never sends this. */
@@ -35,87 +46,87 @@ function useBlogDay() {
   return turn;
 }
 
-/** A paragraph's words, with **bold** and [links](/path). A link to another post shows as a link only once that post is out. */
-function Rich({ text, live }) {
-  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
-    if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
-    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-    if (!link) return part;
-    const [, words, target] = link;
-    if (/^https?:/.test(target)) return <a key={i} href={target} target="_blank" rel="noreferrer">{words}</a>;
-    if (!target.startsWith('post:')) return <Link key={i} to={target}>{words}</Link>;
-    const other = live.find((p) => p.n === Number(target.slice(5)));
-    return other ? <Link key={i} to={`/blog/${other.slug}`}>{words}</Link> : words;
-  });
-}
-
-function Block({ block, live, today }) {
-  const rich = (text) => <Rich text={text} live={live} />;
+/** One block of a post. `c` gives the post's lines in the reader's language, `d` the drawings' lines. */
+function Block({ block, live, today, c, d }) {
+  // A link to another post shows as a link only once that post is out.
+  const postLink = (n) => { const other = live.find((p) => p.n === n); return other ? `/blog/${other.slug}` : null; };
+  const rich = (text) => <Rich text={c(text)} postLink={postLink} />;
   if (typeof block === 'string') return <p>{rich(block)}</p>;
   if (block.list) return <ul>{block.list.map((item) => <li key={item}>{rich(item)}</li>)}</ul>;
   if (block.table) {
     return (
       <div className="table-wrap">
         <table>
-          <caption>{block.table.caption}</caption>
-          <thead><tr>{block.table.head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+          <caption>{c(block.table.caption)}</caption>
+          <thead><tr>{block.table.head.map((cell) => <th key={cell} scope="col">{c(cell)}</th>)}</tr></thead>
           <tbody>{block.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{rich(cell)}</th> : <td key={i}>{rich(cell)}</td>))}</tr>)}</tbody>
         </table>
       </div>
     );
   }
-  if (block.card) return <Checklist title={block.card.title} items={block.card.items} note={block.card.note} rich={rich} />;
-  if (block.cards) return <ul className={`blog-strip count-${Math.min(block.cards.length, 4)}`}>{block.cards.map(([head, text]) => <li key={head} className="card"><strong>{head}</strong><span>{rich(text)}</span></li>)}</ul>;
+  if (block.card) return <Checklist title={c(block.card.title)} items={block.card.items.map(([head, text]) => [c(head), text])} note={block.card.note ? c(block.card.note) : null} rich={rich} />;
+  if (block.cards) return <ul className={`blog-strip count-${Math.min(block.cards.length, 4)}`}>{block.cards.map(([head, text]) => <li key={head} className="card"><strong>{c(head)}</strong><span>{rich(text)}</span></li>)}</ul>;
   // A dated note: gone from the page once its day has passed, so the post stays right all year.
-  if (block.callout) return today < block.callout.until ? <aside className="notice blog-callout"><strong>{block.callout.title}.</strong> {rich(block.callout.text)}</aside> : null;
+  if (block.callout) return today < block.callout.until ? <aside className="notice blog-callout"><strong>{c(block.callout.title)}.</strong> {rich(block.callout.text)}</aside> : null;
   const Asset = ASSETS[block.asset];
-  return Asset ? <Asset /> : null;
+  return Asset ? <Asset c={d} /> : null;
 }
 
 // The call-to-action block: one of five, chosen by the tool the post is about. A visitor with no account
 // is taken to the form or to sign-up; a member goes straight to the tool. Each click is counted with the
 // post it was on and where in the post the block sat, and nothing about the person.
 const TOOLS = {
-  draw: { title: 'Draw your chart', text: 'Add your date, time and place of birth. It takes under a minute, and nothing is saved unless you create an account.', open: '/#draw', member: '/charts/new' },
-  match: { title: 'Chart match', text: 'Save both sets of birth details and see the full comparison, row by row. Other people never see your birth details.', open: null, member: '/match' },
-  check: { title: 'Vibe check', text: 'Send someone a link. They add their birth details and you both see your score. They do not need an account to see it.', open: null, member: '/invite' },
-  ask: { title: 'Ask your chart', text: 'Ask a question in your own words and get an answer drawn from your own chart. Timing comes as ranges of months, never as a date or a promise.', open: null, member: '/ask' },
-  vibe: { title: 'Vibe match', text: 'Make a profile and see people whose charts fit yours, best match first, with a score and what to talk about.', open: null, member: '/discover' },
+  draw: { title: cm('Draw your chart'), text: cm('Add your date, time and place of birth. It takes under a minute, and nothing is saved unless you create an account.'), open: '/#draw', member: '/charts/new' },
+  match: { title: cm('Chart match'), text: cm('Save both sets of birth details and see the full comparison, row by row. Other people never see your birth details.'), open: null, member: '/match' },
+  check: { title: cm('Vibe check'), text: cm('Send someone a link. They add their birth details and you both see your score. They do not need an account to see it.'), open: null, member: '/invite' },
+  ask: { title: cm('Ask your chart'), text: cm('Ask a question in your own words and get an answer drawn from your own chart. Timing comes as ranges of months, never as a date or a promise.'), open: null, member: '/ask' },
+  vibe: { title: cm('Vibe match'), text: cm('Make a profile and see people whose charts fit yours, best match first, with a score and what to talk about.'), open: null, member: '/discover' },
 };
 function CallToAction({ post, label, place }) {
   const { session } = useAuth();
+  const b = useContent('blog');
   const tool = TOOLS[post.tool] ?? TOOLS.draw;
   const to = session ? tool.member : tool.open ?? '/sign-in';
   const count = () => { try { supabase.rpc('blog_click', { p_slug: post.slug, p_place: place }).then(() => {}, () => {}); } catch { /* counting never gets in the way of the link */ } };
   return (
-    <aside className="banner save blog-cta" aria-label={tool.title}>
-      <p><strong>{tool.title}.</strong> {tool.text}</p>
+    <aside className="banner save blog-cta" aria-label={b(tool.title)}>
+      <p><strong>{b(tool.title)}.</strong> {b(tool.text)}</p>
       <Link className="btn" to={to} state={!session && !tool.open ? { mode: 'sign-up' } : undefined} onClick={count}>{label}</Link>
     </aside>
   );
 }
 
 function PostCard({ post }) {
+  const b = useContent('blog');
+  const date = useDate('blog');
   return (
     <Link className="card blog-card-link" to={`/blog/${post.slug}`}>
-      <Hero title={post.title} motif={post.motif} />
-      <span className="blog-card-meta"><span className="tag plain">{AUDIENCES[post.audience]}</span><span className="hint">{fullDate(post.publish_at)}</span></span>
-      <strong>{post.title}</strong>
-      <span className="hint">{post.meta}</span>
+      <Hero title={b(post.title)} motif={post.motif} />
+      <span className="blog-card-meta"><span className="tag plain">{b(AUDIENCES[post.audience])}</span><span className="hint">{date(post.publish_at)}</span></span>
+      <strong>{b(post.title)}</strong>
+      <span className="hint">{b(post.meta)}</span>
     </Link>
   );
 }
 
-function EnglishOnly() {
+/** Shown only to a reader whose language has no translation of this page. */
+function EnglishOnly({ unit }) {
   const t = useT();
   const [language] = useLanguage();
-  return isEnglishBased(language) ? null : <p className="notice" lang={language}>{t('This page is available in English only.')}</p>;
+  return useHasContent(unit) ? null : <p className="notice" lang={language}>{t('This page is available in English only.')}</p>;
+}
+/** The language a page's words are in, for its `lang` attribute. */
+function useLang(unit) {
+  const [language] = useLanguage();
+  return useHasContent(unit) && !isEnglishBased(language) ? language : 'en';
 }
 
 /** /blog. `initial` is the list of posts that are out, from the server. */
 export function BlogIndex({ initial = null }) {
   const [posts, setPosts] = useState(initial);
   const [show, setShow] = useState('all');
+  const b = useContent('blog');
+  const lang = useLang('blog');
   const day = useBlogDay();
   useEffect(() => {
     if (initial && !day) return undefined;
@@ -125,31 +136,32 @@ export function BlogIndex({ initial = null }) {
   }, [day]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = (posts ?? []).filter((p) => show === 'all' || p.audience === show || p.audience === 'both');
   return (
-    <div className="blog-page">
-      <h1>Blog</h1>
-      <p className="lede">Plain-words guides to birth charts, kundli matching, and what a score can and cannot tell you. A new one every Friday.</p>
-      <EnglishOnly />
-      <div className="pills" role="group" aria-label="Show posts for">
-        {[['all', 'All posts'], ['india', 'India'], ['international', 'International']].map(([key, name]) => <button key={key} type="button" aria-pressed={show === key} className={show === key ? 'pill on' : 'pill'} onClick={() => setShow(key)}>{name}</button>)}
+    <div className="blog-page" lang={lang}>
+      <h1>{b('Blog')}</h1>
+      <p className="lede">{b('Plain-words guides to birth charts, kundli matching, and what a score can and cannot tell you. A new one every Friday.')}</p>
+      <EnglishOnly unit="blog" />
+      <div className="pills" role="group" aria-label={b('Show posts for')}>
+        {[['all', cm('All posts')], ['india', cm('India')], ['international', cm('International')]].map(([key, name]) => <button key={key} type="button" aria-pressed={show === key} className={show === key ? 'pill on' : 'pill'} onClick={() => setShow(key)}>{b(name)}</button>)}
       </div>
-      {!posts ? <ListSkeleton label="Loading the posts…" /> : null}
-      {posts && !shown.length ? <p className="notice">No posts are out yet. A new one goes out every Friday.</p> : null}
+      {!posts ? <ListSkeleton label={b('Loading the posts…')} /> : null}
+      {posts && !shown.length ? <p className="notice">{b('No posts are out yet. A new one goes out every Friday.')}</p> : null}
       <div className="blog-grid">{shown.map((post) => <PostCard key={post.slug} post={post} />)}</div>
     </div>
   );
 }
 
 function Share({ post }) {
+  const b = useContent('blog');
   const [copied, setCopied] = useState(false);
   const url = `${globalThis.ASTRO_BOOK_SITE?.origin ?? SITE_URL}/blog/${post.slug}`;
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* the address is shown below, to copy by hand */ } };
   return (
     <div className="blog-share">
-      <strong>Share this post</strong>
+      <strong>{b('Share this post')}</strong>
       <div className="actions">
-        <button type="button" className="btn outline small" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
-        <a className="btn outline small" href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
-        <a className="btn outline small" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">X</a>
+        <button type="button" className="btn outline small" onClick={copy}>{copied ? b('Link copied') : b('Copy link')}</button>
+        <a className="btn outline small" href={`https://wa.me/?text=${encodeURIComponent(`${b(post.title)} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
+        <a className="btn outline small" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(b(post.title))}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">X</a>
       </div>
       <span className="hint" role="status">{url}</span>
     </div>
@@ -162,43 +174,51 @@ function Post({ found, body, live }) {
   const related = [...others.filter((p) => p.audience === found.audience), ...others.filter((p) => p.audience !== found.audience)].slice(0, 3);
   // The day a dated note is judged against: the post's own day while it is being previewed, today otherwise.
   const today = new Date(Math.max(Date.now(), Date.parse(found.publish_at))).toISOString().slice(0, 10);
+  // Three files of words: this post's own, the blog's shared ones, and the drawings'.
+  const unit = postUnit(found.n);
+  const c = useContent(unit);
+  const b = useContent('blog');
+  const d = useContent('drawings');
+  const date = useDate(unit);
+  const lang = useLang(unit);
+  // Headings keep their English anchors, so a link to a part of a post works in every language.
   return (
-    <article className="prose guide blog-post" lang="en">
-      {found.preview ? <p className="notice" role="status"><strong>Preview.</strong> {found.status === 'unpublished' ? 'This post has been taken down. Only staff can see it.' : `This post goes out on ${fullDate(found.publish_at)}. Only staff can see it until then.`}</p> : null}
-      <p className="blog-crumb"><Link to="/blog">Blog</Link></p>
-      <h1>{found.title}</h1>
-      <p className="blog-byline"><span className="tag plain">{AUDIENCES[found.audience]}</span><span>vibesettinz team</span><span>{fullDate(found.publish_at)}</span><span>{found.minutes} minute read</span></p>
-      <EnglishOnly />
-      <Hero title={found.title} motif={body.motif} />
-      <p className="lede">{body.answer}</p>
+    <article className="prose guide blog-post" lang={lang}>
+      {found.preview ? <p className="notice" role="status" lang="en"><strong>Preview.</strong> {found.status === 'unpublished' ? 'This post has been taken down. Only staff can see it.' : `This post goes out on ${fullDate(found.publish_at)}. Only staff can see it until then.`}</p> : null}
+      <p className="blog-crumb"><Link to="/blog">{b('Blog')}</Link></p>
+      <h1>{b(found.title)}</h1>
+      <p className="blog-byline"><span className="tag plain">{b(AUDIENCES[found.audience])}</span><span>{b('vibesettinz team')}</span><span>{date(found.publish_at)}</span><span>{b('{0} minute read', [found.minutes])}</span></p>
+      <EnglishOnly unit={unit} />
+      <Hero title={b(found.title)} motif={body.motif} />
+      <p className="lede">{c(body.answer)}</p>
 
-      <nav className="blog-toc" aria-label="In this post">
-        <strong>In this post</strong>
-        <ol>{body.sections.map((s) => <li key={s.h}><a href={`#${anchor(s.h)}`}>{s.h}</a></li>)}<li><a href="#questions">Questions people ask</a></li></ol>
+      <nav className="blog-toc" aria-label={b('In this post')}>
+        <strong>{b('In this post')}</strong>
+        <ol>{body.sections.map((s) => <li key={s.h}><a href={`#${anchor(s.h)}`}>{c(s.h)}</a></li>)}<li><a href="#questions">{b('Questions people ask')}</a></li></ol>
       </nav>
 
       {body.sections.map((section, i) => (
         <section key={section.h} aria-labelledby={anchor(section.h)}>
-          <h2 id={anchor(section.h)}>{section.h}</h2>
-          {section.blocks.map((block, j) => <Block key={j} block={block} live={live} today={today} />)}
-          {i === 1 ? <CallToAction post={found} label={body.cta} place="middle" /> : null}
+          <h2 id={anchor(section.h)}>{c(section.h)}</h2>
+          {section.blocks.map((block, j) => <Block key={j} block={block} live={live} today={today} c={c} d={d} />)}
+          {i === 1 ? <CallToAction post={found} label={c(body.cta)} place="middle" /> : null}
         </section>
       ))}
 
       <section aria-labelledby="questions" className="faq blog-faq">
-        <h2 id="questions">Questions people ask</h2>
-        <div>{body.faq.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <h2 id="questions">{b('Questions people ask')}</h2>
+        <div>{body.faq.map(([q, a], i) => <details key={q} open={i === 0}><summary>{c(q)}</summary><p>{c(a)}</p></details>)}</div>
       </section>
 
-      <CallToAction post={found} label={body.cta} place="end" />
+      <CallToAction post={found} label={c(body.cta)} place="end" />
       <Share post={found} />
       {related.length ? (
         <section aria-labelledby="related">
-          <h2 id="related">More to read</h2>
+          <h2 id="related">{b('More to read')}</h2>
           <div className="blog-grid small">{related.map((post) => <PostCard key={post.slug} post={post} />)}</div>
         </section>
       ) : null}
-      <p className="hint blog-standard">{STANDARD_LINE}</p>
+      <p className="hint blog-standard">{b(STANDARD_LINE)}</p>
     </article>
   );
 }
