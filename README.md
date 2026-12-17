@@ -229,19 +229,19 @@ The SVG files in the owner's logo package are a simplified redraw of this artwor
 
 ## The long pages in every language (built, not yet live)
 
-The interface has been in fifteen languages for a while. The long pages were English only: the guides (`/kundli-matching`, `/birth-chart`, `/vibe-score`, `/compatibility` and the sign pairs), the longer text on each sign's horoscope page, and the blog with its drawings. They are now translated into the same fifteen languages, about 33,000 words in each.
+The interface has been in fifteen languages for a while. The long pages were English only: the guides (`/kundli-matching`, `/birth-chart`, `/vibe-score`, `/compatibility` and the sign pairs), the longer text on each sign's horoscope page, and the blog with its drawings. They are now translated in full into the nine Indian languages (Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi), about 34,000 words in each. The six international languages were started and then set aside: Spanish has everything but the checklist-card items, and French, Portuguese, Russian, Japanese and Korean have the guide pages and some of the posts. `i18n/content/pending.json` lists exactly what each one lacks; a page or post that is not translated reads in English there with a notice.
 
 - **Same address, changed in place.** A page is sent in English and changes to the reader's language once it has loaded, exactly as the menus do. There are no `/hi/…` addresses, so search engines read these pages in English only.
-- **One small file per page and language.** `i18n/content/<language>/<unit>.mjs`, where a unit is `pages` (guides, sign pairs, sign pages), `blog` (the blog's own words, post titles and summaries), `drawings` (words inside the blog's diagrams) or `post-01` to `post-20`. A file is fetched only when someone reads that page in that language, so none of this adds to any other screen. A post's file is about 4 KB.
+- **One small file per page and language.** `i18n/content/<language>/<unit>.mjs`, where a unit is `pages` (guides, sign pairs, sign pages), `blog` (the blog's own words, post titles and summaries), `drawings` (words inside the blog's diagrams), `cards` (the items of the checklist cards inside posts) or `post-01` to `post-20`. A file is fetched only when someone reads that page in that language, so none of this adds to any other screen. A post's file is about 4 KB.
 - **How a page asks for a line.** `const c = useContent('pages')`, then `c('What you need')` or, for a sentence with a link or bold in it, `<Rich text={c('See [how the score works](/vibe-score).')} />`. Names and numbers go in as `{0}`, `{1}` so each sentence is translated whole. A line that is not in the page's own file is looked up in the interface's dictionary (sign and planet names), and failing that reads in English. See `web/src/lib/content.jsx`.
 - **Keys, not paragraphs.** In the files a line is found by a short key made from its English text (`web/src/lib/contentKey.mjs`). If the English changes, the old translation is no longer found, the line reads in English, and `web/test/content.test.mjs` names it.
 - **Where the English comes from.** `scripts/content-units.mjs` gathers every line: it reads the screens for `c('…')` and `cm('…')`, and the data files (posts, sign pairs, sign facts, the engine's reading titles) directly.
 - **Making the files.** Translators write one JSON array per unit, lined up item for item with the English. `node scripts/build-content.mjs <folder>` turns those into the files above and rewrites the list the site loads them from (`web/src/lib/contentFiles.js`). A file that does not line up is left out and named.
-- **What the tests hold.** Every language has all 23 units; every line has a translation; links, bold and `{0}` placeholders are intact; nothing is left in English or in the wrong script.
+- **What the tests hold.** Every line a page shows is in some unit; every line of a translated unit has a translation; links, bold and `{0}` placeholders are intact; nothing is left in English or in the wrong script; and the units still missing are exactly the ones `pending.json` lists.
 
 Not translated: the legal pages (English on purpose), page titles and descriptions sent to search engines, and the staff preview notice.
 
-The translations were written by AI helpers working from one guide and the interface's own word list, then checked by machine for structure. **No native speaker has read them.** Before a language's posts are promoted, have someone who reads it check at least the first post and the kundli matching guide.
+The translations were written by AI helpers working from one guide and the interface's own word list, then checked by machine for structure. For each of the nine Indian languages a second helper then went over all 24 files as an editor: one word per term, app labels as the interface writes them, link words matching post titles, numbers and ordinals written the natural way. Every long page was opened in each of the nine languages on a small phone and on a desktop, with no overflow, cut-off drawing text or leftover English. **No native speaker has read them.** Before a language's posts are promoted, have someone who reads it check at least the first post and the kundli matching guide.
 
 ## How heavy a page is (measured, not yet live)
 
@@ -250,10 +250,10 @@ What a phone downloads to open a page for the first time, compressed, measured o
 | Page | Before | After |
 |---|---|---|
 | Home | 540 KB | 395 KB |
-| A sign's horoscope | 543 KB | 410 KB |
-| Kundli matching guide | 481 KB | 398 KB |
-| Blog list | 531 KB | 400 KB |
-| A blog post | 559 KB | 428 KB |
+| A sign's horoscope | 543 KB | 405 KB |
+| Kundli matching guide | 481 KB | 394 KB |
+| Blog list | 531 KB | 396 KB |
+| A blog post | 559 KB | 424 KB |
 | About | 449 KB | 361 KB |
 | Sign in | 466 KB | 423 KB |
 
@@ -263,7 +263,7 @@ Three changes made the difference, and each has a test in `web/test/fonts.test.m
 - **The symbols font.** The full font is 60 KB and holds thousands of shapes; the site draws 26. `scripts/build-symbols-font.py` cuts it down to those (3 KB). Run it again when a new symbol is added.
 - **The blog's text.** Every blog page used to bring all twenty posts with it (about 50 KB). The server now hands a page the one post it shows. The prototype and the staff preview, which have no server page to do that, fetch the text when it is asked for.
 
-The guide, sign and blog pages carry 5 to 12 KB for the code that fetches a page's translation; the translations themselves are fetched only by a reader in that language (about 4 KB for a post).
+The guide, sign and blog pages carry 1 to 7 KB for the code that shows a page in the reader's language. The translations themselves, and the list of where they are, are fetched only by a reader who is not reading in English (about 4 KB for a post).
 
 What is left is mostly the code every page needs: React (70 KB), the sign-in and database client (about 75 KB with the app's shared code), the app's own screens, and the text fonts (57 to 92 KB).
 

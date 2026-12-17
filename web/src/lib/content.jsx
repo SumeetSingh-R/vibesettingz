@@ -4,7 +4,7 @@ import { Link } from './router.jsx';
 import { useLanguage, useT } from './language.jsx';
 import { isEnglishBased } from '../../../config/languages.mjs';
 import { contentKey } from './contentKey.mjs';
-import { CONTENT } from './contentFiles.js';
+import { LANGUAGES_WITH_CONTENT, LACKING } from './contentHave.js';
 
 // The long pages in the reader's language: the guides, the sign pairs, the blog and its drawings.
 // Their translations are not part of the interface's dictionary. Each page has its own small file per
@@ -22,11 +22,15 @@ import { CONTENT } from './contentFiles.js';
 
 const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : text);
 const files = new Map(); // 'hi/pages' -> the file's lines, or the promise of them
+/** True when `unit` has a translation in `language`. */
+const has = (language, unit) => LANGUAGES_WITH_CONTENT.includes(language) && !LACKING[language]?.includes(unit);
+// The list of where every file is. It is long, so it is fetched only when a translation is wanted.
+const whereFilesAre = () => import('./contentFiles.js');
 
 function fetchFile(language, unit) {
   const id = `${language}/${unit}`;
   if (!files.has(id)) {
-    files.set(id, CONTENT[language][unit]().then((m) => { files.set(id, m.default); return m.default; }, () => { files.delete(id); return null; }));
+    files.set(id, whereFilesAre().then(({ CONTENT }) => CONTENT[language][unit]()).then((m) => { files.set(id, m.default); return m.default; }, () => { files.delete(id); return null; }));
   }
   return files.get(id);
 }
@@ -34,14 +38,14 @@ function fetchFile(language, unit) {
 /** True when this page has a translation in the language being read (English always does). */
 export function useHasContent(unit) {
   const [language] = useLanguage();
-  return isEnglishBased(language) || Boolean(CONTENT[language]?.[unit]);
+  return isEnglishBased(language) || has(language, unit);
 }
 
 /** c(text, vars): a line of the page `unit` in the reader's language. `vars` fills {0} or {name}. */
 export function useContent(unit) {
   const [language] = useLanguage();
   const t = useT();
-  const wanted = !isEnglishBased(language) && Boolean(CONTENT[language]?.[unit]);
+  const wanted = !isEnglishBased(language) && has(language, unit);
   const id = `${language}/${unit}`;
   const [, redraw] = useState(0);
   useEffect(() => {

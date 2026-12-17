@@ -1105,6 +1105,10 @@ table button.rowlink { padding: 11px 8px 11px 0; margin: -11px 0; }
 .blog-hero-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(0.9375rem, 4.6cqw, 2.75rem); line-height: 1.2; color: var(--ink); }
 .blog-hero-brand { font-family: var(--font-display); font-weight: 700; font-size: clamp(0.8125rem, 2.6cqw, 1.5rem); color: var(--accent-text); }
 .blog-hero .tag { align-self: flex-start; }
+/* On a card the picture is small and the full title is written under it, so a long title (they run long in
+   Tamil and Malayalam) is cut cleanly at four lines instead of running out of the picture. */
+.blog-card-link .blog-hero-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.blog-grid.small .blog-hero-brand { display: none; }
 .blog-post { width: 100%; max-width: 760px; margin: 0 auto; }
 .blog-post > *, .blog-post section > * { min-width: 0; max-width: 100%; }
 .blog-post section { display: flex; flex-direction: column; gap: 12px; }

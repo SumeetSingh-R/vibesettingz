@@ -75,6 +75,15 @@ test('the list of files the site loads matches what is on disk', () => {
   assert.deepEqual(listed, onDisk);
 });
 
+test('the short note the pages carry agrees with the files', async () => {
+  const { LANGUAGES_WITH_CONTENT, LACKING } = await import('../src/lib/contentHave.js');
+  const all = Object.keys(units).sort();
+  assert.deepEqual([...LANGUAGES_WITH_CONTENT].sort(), LANGUAGES.filter((language) => files[language].length).sort());
+  for (const language of LANGUAGES_WITH_CONTENT) assert.deepEqual(LACKING[language] ?? [], all.filter((unit) => !files[language].includes(unit)), language);
+  // The pages must not bring the long list with them: it is fetched when a translation is wanted.
+  assert.ok(!/^import .*contentFiles/m.test(readFileSync(new URL('web/src/lib/content.jsx', root), 'utf8')));
+});
+
 for (const language of LANGUAGES) {
   test(`${language}: every line is translated, with its links, bold and placeholders intact`, async () => {
     for (const unit of files[language]) {

@@ -21,5 +21,7 @@ export default defineConfig({
     // Only when the build wrote its page: after a failed build there is nothing to rename, and trying would hide the real error.
     { name: 'prototype-index', closeBundle() { const made = `${root}dist-prototype/prototype.html`; if (existsSync(made)) renameSync(made, `${root}dist-prototype/index.html`); } },
   ],
-  build: { outDir: 'dist-prototype', emptyOutDir: true, rollupOptions: { input: `${root}prototype.html` } },
+  // The long pages' translations are 24 small files per language on the live site. The prototype is hosted as a
+  // folder of files, where a few hundred of them are a nuisance, so here each language's are put into one file.
+  build: { outDir: 'dist-prototype', emptyOutDir: true, rollupOptions: { input: `${root}prototype.html`, output: { manualChunks(id) { const m = id.match(/\/i18n\/content\/([a-z]+)\//); return m ? `content-${m[1]}` : undefined; } } } },
 });

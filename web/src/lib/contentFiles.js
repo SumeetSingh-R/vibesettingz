@@ -318,6 +318,7 @@ export const CONTENT = {
   },
   pa: {
     "blog": () => import('../../../i18n/content/pa/blog.mjs'),
+    "cards": () => import('../../../i18n/content/pa/cards.mjs'),
     "drawings": () => import('../../../i18n/content/pa/drawings.mjs'),
     "pages": () => import('../../../i18n/content/pa/pages.mjs'),
     "post-01": () => import('../../../i18n/content/pa/post-01.mjs'),
