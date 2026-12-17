@@ -202,4 +202,9 @@ export const CONTENT = {
     "drawings": () => import('../../../i18n/content/ml/drawings.mjs'),
     "pages": () => import('../../../i18n/content/ml/pages.mjs'),
   },
+  pa: {
+    "blog": () => import('../../../i18n/content/pa/blog.mjs'),
+    "drawings": () => import('../../../i18n/content/pa/drawings.mjs'),
+    "pages": () => import('../../../i18n/content/pa/pages.mjs'),
+  },
 };
