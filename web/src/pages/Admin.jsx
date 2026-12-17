@@ -11,7 +11,6 @@ import { makePushKeys, sendCityPush } from '../lib/push.js';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { Segmented } from '../components/controls.jsx';
 import { Link } from '../lib/router.jsx';
-import { planWithRows } from '../lib/blog/live.mjs';
 
 // The admin portal is a staff tool, so its own text is in English only.
 // Access is decided by the database (the meet_admins table), not by this page.
@@ -251,7 +250,10 @@ const BLOG_AUDIENCE = { both: 'For everyone', india: 'India', international: 'In
 const blogDay = (iso) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 const blogInput = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 function Blog() {
-  const board = useRemembered('admin:blog', () => call('admin_blog'), { maxAge: 0 });
+  // The plan (title, audience, keyword) is put beside each post's row from the database. The plan's file brings the
+  // posts' text with it, so it is fetched only when this tab is opened.
+  const load = async () => { const [answer, { planWithRows }] = await Promise.all([call('admin_blog'), import('../lib/blog/live.mjs')]); return { now: answer.now, plan: planWithRows(answer.posts) }; };
+  const board = useRemembered('admin:blog', load, { maxAge: 0 });
   const [moving, setMoving] = useState(null);
   const [day, setDay] = useState('');
   const [busy, setBusy] = useState(false);
@@ -262,7 +264,7 @@ function Blog() {
     setError(null);
     try {
       await call('admin_blog_set', { p_slug: post.slug, ...args });
-      board.set(await call('admin_blog'));
+      board.set(await load());
       setMoving(null);
     } catch (e) { setError(e.message); } finally { setBusy(false); }
     return next;
@@ -270,7 +272,7 @@ function Blog() {
 
   // The prototype's strip can change the blog's day while this tab is open.
   useEffect(() => {
-    const again = () => { call('admin_blog').then((fresh) => board.set(fresh)).catch(() => {}); };
+    const again = () => { load().then((fresh) => board.set(fresh)).catch(() => {}); };
     window.addEventListener('astro:blogday', again);
     return () => window.removeEventListener('astro:blogday', again);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -278,8 +280,7 @@ function Blog() {
   if (board.error) return <p className="error" role="alert">{board.error}</p>;
   if (!board.data) return <ListSkeleton label="Loading…" />;
   const { now } = board.data;
-  // The plan (title, audience, keyword) with each post's row from the database beside it.
-  const posts = planWithRows(board.data.posts).filter((p) => p.row).map((p) => ({ ...p, publish_at: p.row.publish_at, status: p.row.status, clicks: p.row.clicks ?? 0, out: p.written && p.row.status === 'scheduled' && Date.parse(p.row.publish_at) <= Date.parse(now) }));
+  const posts = board.data.plan.filter((p) => p.row).map((p) => ({ ...p, publish_at: p.row.publish_at, status: p.row.status, clicks: p.row.clicks ?? 0, out: p.written && p.row.status === 'scheduled' && Date.parse(p.row.publish_at) <= Date.parse(now) }));
   const out = posts.filter((p) => p.out).length;
   const waiting = posts.filter((p) => p.written && !p.out && p.status === 'scheduled').length;
   const unwritten = posts.filter((p) => !p.written).length;

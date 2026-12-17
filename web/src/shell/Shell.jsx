@@ -124,8 +124,9 @@ export function Shell({ children, overlay = null }) {
       <FirstVisit />
       <header className="top">
         <Link to={session ? '/today' : '/'} className="brand" aria-label={t('vibesettinz, home')}>
-          <img className="owl" src={asset('brand/logo-symbol.png')} alt="" />
-          <img className="wordmark" src={asset('brand/logo-wordmark.png')} alt="vibesettinz" />
+          {/* Small copies of the logo, made at three times the size they are shown: the full-size files are eight times heavier. */}
+          <img className="owl" src={asset('brand/logo-symbol-small.webp')} width="121" height="138" alt="" />
+          <img className="wordmark" src={asset('brand/logo-wordmark-small.webp')} width="391" height="63" alt="vibesettinz" />
         </Link>
         {session ? (
           <nav className="main-nav" aria-label={t('Main')}>

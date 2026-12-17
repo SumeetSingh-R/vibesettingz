@@ -216,14 +216,38 @@ The logo is the owner's approved artwork (an image, not a drawing in code), so t
 
 | File | What it is | Where it is used |
 |---|---|---|
-| `public/brand/logo-symbol.png` | The owl-heart emblem for light backgrounds | Header, sign-in page |
+| `public/brand/logo-symbol.png` | The owl-heart emblem for light backgrounds, full size | The master copy; link-preview pictures |
+| `public/brand/logo-symbol-small.webp`, `logo-wordmark-small.webp` | The emblem and the word, at three times the size the header shows them | Header, on every page |
+| `public/brand/logo-symbol.webp` | The emblem at full size, in a lighter format | Sign-in page |
 | `public/brand/logo-symbol-light.png` | The same emblem for dark backgrounds | Not used yet |
-| `public/brand/logo-wordmark.png`, `logo-wordmark-light.png` | The word "vibesettinz" on its own, indigo and cream | Header |
+| `public/brand/logo-wordmark.png`, `logo-wordmark-light.png` | The word "vibesettinz" on its own, indigo and cream | The master copies |
 | `public/favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons on midnight indigo | Browser tab, Home Screen, alerts |
 | `public/share.png` | The picture shown when the link is shared | Link previews |
 | `brand/vibesettinz-logo-dark.png` | The full logo on midnight indigo, with the image generator's two corner marks removed | Source artwork; not shipped with the site |
 
 The SVG files in the owner's logo package are a simplified redraw of this artwork and are not used. The app's colours are unchanged; headings use Quicksand, the font of the wordmark.
+
+## How heavy a page is (measured, not yet live)
+
+What a phone downloads to open a page for the first time, compressed, measured on a local build:
+
+| Page | Before | After |
+|---|---|---|
+| Home | 540 KB | 395 KB |
+| A sign's horoscope | 543 KB | 398 KB |
+| Kundli matching guide | 481 KB | 393 KB |
+| Blog list | 531 KB | 394 KB |
+| A blog post | 559 KB | 422 KB |
+| About | 449 KB | 361 KB |
+| Sign in | 466 KB | 423 KB |
+
+Three changes made the difference, and each has a test in `web/test/fonts.test.mjs`:
+
+- **The header logo.** The header drew a 290 px picture at 40 px. It now uses copies made at three times the shown size: 22 KB for both in place of 109 KB.
+- **The symbols font.** The full font is 60 KB and holds thousands of shapes; the site draws 26. `scripts/build-symbols-font.py` cuts it down to those (3 KB). Run it again when a new symbol is added.
+- **The blog's text.** Every blog page used to bring all twenty posts with it (about 50 KB). The server now hands a page the one post it shows. The prototype and the staff preview, which have no server page to do that, fetch the text when it is asked for.
+
+What is left is mostly the code every page needs: React (70 KB), the sign-in and database client (about 75 KB with the app's shared code), the app's own screens, and the text fonts (57 to 92 KB).
 
 ## How the Next.js app is put together
 

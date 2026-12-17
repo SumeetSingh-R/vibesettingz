@@ -16,7 +16,8 @@ async function find(params) {
   const { slug } = await params;
   const live = await liveBlog();
   const found = live.find((post) => post.slug === slug);
-  return found ? { found: { ...found, preview: false, status: 'scheduled' }, live } : null;
+  // The page is handed this one post's text. The other nineteen are not sent to the browser.
+  return found ? { found: { ...found, preview: false, status: 'scheduled' }, body: POSTS[found.slug], live } : null;
 }
 
 export async function generateMetadata({ params }) {

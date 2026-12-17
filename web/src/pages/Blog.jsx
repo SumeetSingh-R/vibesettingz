@@ -5,9 +5,10 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth, NotFound } from '../shell/Shell.jsx';
 import { useT, useLanguage } from '../lib/language.jsx';
 import { isEnglishBased } from '../../../config/languages.mjs';
-import { POSTS } from '../lib/blog/posts.mjs';
 import { AUDIENCES } from '../lib/blog/schedule.mjs';
-import { blogCards, blogCard, wordsIn } from '../lib/blog/live.mjs';
+// The posts' text is not brought in here: it is 25,000 words. The server hands a page the one post it
+// shows; without a server the page fetches the text when it needs it (see lib/blog/live.mjs).
+const liveBlog = () => import('../lib/blog/live.mjs');
 import { ASSETS, Hero, Checklist } from '../components/blog/assets.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { SITE_URL } from '../lib/seo.mjs';
@@ -119,7 +120,7 @@ export function BlogIndex({ initial = null }) {
   useEffect(() => {
     if (initial && !day) return undefined;
     let live = true;
-    supabase.rpc('blog_list').then(({ data }) => { if (live) setPosts(blogCards(data)); });
+    Promise.all([supabase.rpc('blog_list'), liveBlog()]).then(([{ data }, { blogCards }]) => { if (live) setPosts(blogCards(data)); });
     return () => { live = false; };
   }, [day]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = (posts ?? []).filter((p) => show === 'all' || p.audience === show || p.audience === 'both');
@@ -155,12 +156,10 @@ function Share({ post }) {
   );
 }
 
-/** One post, drawn. `found` is the post's card with `preview` and `status`; `live` is every post that is out. */
-function Post({ found, live }) {
-  const body = POSTS[found.slug];
+/** One post, drawn. `found` is the post's card with `preview` and `status`, `body` is its text, `live` is every post that is out. */
+function Post({ found, body, live }) {
   const others = live.filter((p) => p.slug !== found.slug);
   const related = [...others.filter((p) => p.audience === found.audience), ...others.filter((p) => p.audience !== found.audience)].slice(0, 3);
-  const minutes = Math.max(1, Math.round(wordsIn(body) / 200));
   // The day a dated note is judged against: the post's own day while it is being previewed, today otherwise.
   const today = new Date(Math.max(Date.now(), Date.parse(found.publish_at))).toISOString().slice(0, 10);
   return (
@@ -168,7 +167,7 @@ function Post({ found, live }) {
       {found.preview ? <p className="notice" role="status"><strong>Preview.</strong> {found.status === 'unpublished' ? 'This post has been taken down. Only staff can see it.' : `This post goes out on ${fullDate(found.publish_at)}. Only staff can see it until then.`}</p> : null}
       <p className="blog-crumb"><Link to="/blog">Blog</Link></p>
       <h1>{found.title}</h1>
-      <p className="blog-byline"><span className="tag plain">{AUDIENCES[found.audience]}</span><span>vibesettinz team</span><span>{fullDate(found.publish_at)}</span><span>{minutes} minute read</span></p>
+      <p className="blog-byline"><span className="tag plain">{AUDIENCES[found.audience]}</span><span>vibesettinz team</span><span>{fullDate(found.publish_at)}</span><span>{found.minutes} minute read</span></p>
       <EnglishOnly />
       <Hero title={found.title} motif={body.motif} />
       <p className="lede">{body.answer}</p>
@@ -212,24 +211,20 @@ function useAskedPost(slug, preview, skip) {
     if (skip && !day) return undefined;
     let live = true;
     setAnswer(undefined);
-    supabase.rpc('blog_post', { p_slug: slug, p_preview: preview }).then(({ data }) => {
-      if (!live) return;
-      const post = data?.post && POSTS[data.post.slug] ? { ...blogCard(data.post), preview: !data.post.out, status: data.post.status } : null;
-      setAnswer(post ? { found: post, live: blogCards(data.live) } : null);
-    });
+    Promise.all([supabase.rpc('blog_post', { p_slug: slug, p_preview: preview }), liveBlog()]).then(([{ data }, { askedPost }]) => { if (live) setAnswer(askedPost(data)); });
     return () => { live = false; };
   }, [slug, preview, day]); // eslint-disable-line react-hooks/exhaustive-deps
   return answer;
 }
 
-/** /blog/<slug>. `initial` is { found, live } from the server; the prototype has no server and asks for itself. */
+/** /blog/<slug>. `initial` is { found, body, live } from the server; the prototype has no server and asks for itself. */
 export function BlogPost({ slug: given = null, initial = null }) {
   const params = useParams();
   const slug = given ?? params.slug;
   const asked = useAskedPost(slug, false, Boolean(initial));
   const answer = asked === undefined && initial ? initial : asked;
   if (answer === undefined) return <ListSkeleton label="Loading the post…" />;
-  return answer ? <Post found={answer.found} live={answer.live} /> : <NotFound />;
+  return answer ? <Post found={answer.found} body={answer.body} live={answer.live} /> : <NotFound />;
 }
 
 /** /admin/blog/<slug>: a post as it will look, for staff, before its day. Anyone else gets "not found". */
@@ -237,5 +232,5 @@ export function BlogPreview() {
   const { slug } = useParams();
   const answer = useAskedPost(slug, true, false);
   if (answer === undefined) return <ListSkeleton label="Loading the post…" />;
-  return answer ? <Post found={answer.found} live={answer.live} /> : <NotFound />;
+  return answer ? <Post found={answer.found} body={answer.body} live={answer.live} /> : <NotFound />;
 }

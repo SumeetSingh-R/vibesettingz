@@ -6,5 +6,14 @@
 @import '@fontsource/mukta/400.css';
 @import '@fontsource/mukta/500.css';
 @import '@fontsource/mukta/700.css';
-/* Planet and zodiac symbols, so every device draws the same shapes at the same size. */
-@import '@fontsource/noto-sans-symbols/500.css';
+/* Planet, sign and aspect symbols, so every device draws the same shapes at the same size.
+   This is Noto Sans Symbols cut down to the symbols the site draws: 3 KB in place of 60 KB.
+   scripts/build-symbols-font.py makes the file and prints this unicode-range line. */
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/symbols.woff2) format('woff2');
+  unicode-range: U+260A, U+260B, U+260C, U+260D, U+263D, U+263F, U+2640, U+2642, U+2643, U+2644, U+2645, U+2646, U+2647, U+2648, U+2649, U+264A, U+264B, U+264C, U+264D, U+264E, U+264F, U+2650, U+2651, U+2652, U+2653, U+26B9;
+}
