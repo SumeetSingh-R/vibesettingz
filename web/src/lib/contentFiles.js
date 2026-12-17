@@ -193,6 +193,8 @@ export const CONTENT = {
     "pages": () => import('../../../i18n/content/te/pages.mjs'),
   },
   kn: {
+    "blog": () => import('../../../i18n/content/kn/blog.mjs'),
+    "drawings": () => import('../../../i18n/content/kn/drawings.mjs'),
     "pages": () => import('../../../i18n/content/kn/pages.mjs'),
   },
   ml: {
