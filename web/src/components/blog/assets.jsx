@@ -6,6 +6,7 @@ import { GANA, GANA_OF_NAKSHATRA, NADI, NADI_OF_NAKSHATRA } from '../../../../en
 import { pairBySlug } from '../../lib/pairs.mjs';
 import { cm } from '../../lib/content.jsx';
 import { SIGN_GLYPHS, PLANET_GLYPHS } from '../../lib/format.js';
+import { TableWrap } from '../TableWrap.jsx';
 
 // The diagrams, tables and cards the blog posts use.
 // Every one is drawn here in the site's own colours: no photos, no pictures of people.
@@ -64,13 +65,13 @@ const KEYWORDS = [
 ];
 function SignTable({ c }) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('The twelve signs, with their element and three keywords. Each name opens that sign\'s horoscope for today.')}</caption>
         <thead><tr><th scope="col">{c('Sign')}</th><th scope="col">{c('Element')}</th><th scope="col">{c('Three keywords')}</th></tr></thead>
         <tbody>{ALL_SIGNS.map((s, i) => <tr key={s.name}><th scope="row"><Link to={`/horoscope/${s.slug}`}>{c(s.name)}</Link></th><td>{c(s.element)}</td><td>{c(KEYWORDS[i])}</td></tr>)}</tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 
@@ -94,7 +95,7 @@ function KootaBar({ c }) {
 }
 function KootaTable({ c }) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('The eight kootas of guna milan.')}</caption>
         <thead><tr><th scope="col">{c('Koota')}</th><th scope="col">{c('Points')}</th><th scope="col">{c('Read from')}</th><th scope="col">{c('What it looks at')}</th></tr></thead>
@@ -103,7 +104,7 @@ function KootaTable({ c }) {
           <tr><th scope="row">{c('Total')}</th><td>{KOOTAS.reduce((sum, k) => sum + k.max, 0)}</td><td /><td /></tr>
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 function BandScale({ c }) {
@@ -169,13 +170,13 @@ function SystemsTable({ c }) {
     [c('Matching couples'), c('Synastry: angles between two charts'), c('Guna milan: 36 points from two Moons')],
   ];
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('Western and Vedic astrology side by side, as vibesettinz draws them.')}</caption>
         <thead><tr><th scope="col" /><th scope="col">{c('Western')}</th><th scope="col">{c('Vedic')}</th></tr></thead>
         <tbody>{rows.map(([name, w, v]) => <tr key={name}><th scope="row">{name}</th><td>{w}</td><td>{v}</td></tr>)}</tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 
@@ -231,13 +232,13 @@ function AspectTable({ c }) {
     [c('Opposition'), '180°', '☍', c('Within 6°'), c('Tense: a pull between two ends')],
   ];
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('The five main aspects, with the margin Chart match allows for each.')}</caption>
         <thead><tr><th scope="col">{c('Aspect')}</th><th scope="col">{c('Angle')}</th><th scope="col">{c('Symbol')}</th><th scope="col">{c('Counted when')}</th><th scope="col">{c('How it tends to feel')}</th></tr></thead>
         <tbody>{rows.map(([name, angle, symbol, orb, feel]) => <tr key={name}><th scope="row">{name}</th><td>{angle}</td><td className="glyph">{symbol}</td><td>{orb}</td><td>{feel}</td></tr>)}</tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 export const Checklist = ({ title, items, note, rich = (x) => x }) => (
@@ -354,7 +355,7 @@ function SignGrid({ c, what = 'Sun' }) {
 const COUPLE = ashtakoot(5, 82.75);
 function Couple19({ c }) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('An invented couple scoring {0} of {1}, as worked out by the vibesettinz engine: where each point was earned.', [COUPLE.total, COUPLE.max])}</caption>
         <thead><tr><th scope="col">{c('Koota')}</th><th scope="col">{c('Earned')}</th><th scope="col">{c('Out of')}</th><th scope="col">{c('Share of points')}</th></tr></thead>
@@ -363,7 +364,7 @@ function Couple19({ c }) {
           <tr><th scope="row">{c('Total')}</th><td>{COUPLE.total}</td><td>{COUPLE.max}</td><td /></tr>
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 
@@ -372,24 +373,24 @@ const dms = (deg) => { const d = Math.floor(deg + 1e-9); const m = Math.round((d
 function NakshatraTable({ c }) {
   const span = 360 / 27;
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('The 27 nakshatras, from the engine\'s own tables. Each is 13°20\' wide. The sign named is where the nakshatra begins.')}</caption>
         <thead><tr><th scope="col">{c('Nakshatra')}</th><th scope="col">{c('Begins at')}</th><th scope="col">{c('Ruling planet')}</th><th scope="col">{c('Gana')}</th></tr></thead>
         <tbody>{NAKSHATRAS.map((name, i) => { const start = i * span; return <tr key={name}><th scope="row">{i + 1}. {c(name)}</th><td>{dms(start % 30)} {c(RASHIS[Math.floor((start + 1e-9) / 30)])}</td><td>{c(lordOf(i))}</td><td>{c(GANA[GANA_OF_NAKSHATRA[i]])}</td></tr>; })}</tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 function NadiTable({ c }) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table>
         <caption>{c('Which nakshatras fall in each nadi, from the engine\'s own table. Nine in each.')}</caption>
         <thead><tr><th scope="col">{c('Nadi')}</th><th scope="col">{c('Nakshatras')}</th></tr></thead>
         <tbody>{NADI.map((nadi, n) => <tr key={nadi}><th scope="row">{c(nadi)}</th><td>{NAKSHATRAS.filter((_, i) => NADI_OF_NAKSHATRA[i] === n).map((name) => c(name)).join(', ')}</td></tr>)}</tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 function BhakootRow({ c }) {

@@ -8,6 +8,7 @@ import { matchSigns, SIGN_PAIRINGS, SIGN_FIT, WESTERN_BANDS, VEDIC_BANDS, MANGLI
 import { PAIRS } from '../lib/pairs.mjs';
 import { signFacts } from '../lib/signFacts.mjs';
 import { useContent, useHasContent, Rich, cm } from '../lib/content.jsx';
+import { TableWrap } from '../components/TableWrap.jsx';
 
 // The pages that explain how vibesettinz works: kundli matching, the birth chart, and the vibe score.
 // They are sent in English and change to the reader's language in place, at the same address, like the
@@ -74,7 +75,7 @@ export function KundliMatching() {
       <p>{c('The date, time and place of birth of both people. If a birth time is not known, the match is still made from the Moon\'s place on that day, and the result says that it may differ if the Moon was near the edge of a sign or a birth star.')}</p>
 
       <h2>{c('The eight tests')}</h2>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('Test')}</th><th scope="col">{c('Points')}</th><th scope="col">{c('What it looks at')}</th></tr></thead>
           <tbody>
@@ -82,16 +83,16 @@ export function KundliMatching() {
             <tr><th scope="row">{c('Total')}</th><td>{KOOTAS.reduce((sum, k) => sum + k[1], 0)}</td><td /></tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>{c('On vibesettinz you see all eight rows for your own match, with what each of you has (your Moon sign, birth star, gana, nadi) and the points that row gave. You are not shown a bare total.')}</p>
 
       <h2>{c('How to read the total')}</h2>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('Points out of 36')}</th><th scope="col">{c('How it is read')}</th></tr></thead>
           <tbody>{VEDIC_BANDS.map(([, words], i) => <tr key={words}><th scope="row">{bandRange(c, VEDIC_BANDS, i, 36)}</th><td>{c(words)}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>{c('18 is the traditional pass mark: half of the points. A total is a summary, though. Two matches with the same total can be very different underneath, which is why the rows matter more than the number.')}</p>
 
       <h2>{c('Doshas, and when they are cancelled')}</h2>
@@ -199,7 +200,7 @@ export function VibeScore() {
 
       <h2>{c('The Western score, out of 100')}</h2>
       <p>{c('Five placements are used from each chart: the signs of the Sun, Moon, Venus, Mars and the rising sign. They are compared in seven pairings, and each pairing is worth a set number of points.')}</p>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('Pairing')}</th><th scope="col">{c('Points')}</th></tr></thead>
           <tbody>
@@ -207,22 +208,22 @@ export function VibeScore() {
             <tr><th scope="row">{c('Total')}</th><td>{SIGN_PAIRINGS.reduce((sum, p) => sum + p.points, 0)}</td></tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>{c('Sun with Moon and Venus with Mars are each checked both ways: your Sun with their Moon and your Moon with their Sun. The two results are averaged.')}</p>
 
       <h3>{c('How much of the points a pairing earns')}</h3>
       <p>{c('It depends on how far apart the two signs sit around the zodiac. This is the same rule astrology uses for aspects, applied to whole signs.')}</p>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('The two signs are')}</th><th scope="col">{c('Share of the points')}</th></tr></thead>
           <tbody>{SIGN_FIT.map((fit, gap) => <tr key={GAP_NAMES[gap]}><th scope="row">{c(GAP_NAMES[gap])}</th><td>{Math.round(fit * 100)}%</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>{c('So signs four apart, which share an element, earn the full points for a pairing, and signs three apart earn the least. Each pairing\'s points are rounded to a whole number and added up.')}</p>
 
       <h3>{c('A worked example')}</h3>
       <p>{c('Two made-up people. The first has {0}. The second has {1}.', EXAMPLE.map((person) => PLACEMENTS.map(([key, name]) => c('{0} in {1}', [c(name), c(SIGNS[person[key] - 1])])).join(', ')))}</p>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('Pairing')}</th><th scope="col">{c('Points earned')}</th><th scope="col">{c('Out of')}</th></tr></thead>
           <tbody>
@@ -230,16 +231,16 @@ export function VibeScore() {
             <tr><th scope="row">{c('Vibe score')}</th><td>{example.total}</td><td>{example.max}</td></tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>{c('That total reads as "{0}". This table was worked out by the same code that scores real profiles, when this page was made.', [c(example.band)])}</p>
 
       <h3>{c('How the total is described')}</h3>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('Score out of 100')}</th><th scope="col">{c('How it is read')}</th></tr></thead>
           <tbody>{WESTERN_BANDS.map(([, words], i) => <tr key={words}><th scope="row">{bandRange(c, WESTERN_BANDS, i, 100)}</th><td>{c(words)}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
 
       <h3>{c('If a birth time is not known')}</h3>
       <p>{c('Without a birth time there is no rising sign. The Rising with Rising pairing is then left out, and the total is worked out of the points that remain and shown out of 100, so nobody is marked down for a missing birth time.')}</p>

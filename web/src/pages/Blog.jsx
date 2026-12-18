@@ -13,6 +13,7 @@ const liveBlog = () => import('../lib/blog/live.mjs');
 import { ASSETS, Hero, Checklist } from '../components/blog/assets.jsx';
 import { ListSkeleton } from '../components/Skeleton.jsx';
 import { SITE_URL } from '../lib/seo.mjs';
+import { TableWrap } from '../components/TableWrap.jsx';
 
 // The blog: /blog lists the posts that are out, /blog/<slug> is one post.
 // Which posts are out is decided by the database from each post's publish time (see lib/blog/schedule.mjs
@@ -55,13 +56,13 @@ function Block({ block, live, today, c, d, k }) {
   if (block.list) return <ul>{block.list.map((item) => <li key={item}>{rich(item)}</li>)}</ul>;
   if (block.table) {
     return (
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <caption>{c(block.table.caption)}</caption>
           <thead><tr>{block.table.head.map((cell) => <th key={cell} scope="col">{c(cell)}</th>)}</tr></thead>
           <tbody>{block.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{rich(cell)}</th> : <td key={i}>{rich(cell)}</td>))}</tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
     );
   }
   if (block.card) return <Checklist title={c(block.card.title)} items={block.card.items.map(([head, text]) => [k(head), text])} note={block.card.note ? c(block.card.note) : null} rich={(text) => <Rich text={k(text)} postLink={postLink} />} />;

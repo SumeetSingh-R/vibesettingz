@@ -239,6 +239,8 @@ The interface has been in fifteen languages for a while. The long pages were Eng
 - **Making the files.** Translators write one JSON array per unit, lined up item for item with the English. `node scripts/build-content.mjs <folder>` turns those into the files above and rewrites the list the site loads them from (`web/src/lib/contentFiles.js`). A file that does not line up is left out and named.
 - **What the tests hold.** Every line a page shows is in some unit; every line of a translated unit has a translation; links, bold and `{0}` placeholders are intact; nothing is left in English or in the wrong script; and the units still missing are exactly the ones `pending.json` lists.
 
+**Tables on a phone.** Tables on these pages never have to be slid sideways. Their text wraps (`.guide .table-wrap` in `web/src/styles.css`), short cells such as a name or a number stay on one line, and a table that still cannot fit, which happens on a narrow phone in a language with long words (Russian, Tamil, Telugu, Malayalam), is shown one row under another with each value under its column's heading. `web/src/components/TableWrap.jsx` decides that by measuring the table, and measures again when the screen or the language changes. Every table on a long page goes inside `<TableWrap>`; the sign-pair grid keeps its own layout. `web/test/tables.test.mjs` holds this. Measured at 360 px: all 31 tables fit in all 17 languages, 24 of the 527 as stacked rows.
+
 Not translated: the legal pages (English on purpose), page titles and descriptions sent to search engines, and the staff preview notice.
 
 The translations were written by AI helpers working from one guide and the interface's own word list, then checked by machine for structure. For each of the fifteen languages a second helper then went over all 24 files as an editor: one word per term, app labels as the interface writes them, link words matching post titles, numbers and ordinals written the natural way. French addresses the reader as "tu", as the interface does. Every long page was opened in each of the fifteen languages on a small phone and on a desktop, with no overflow, cut-off drawing text or leftover English. **No native speaker has read them.** Before a language's posts are promoted, have someone who reads it check at least the first post and the kundli matching guide.
@@ -250,10 +252,10 @@ What a phone downloads to open a page for the first time, compressed, measured o
 | Page | Before | After |
 |---|---|---|
 | Home | 540 KB | 395 KB |
-| A sign's horoscope | 543 KB | 405 KB |
-| Kundli matching guide | 481 KB | 394 KB |
-| Blog list | 531 KB | 396 KB |
-| A blog post | 559 KB | 424 KB |
+| A sign's horoscope | 543 KB | 406 KB |
+| Kundli matching guide | 481 KB | 395 KB |
+| Blog list | 531 KB | 400 KB |
+| A blog post | 559 KB | 428 KB |
 | About | 449 KB | 361 KB |
 | Sign in | 466 KB | 423 KB |
 

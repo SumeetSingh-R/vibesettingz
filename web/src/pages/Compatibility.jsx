@@ -4,6 +4,7 @@ import { Guide, pairName } from './Guides.jsx';
 import { pairFacts, pairsWith } from '../lib/pairs.mjs';
 import { NotFound } from '../shell/Shell.jsx';
 import { useContent, Rich } from '../lib/content.jsx';
+import { TableWrap } from '../components/TableWrap.jsx';
 
 // One page for a pair of signs, such as /compatibility/aries-leo. See lib/pairs.mjs for where each
 // part of the page comes from. Like the guide pages it is sent in English and changes to the reader's
@@ -34,7 +35,7 @@ export default function Compatibility({ pair }) {
   return (
     <Guide title={pairName(c, pair)} lede={`${c(f.kind.lede, [A, B])} ${c('Here is what that means, and what it earns in the vibe score.')}`}>
       <h2>{c('The two signs')}</h2>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col" /><th scope="col">{A}</th><th scope="col">{B}</th></tr></thead>
           <tbody>
@@ -45,7 +46,7 @@ export default function Compatibility({ pair }) {
             <tr><th scope="row">{c('Vedic name')}</th><td>{c(a.rashi)}</td><td>{c(b.rashi)}</td></tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>{c('Astrology describes {0} as {1}.', [A, c(a.nature)])} {c('Astrology describes {0} as {1}.', [B, c(b.nature)])}</p>
 
       <h2>{c('How {0} and {1} sit together', [A, B])}</h2>
@@ -54,12 +55,12 @@ export default function Compatibility({ pair }) {
 
       <h2>{c('What it earns in the vibe score')}</h2>
       <p>{c('The Western vibe score gives each pairing of placements a share of its points by how far apart the two signs are.')} {c(f.kind.earns, [share(f.fit)])} {c('So if these are your two Sun signs, Sun with Sun gives {0} of {1} points.', [sunRow.score, sunRow.max])}</p>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th scope="col">{c('If both placements are in these two signs')}</th><th scope="col">{c('Points')}</th><th scope="col">{c('Out of')}</th></tr></thead>
           <tbody>{f.points.map((row) => <tr key={row.name}><th scope="row">{c(row.name)}</th><td>{row.score}</td><td>{row.max}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
       <p><Rich text={c('Sun signs alone are worth 10 of the 100 points. The rest comes from the Moon, Venus, Mars and rising signs, which this page cannot know. [How the vibe score works](/vibe-score).')} /></p>
 
       <h2>{c('If these are your Moon signs: the kundli view')}</h2>
