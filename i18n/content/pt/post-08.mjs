@@ -3,7 +3,7 @@
 export default {
  "nyhizv": "O significado do signo de Vênus, em resumo, é este: Vênus mostra como você dá e recebe afeto e o que você acha atraente. Seu signo de Marte mostra como você corre atrás do que quer e como você discute. Juntos, eles são as duas partes do mapa astral que mais dizem sobre namoro, e muitas vezes são diferentes do seu signo solar.",
  "1fmjq1r": "Vênus e Marte, uma linha para cada",
- "gtk81w": "Você já conhece o seu big three. Agora pode passar para as partes do mapa sobre as quais as pessoas realmente discutem nos encontros.",
+ "gtk81w": "Você já conhece a sua tríade. Agora pode passar para as partes do mapa sobre as quais as pessoas realmente discutem nos encontros.",
  "q1mwxb": "Vênus: como você ama",
  "g1q948": "Do que você gosta, como demonstra afeto e o que faz você sentir que alguém quer você.",
  "1f5gw5d": "Marte: do que você corre atrás",
@@ -90,9 +90,9 @@ export default {
  "o2cusj": "Também importa se os seus dois signos de Vênus se dão bem, porque é isso que diz se vocês gostam das mesmas coisas, e se os seus dois signos de Marte conseguem discordar sem desgastar um ao outro.",
  "lr1niy": "No vibesettinz, Vênus com Marte é a segunda maior parte do Vibe score ocidental e vale 24 dos 100 pontos. Vênus com Vênus soma 8 e Marte com Marte soma 6. O método completo está em [como funciona o vibe score](/vibe-score), e [sinastria](post:4) explica como comparar dois mapas em geral.",
  "1i09irm": "Encontre sua Vênus e seu Marte",
- "19zhuqk": "Uma observação antes de você olhar. Se você lê seu mapa na visualização védica, sua Vênus e seu Marte podem estar, cada um, um signo antes, porque as duas tradições medem o zodíaco de formas diferentes. As tabelas acima foram escritas para os signos ocidentais.",
+ "19zhuqk": "Uma observação antes de você olhar. Se você lê seu mapa na visão védica, sua Vênus e seu Marte podem estar, cada um, um signo antes, porque as duas tradições medem o zodíaco de formas diferentes. As tabelas acima foram escritas para os signos ocidentais.",
  "2mr5si": "[Desenhe seu mapa](/#draw) na página inicial com sua data e seu local de nascimento. Seus signos de Vênus e de Marte aparecem no mapa com os outros planetas, e você pode tocar em qualquer um dos dois para ler o que ele representa.",
- "1jud6wk": "Depois, veja o quadro geral em [o que um mapa astral mostra](/birth-chart) ou volte ao básico com [Sol, Lua e ascendente](post:1). Os signos solares sozinhos são o assunto de [compatibilidade entre os signos](post:7).",
+ "1jud6wk": "Depois, veja o quadro geral em [o que um mapa astral mostra](/birth-chart) ou volte ao básico com [Sol, Lua e ascendente](post:1). Os signos solares sozinhos são o assunto de [compatibilidade entre signos](post:7).",
  "1xvqi9": "Como descubro meu signo de Vênus?",
  "62p12d": "Você precisa da sua data de nascimento e, de preferência, também do ano e do local. Desenhe seu mapa astral e procure Vênus entre os planetas: o signo em que ela está é o seu signo de Vênus. No vibesettinz, desenhar o mapa é grátis, e seu signo de Vênus aparece junto com os outros.",
  "1dyil2h": "Meu signo de Vênus pode ser diferente do meu signo solar?",
@@ -100,6 +100,6 @@ export default {
  "tjnrmy": "O que Vênus e Marte significam na compatibilidade?",
  "qclrss": "Vênus é lida como o que você oferece e aprecia no amor, e Marte como aquilo de que você corre atrás. Os astrólogos comparam a Vênus de uma pessoa com o Marte da outra para ver a atração, e os dois signos de Vênus para ver os gostos em comum. No vibesettinz, esses pares somam 38 dos 100 pontos do Vibe score ocidental.",
  "1s1b2me": "Os signos de Vênus e de Marte mudam na astrologia védica?",
- "sijnui": "Muitas vezes, sim. A astrologia védica mede o zodíaco pelas estrelas, a cerca de 24 graus de distância do ocidental, então a maioria das posições fica um signo antes. Os planetas não saíram do lugar. Use seus signos védicos para as leituras védicas e seus signos ocidentais para as ocidentais, e não misture os dois.",
+ "sijnui": "Muitas vezes, sim. A astrologia védica mede o zodíaco pelas estrelas, a cerca de 24 graus de distância do ocidental, então a maioria dos posicionamentos fica um signo antes. Os planetas não saíram do lugar. Use seus signos védicos para as leituras védicas e seus signos ocidentais para as ocidentais, e não misture os dois.",
  "prodh5": "Encontrar minha Vênus e meu Marte",
 };

@@ -589,7 +589,7 @@ export default {
  "Kumbha": "쿰바",
  "Kundli": "쿤들리",
  "Kundli match": "Kundli match",
- "Kundli matching": "베다 궁합(쿤달리)",
+ "Kundli matching": "베다 궁합(쿤들리)",
  "Kundli of the sky over Ujjain right now": "지금 우자인 하늘의 쿤들리",
  "Lahiri": "라히리",
  "Language": "언어",

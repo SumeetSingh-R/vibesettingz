@@ -589,7 +589,7 @@ export default {
  "Kumbha": "クンバ",
  "Kundli": "クンドリ",
  "Kundli match": "Kundli match",
- "Kundli matching": "ヴェーダ式の相性診断（クンダリ）",
+ "Kundli matching": "ヴェーダ式の相性診断（クンドリ）",
  "Kundli of the sky over Ujjain right now": "現在のウッジャイン上空のクンドリ",
  "Lahiri": "ラヒリ",
  "Language": "言語",

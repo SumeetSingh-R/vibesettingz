@@ -32,7 +32,7 @@ export default {
  "41wzr8": "**Revisa la hora de nacimiento.** Las casas dependen del ascendente, y el ascendente necesita una hora exacta. Un error de una hora puede mover a Marte a otra casa.",
  "1vh7gr1": "**Mira la comparación completa.** Manglik es una comprobación al lado de ocho kootas y de dos personas enteras. Es justo pedir que se valore junto con todo lo demás.",
  "g2wkis": "**No pierdas de vista a la persona.** Una carta describe tendencias tal como las lee la tradición. La propuesta de matrimonio es con un ser humano, y cómo te trata importa más que dónde está su Marte.",
- "4az65": "Si la hora de nacimiento no es segura, mira [lo que una carta puede decirte aun sin ella](post:6). Y si la preocupación de fondo es la puntuación, [cuántos gunas deberían coincidir](post:9) lo explica.",
+ "4az65": "Si la hora de nacimiento no es segura, mira [lo que una carta aún puede decirte sin ella](post:6). Y si la preocupación de fondo es la puntuación, [cuántos gunas deberían coincidir](post:9) lo explica.",
  "quivob": "¿Puede una persona Manglik casarse con una que no lo es?",
  "1c9q38g": "Sí. Muchas parejas así se casan, y ninguna carta puede prohibir un matrimonio. La tradición considera equilibradas a dos personas Manglik, y da varias condiciones en las que el dosha se considera cancelado. Cada familia le da un peso distinto. vibesettinz te dice con claridad cuándo una persona es Manglik y la otra no, y deja la decisión en tus manos.",
  "1mlc4q2": "¿Cómo sé si soy Manglik?",
@@ -41,5 +41,5 @@ export default {
  "5fzvx5": "Algunas tradiciones dicen que el dosha se debilita o deja de importar después de los 28 años, cuando se dice que Marte madura. Otras no comparten esa idea. Es una creencia, y no algo que una carta pueda medir. vibesettinz no aplica una regla de edad: indica dónde está Marte y deja la lectura en tus manos.",
  "us8qgq": "¿También se comprueba desde la carta lunar?",
  "18txluc": "Depende de la tradición. Algunas comprueban solo desde el ascendente, y otras también desde la Luna y desde Venus. vibesettinz cuenta desde el ascendente. Si no se conoce la hora de nacimiento no hay ascendente, así que cuenta desde la Luna y dice claramente que lo ha hecho así.",
- "1lcz074": "Comprueba los dos kundlis",
+ "1lcz074": "Comprobar los dos kundlis",
 };

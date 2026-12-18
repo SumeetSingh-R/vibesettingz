@@ -36,7 +36,7 @@ export default {
  "18t6x8x": "As 12 casas de um mapa astral, em palavras simples",
  "44xijj": "Cada uma das 12 casas de um mapa astral cobre uma área da vida, do dinheiro ao casamento. Um guia em palavras simples sobre as doze, e também o que significam as casas vazias.",
  "80zvos": "Signos de Vênus e Marte: como você ama, o que você busca",
- "6074oz": "Seu signo de Vênus mostra como você dá e recebe carinho. Seu signo de Marte mostra o que move você. Descubra os dois e veja o que eles significam na hora de namorar.",
+ "6074oz": "Seu signo de Vênus mostra como você dá e recebe afeto. Seu signo de Marte mostra o que move você. Descubra os dois e veja o que eles significam na hora de namorar.",
  "1ixh7si": "Quantos gunas devem combinar para o casamento?",
  "4018qf": "Pela tradição, 18 de 36 gunas é o mínimo para o casamento. Veja o que cada faixa de pontuação significa, por que uma pontuação baixa não é um não e como ler a sua.",
  "16146s3": "Compatibilidade entre signos: o que os signos solares não mostram",
@@ -58,7 +58,7 @@ export default {
  "stv30x": "Mahadasha: os períodos de vida védicos e como ler os seus",
  "2zjj13": "O Vimshottari dasha divide 120 anos em nove períodos planetários. Veja quanto dura cada mahadasha, como o seu é calculado e como lê-lo.",
  "127jt2h": "Primeiro encontro por signo: sobre o que conversar",
- "14t9hkt": "Uma ideia de primeiro encontro e três jeitos de puxar conversa para cada um dos 12 signos do zodíaco. Leves, sem pressão e livres para você usar no seu próximo match.",
+ "14t9hkt": "Uma ideia de primeiro encontro e três ideias para puxar conversa para cada um dos 12 signos do zodíaco. Leves, sem pressão e livres para você usar no seu próximo match.",
  "1s2i98s": "Quando o kundli encontra o mapa astral: um casal, duas tradições",
  "1ythxff": "Um kundli e um mapa astral mapeiam o mesmo céu de duas formas. Um guia para casais em que uma família pede a compatibilidade védica (kundli) e a outra nunca viu um kundli.",
 };

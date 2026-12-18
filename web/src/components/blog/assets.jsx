@@ -59,8 +59,8 @@ function Speeds({ c }) {
   );
 }
 const KEYWORDS = [
-  'direct, quick, competitive', cm('steady, sensual, stubborn'), cm('curious, talkative, restless'), cm('protective, feeling, home-loving'), cm('warm, proud, generous'), cm('careful, practical, helpful'),
-  'fair, sociable, peace-seeking', cm('intense, private, loyal'), cm('frank, restless, optimistic'), cm('disciplined, patient, ambitious'), cm('independent, inventive, detached'), cm('gentle, imaginative, sensitive'),
+  cm('direct, quick, competitive'), cm('steady, sensual, stubborn'), cm('curious, talkative, restless'), cm('protective, feeling, home-loving'), cm('warm, proud, generous'), cm('careful, practical, helpful'),
+  cm('fair, sociable, peace-seeking'), cm('intense, private, loyal'), cm('frank, restless, optimistic'), cm('disciplined, patient, ambitious'), cm('independent, inventive, detached'), cm('gentle, imaginative, sensitive'),
 ];
 function SignTable({ c }) {
   return (
@@ -357,7 +357,7 @@ function Couple19({ c }) {
     <div className="table-wrap">
       <table>
         <caption>{c('An invented couple scoring {0} of {1}, as worked out by the vibesettinz engine: where each point was earned.', [COUPLE.total, COUPLE.max])}</caption>
-        <thead><tr><th scope="col">{c('Koota')}</th><th scope="col">{c('Earned')}</th><th scope="col">{c('Out of')}</th><th scope="col">{c('Share')}</th></tr></thead>
+        <thead><tr><th scope="col">{c('Koota')}</th><th scope="col">{c('Earned')}</th><th scope="col">{c('Out of')}</th><th scope="col">{c('Share of points')}</th></tr></thead>
         <tbody>
           {COUPLE.kootas.map((k) => <tr key={k.name}><th scope="row">{c(k.name)}</th><td>{k.score}</td><td>{k.max}</td><td><span className="meter" aria-hidden="true"><span style={{ width: `${(k.score / k.max) * 100}%` }} /></span></td></tr>)}
           <tr><th scope="row">{c('Total')}</th><td>{COUPLE.total}</td><td>{COUPLE.max}</td><td /></tr>
