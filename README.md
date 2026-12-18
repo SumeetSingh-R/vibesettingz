@@ -156,7 +156,7 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 
 **Link previews (built).** When a link is pasted into a chat or a post, the card comes from `pageMeta` in `web/src/lib/seo.mjs`: each public page gives its own title, line, address and picture. A vibe check link (`/m/<code>`) names the person who sent it ("Neil sent you a vibe check") and uses its own picture. The two pictures (`public/share-home.jpg`, `public/share-vibe.jpg`) are drawn from the pages in `scripts/share` by `node scripts/build-share-images.mjs <playwright> [chrome]`, with everything that matters inside the middle square because many apps crop to a square. Give a changed picture a new file name: apps keep the old one for a long time.
 
-**The blog (built, not yet live).** Twenty posts from the blog plan of 17 December 2026, one every Friday from 11 December 2026, each going out by itself on its day with nothing built or deployed.
+**The blog (live since 18 December 2026).** Twenty posts from the blog plan of 17 December 2026, one every Friday from 11 December 2026, each going out by itself on its day with nothing built or deployed.
 
 - **The plan** is `web/src/lib/blog/schedule.mjs`: each post's number, address, audience, keyword and Friday. Post 7 keeps the Friday before Valentine's Day (12 February 2027) and post 10 takes its earlier slot; the rest run in plan order.
 - **The text** is in the code, five posts to a file (`web/src/lib/blog/posts.mjs`, `posts-b.mjs`, `posts-c.mjs`, `posts-d.mjs`), so every change to a post is reviewed like any other change. Drawings and generated tables are in `web/src/components/blog/assets.jsx`; their numbers come from the engine.
@@ -168,7 +168,7 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 - `web/test/blog.test.mjs` checks the schedule, the database seed, the pictures, and each post against the plan's rules: lengths, the opening answer, FAQ lengths, the keyword's places, links, and wording.
 - To change a post's text or add a post: edit the files above, run the picture script if a title changed, and deploy. To change only a day, use Admin.
 
-**Pages that explain the methods (built, not yet live).** Public pages written for people who search before they sign up. They are sent in English and change to the reader's language in place (see "The long pages in every language" below); they do not have a separate address per language.
+**Pages that explain the methods (live since 18 December 2026).** Public pages written for people who search before they sign up. They are sent in English and change to the reader's language in place (see "The long pages in every language" below); they do not have a separate address per language.
 
 - `/kundli-matching`, `/birth-chart`, `/vibe-score` (`web/src/pages/Guides.jsx`): kundli matching test by test with its doshas and cancellations, the Western birth chart and synastry, and the full scoring method with a worked example. Every number on them is read from `engine/src/match.mjs`, so a page cannot say one thing while the app does another.
 - `/compatibility` and `/compatibility/<pair>` (`web/src/lib/pairs.mjs`, `web/src/pages/Compatibility.jsx`): twelve pairs of signs to begin with, every sign in two. A page gives the signs' facts, what the distance between them means, the points the pairing earns in the vibe score, and what the 36-point match says when these are the two Moon signs (`moonSignPair`). To add a pair, add one line to `PAIRS`.
@@ -176,7 +176,7 @@ The plan is a profile other people can see, a swipe-and-browse Discover ranked b
 - The home page links to these pages, and so does the footer. The home page's questions are also given to search engines as `FAQPage` data, and every page says who the site is as `Organization` data (`web/src/lib/seo.mjs`, `web/src/lib/homeFaq.mjs`).
 - The About page names the same representative and email as the Terms.
 
-**Hinglish in India (built, not yet live).** A new visitor in India who would otherwise read in English reads in Hinglish (`openingLanguage` in `config/languages.mjs`); a browser set to Hindi, Tamil or another language of ours still gets that language, and everywhere else English stays English. It applies until the visitor picks a language. The place is read from the device's time zone, as for Vedic-first. A new account keeps the language its owner joined in. Hinglish now covers the home page, its questions and the horoscope pages (250 hand-written lines).
+**Hinglish in India (live since 18 December 2026).** A new visitor in India who would otherwise read in English reads in Hinglish (`openingLanguage` in `config/languages.mjs`); a browser set to Hindi, Tamil or another language of ours still gets that language, and everywhere else English stays English. It applies until the visitor picks a language. The place is read from the device's time zone, as for Vedic-first. A new account keeps the language its owner joined in. Hinglish now covers the home page, its questions and the horoscope pages (250 hand-written lines).
 
 **What search engines and AI assistants are told (built).** Three small files, all written from one list, `PUBLIC_PAGES` in `web/src/lib/seo.mjs`: every page a visitor can read without an account. A new public page is added to that list once.
 
@@ -227,7 +227,7 @@ The logo is the owner's approved artwork (an image, not a drawing in code), so t
 
 The SVG files in the owner's logo package are a simplified redraw of this artwork and are not used. The app's colours are unchanged; headings use Quicksand, the font of the wordmark.
 
-## The long pages in every language (built, not yet live)
+## The long pages in every language (live since 18 December 2026)
 
 The interface has been in fifteen languages for a while. The long pages were English only: the guides (`/kundli-matching`, `/birth-chart`, `/vibe-score`, `/compatibility` and the sign pairs), the longer text on each sign's horoscope page, and the blog with its drawings. They are now translated in full into all fifteen languages: the nine Indian ones (Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi) and the six international ones (Spanish, Portuguese, French, Russian, Japanese, Korean), about 34,000 words in each. `i18n/content/pending.json` lists what a language lacks and is empty today; if a unit is ever missing, that page or post reads in English there with a notice.
 
@@ -245,7 +245,7 @@ Not translated: the legal pages (English on purpose), page titles and descriptio
 
 The translations were written by AI helpers working from one guide and the interface's own word list, then checked by machine for structure. For each of the fifteen languages a second helper then went over all 24 files as an editor: one word per term, app labels as the interface writes them, link words matching post titles, numbers and ordinals written the natural way. French addresses the reader as "tu", as the interface does. Every long page was opened in each of the fifteen languages on a small phone and on a desktop, with no overflow, cut-off drawing text or leftover English. **No native speaker has read them.** Before a language's posts are promoted, have someone who reads it check at least the first post and the kundli matching guide.
 
-## How heavy a page is (measured, not yet live)
+## How heavy a page is (measured on a local build; live since 18 December 2026)
 
 What a phone downloads to open a page for the first time, compressed, measured on a local build:
 
